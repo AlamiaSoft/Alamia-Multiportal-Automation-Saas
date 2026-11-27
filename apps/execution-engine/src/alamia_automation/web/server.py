@@ -192,12 +192,22 @@ def _run_worker_job(route_entry: dict[str, Any], req: RunRequest) -> None:
             "applicant_list": [chosen_client] if chosen_client else [],
         }
 
+        cdp_target = (req.cdp_url or "").strip() or None
+        if not cdp_target:
+            import socket
+            try:
+                with socket.create_connection(("127.0.0.1", 9222), timeout=0.4):
+                    cdp_target = "http://127.0.0.1:9222"
+                    state.log("info", "Auto-detected Chrome CDP on http://127.0.0.1:9222.")
+            except OSError:
+                cdp_target = None
+
         state.log("info", f"Opening {context.base_url}/login in browser for {context.route_code}...")
         with LiveBrowserSession(
             context,
             account,
             headless=req.headless,
-            cdp_url=req.cdp_url or None,
+            cdp_url=cdp_target,
             keep_tab_open=True,
         ) as session:
             state.log("info", f"Authenticated on {context.route_code} (token_captured={bool(session.auth_token)}). Running {req.mode}...")
@@ -289,6 +299,16 @@ def start_run(req: RunRequest) -> dict[str, Any]:
     thread = threading.Thread(target=_run_worker_job, args=(routes[req.route_code], req), daemon=True)
     thread.start()
     return {"started": True, "route_code": req.route_code, "mode": req.mode}
+
+
+@app.post("/api/cancel")
+def cancel_run() -> dict[str, Any]:
+    with state.lock:
+        state.running = False
+        state.hitl_otp_needed = False
+        state.hitl_otp_event.set()
+    state.log("warning", "Operator reset/cancelled current run state.")
+    return {"cancelled": True}
 
 
 @app.post("/api/hitl/otp")

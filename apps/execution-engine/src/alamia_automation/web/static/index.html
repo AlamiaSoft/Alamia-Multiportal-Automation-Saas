@@ -62,12 +62,13 @@
         </div>
         <div id="route-badges" class="badge-row"></div>
         <div>
-          <label for="cdp-input">Optional Chrome CDP URL (leave blank to open a new browser window)</label>
-          <input id="cdp-input" type="text" placeholder="http://127.0.0.1:9222" />
+          <label for="cdp-input">Chrome CDP URL (auto-detects http://127.0.0.1:9222 if running)</label>
+          <input id="cdp-input" type="text" value="http://127.0.0.1:9222" placeholder="http://127.0.0.1:9222" />
         </div>
         <div class="btn-row">
           <button id="btn-monitor" class="btn-primary">Check Slots Now (Monitor)</button>
           <button id="btn-execute" class="btn-success">Run Assisted Booking (Stop Before Payment)</button>
+          <button id="btn-cancel" class="btn-warn" style="flex:0 0 90px;display:none;">Reset</button>
         </div>
       </section>
 
@@ -185,6 +186,10 @@
 
     document.getElementById("btn-monitor").addEventListener("click", () => triggerRun("monitor"));
     document.getElementById("btn-execute").addEventListener("click", () => triggerRun("execute"));
+    document.getElementById("btn-cancel").addEventListener("click", async () => {
+      await fetch("/api/cancel", { method: "POST" });
+      pollStatus();
+    });
 
     document.getElementById("btn-submit-otp").addEventListener("click", async () => {
       const otp_code = document.getElementById("hitl-otp-input").value.trim();
@@ -215,6 +220,7 @@
 
       document.getElementById("btn-monitor").disabled = st.running;
       document.getElementById("btn-execute").disabled = st.running;
+      document.getElementById("btn-cancel").style.display = st.running ? "inline-block" : "none";
       document.getElementById("hitl-box").classList.toggle("visible", Boolean(st.hitl_otp_needed));
 
       if (st.clients && st.clients.length) renderClients(st.clients);
