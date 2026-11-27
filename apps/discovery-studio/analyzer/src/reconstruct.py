@@ -15,6 +15,9 @@ from urllib.parse import urlparse
 
 from jsonschema import Draft202012Validator
 
+from analyzers import run_analysis_pipeline
+from report import render_markdown_report
+
 REPO_ROOT = Path(__file__).resolve().parents[4]
 DISCOVERY_SCHEMA_PATH = REPO_ROOT / "packages" / "contracts" / "schemas" / "discovery-package.schema.json"
 WORKFLOW_SCHEMA_PATH = REPO_ROOT / "packages" / "contracts" / "schemas" / "workflow-spec.schema.json"
@@ -155,9 +158,10 @@ def reconstruct_workflow(pkg: dict) -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Reconstruct a WorkflowSpec from a sanitized DiscoveryPackage.")
+    parser = argparse.ArgumentParser(description="Reconstruct a WorkflowSpec and analysis report from a sanitized DiscoveryPackage.")
     parser.add_argument("package_path", type=Path, help="Path to *.discovery-package.json")
     parser.add_argument("-o", "--output", type=Path, default=None, help="Output WorkflowSpec JSON path")
+    parser.add_argument("--report", type=Path, default=None, help="Optional Markdown Discovery Analysis Report output path")
     args = parser.parse_args()
 
     pkg = load_json(args.package_path)
@@ -168,11 +172,17 @@ def main() -> int:
     workflow_spec = reconstruct_workflow(pkg)
     Draft202012Validator(wf_schema, format_checker=Draft202012Validator.FORMAT_CHECKER).validate(workflow_spec)
 
+    graph = run_analysis_pipeline(pkg, workflow_spec)
+    if args.report:
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(render_markdown_report(pkg, workflow_spec, graph), encoding="utf-8")
+        print(f"[OK] Wrote Discovery Analysis Report to {args.report}")
+
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(workflow_spec, indent=2), encoding="utf-8")
         print(f"[OK] Wrote validated WorkflowSpec to {args.output}")
-    else:
+    elif not args.report:
         print(json.dumps(workflow_spec, indent=2))
     return 0
 
