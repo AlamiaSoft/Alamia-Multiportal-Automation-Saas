@@ -16,6 +16,7 @@ buildSync({
       export * from "./redaction/sanitizer.ts";
       export * from "./correlation/correlator.ts";
       export * from "./export/exporter.ts";
+      export * from "./capture/milestone-detector.ts";
     `,
     resolveDir: extRoot,
     loader: "ts"
@@ -157,4 +158,51 @@ test("correlates actions to network events and exports valid DiscoveryPackage + 
 
   // Write temporary package for cross-language Python schema validation
   writeFileSync(resolve(__dirname, ".exported-sample.discovery-package.json"), JSON.stringify(pkg, null, 2));
+});
+
+test("avoids over-redacting boolean and numeric feature flags in response schemas", () => {
+  const res = mod.inferRedactedSchema(
+    JSON.stringify({
+      isOTPEnabled: true,
+      enablePassportType: false,
+      OTPRegenerateCoolingSeconds: 60,
+      OTP: "482910",
+      accessToken: "secret_token_value"
+    })
+  );
+  assert.equal(res.value.isOTPEnabled, "boolean");
+  assert.equal(res.value.enablePassportType, "boolean");
+  assert.equal(res.value.OTPRegenerateCoolingSeconds, "number");
+  assert.equal(res.value.OTP, "redacted_string");
+  assert.equal(res.value.accessToken, "redacted_string");
+});
+
+test("OTP checkpoint detector catches OTP screens without false positives on normal pages", () => {
+  // Positive: OTP input present
+  const hit = mod.detectMilestonesFromSignals({
+    urlPath: "/your-details",
+    title: "Your Details",
+    headings: ["Applicant Details"],
+    hasPasswordInput: false,
+    hasOtpInput: true,
+    hasCaptchaWidget: false,
+    hasPaymentIframe: false,
+    hasCardInput: false,
+    hasCalendarWidget: false
+  });
+  assert.ok(hit.some((m) => m.key === "otp" && m.type === "human_checkpoint" && m.rationale === "otp_input_present"));
+
+  // Negative: normal form mentioning 'adopt' / 'prototype' must NOT trigger OTP
+  const clean = mod.detectMilestonesFromSignals({
+    urlPath: "/applicant-form",
+    title: "Adopt Prototype Settings",
+    headings: ["Applicant Information"],
+    hasPasswordInput: false,
+    hasOtpInput: false,
+    hasCaptchaWidget: false,
+    hasPaymentIframe: false,
+    hasCardInput: false,
+    hasCalendarWidget: false
+  });
+  assert.equal(clean.length, 0);
 });

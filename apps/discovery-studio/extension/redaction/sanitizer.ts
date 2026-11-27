@@ -135,15 +135,25 @@ export function inferRedactedSchema(
   const rules = new Set<string>();
   let redactedCount = 0;
 
+  const NUMERIC_SECRET_RE = /(^(otp|pin|cvv|cvc)$|pass(word|code)|card|phone|mobile|passport|ssn)/i;
+
   const inspectValue = (val: unknown, keyHint: string, currentDepth: number): unknown => {
     if (currentDepth > 4) return "truncated";
-    const sensitive = classifySensitiveInput(keyHint);
-    if (sensitive.isSensitive) {
-      redactedCount += 1;
-      if (sensitive.rule) rules.add(sensitive.rule);
-      return "redacted_string";
-    }
     if (val === null) return "null";
+
+    // Preserve boolean feature flags (e.g. isOTPEnabled, isPassportModuleEnabled) to avoid over-redaction
+    if (typeof val === "boolean") return "boolean";
+
+    // Preserve numeric config counters/TTLs (e.g. OTPRegenerateCoolingSeconds) unless key is a numeric secret
+    if (typeof val === "number") {
+      if (NUMERIC_SECRET_RE.test(keyHint)) {
+        redactedCount += 1;
+        rules.add("mask_numeric_secret_fields");
+        return "redacted_string";
+      }
+      return "number";
+    }
+
     if (Array.isArray(val)) {
       if (val.length === 0) return "array";
       return [inspectValue(val[0], keyHint, currentDepth + 1)];
@@ -156,6 +166,12 @@ export function inferRedactedSchema(
       return schemaObj;
     }
     if (typeof val === "string") {
+      const sensitive = classifySensitiveInput(keyHint);
+      if (sensitive.isSensitive) {
+        redactedCount += 1;
+        if (sensitive.rule) rules.add(sensitive.rule);
+        return "redacted_string";
+      }
       if (LEAK_DETECTION_PATTERNS.some((p) => p.pattern.test(val))) {
         redactedCount += 1;
         rules.add("strip_detected_secret_values");
