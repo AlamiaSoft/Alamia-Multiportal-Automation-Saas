@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -43,7 +44,21 @@ def load_route_context(route_path: Path) -> PortalContext:
     return PortalContext.from_dict(raw)
 
 
-def load_runner_config(config_path: Path) -> dict[str, Any]:
+def load_local_env(env_path: Path) -> None:
+    """Load simple KEY=VALUE pairs from local .env if present (without overriding existing env)."""
+    if not env_path.exists():
+        return
+    for line in env_path.read_text(encoding="utf-8").splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#") or "=" not in stripped:
+            continue
+        key, val = stripped.split("=", 1)
+        os.environ.setdefault(key.strip(), val.strip())
+
+
+def load_runner_config(config_path: Path | None) -> dict[str, Any]:
+    if config_path is None:
+        return {}
     if not config_path.exists():
         raise FileNotFoundError(f"Runner config not found: {config_path}")
     return json.loads(config_path.read_text(encoding="utf-8"))
@@ -76,7 +91,7 @@ def build_otp_resolver(cfg: dict[str, Any], *, interactive: bool = True) -> Comp
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Alamia Automation — Generic Route-Driven Portal Runner CLI")
     parser.add_argument("--route", type=Path, required=True, help="Path to route.json (e.g. domains/visa-appointments/routes/vfs-japan/route.json)")
-    parser.add_argument("--config", type=Path, required=True, help="Path to local runner config JSON (never commit)")
+    parser.add_argument("--config", type=Path, default=None, help="Optional local runner config JSON (falls back to apps/execution-engine/.env)")
     parser.add_argument("--clients", type=Path, default=None, help="Path to clients.csv or clients.json (required for execute mode)")
     parser.add_argument("--mode", choices=["monitor", "execute"], default="monitor", help="Execution operation mode")
     parser.add_argument("--browser-boot", action="store_true", help="Launch Playwright browser to boot authenticated session before API run")
@@ -84,6 +99,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dry-run", action="store_true", help="Validate route, config, adapter registration, and clients without external calls")
     args = parser.parse_args(argv)
 
+    load_local_env(REPO_ROOT / "apps" / "execution-engine" / ".env")
     context = load_route_context(args.route)
     cfg = load_runner_config(args.config)
     clients = load_clients(args.clients) if args.clients else []
@@ -97,12 +113,24 @@ def main(argv: list[str] | None = None) -> int:
         raise ValueError(f"Adapter '{context.adapter_key}' is not registered.")
 
     acct_cfg = cfg.get("account") or {}
+    otp_cfg = cfg.get("otp") or {}
+    if not otp_cfg.get("webhook_poll_url") and os.getenv("OTP_WEBHOOK_POLL_URL"):
+        cfg["otp"] = {
+            "webhook_poll_url": os.getenv("OTP_WEBHOOK_POLL_URL"),
+            "webhook_api_token": os.getenv("OTP_WEBHOOK_API_TOKEN") or None,
+            "timeout_seconds": int(otp_cfg.get("timeout_seconds", 90)),
+        }
+
     account = AccountMaterial(
-        account_id=str(acct_cfg.get("account_id", "local-acct-1")),
-        username=str(acct_cfg.get("username", "")),
-        password=str(acct_cfg.get("password", "")),
-        proxy_string=acct_cfg.get("proxy_string"),
-        otp_auto_retrieval_consented=bool(acct_cfg.get("otp_auto_retrieval_consented", False)),
+        account_id=str(acct_cfg.get("account_id") or os.getenv("VFS_PORTAL_ACCOUNT_ID", "local-acct-1")),
+        username=str(acct_cfg.get("username") or os.getenv("VFS_PORTAL_USERNAME", "")),
+        password=str(acct_cfg.get("password") or os.getenv("VFS_PORTAL_PASSWORD", "")),
+        proxy_string=acct_cfg.get("proxy_string") or os.getenv("VFS_PROXY_STRING") or None,
+        otp_auto_retrieval_consented=bool(
+            acct_cfg.get("otp_auto_retrieval_consented")
+            if "otp_auto_retrieval_consented" in acct_cfg
+            else os.getenv("VFS_OTP_AUTO_RETRIEVAL_CONSENTED", "false").lower() in ("true", "1", "yes")
+        ),
         email_imap_host=acct_cfg.get("email_imap_host"),
         email_imap_port=int(acct_cfg.get("email_imap_port", 993)),
         email_username=acct_cfg.get("email_username"),
