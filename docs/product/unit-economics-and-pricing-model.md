@@ -110,6 +110,17 @@ Agencies pay actual VFS/GVCW fees directly via their own dedicated card + Alamia
 
 *Anti-Abuse Guardrail for Pay-Per-Appointment:* Cap **active concurrent monitored clients per agency** (e.g., up to 15 concurrent active queue entries included; extra concurrent slots require a small refundable credit balance) so idle leads don't burn residential proxy bandwidth indefinitely.
 
+### C. Value-Based Route Scarcity Tiering (Real Street / Broker Market Anchor)
+In Pakistan and similar high-demand markets, human bookers and agencies price appointments by **scarcity**, not by flat software cost (for example, **Greece GVCW Type D / Seasonal** appointments trade on the street for **PKR 80,000 – 300,000 / ~\$285 – \$1,070**). Pricing Alamia's fee by **Route Scarcity Tier** (on top of pass-through VFS/GVCW fees) captures fair value while still heavily undercutting human brokers:
+
+| Scarcity Tier | Example Routes | Street / Human Booker Price | Alamia B2B Agency Fee | Alamia B2C Direct Fee |
+| :--- | :--- | :---: | :---: | :---: |
+| **Tier 1: Standard** | VFS Japan, VFS Netherlands, VFS Austria | PKR 15k – 45k (~\$55 – \$160) | **\$20 – \$35** (volume-discounted) | **\$35 – \$60** |
+| **Tier 2: High-Scarcity** | Peak Schengen (Italy, Spain, France, Germany), USA | PKR 50k – 120k (~\$180 – \$430) | **\$50 – \$85** | **\$90 – \$150** |
+| **Tier 3: Ultra-Scarce / Work** | **Greece GVCW (Type D / Seasonal)**, Italy Work | **PKR 80k – 300k (~\$285 – \$1,070)** | **\$80 – \$150** *(agency keeps 2x–6x retail margin)* | **\$150 – \$250** *(50%–75% cheaper than brokers)* |
+
+*Impact on Unit Economics:* Adding even **10–15 Tier 3 (Greece/Work) bookings per month** at \$100–\$150/booking adds **\$1,000 – \$2,250/month** in nearly pure profit (infra cost remains under ~\$250–\$450/mo).
+
 ---
 
 ## 5. Realistic Monthly Financial Projections (Decision Guide)
