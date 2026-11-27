@@ -1,8 +1,8 @@
-"""Browser-assisted Playwright session boot for portals with WAF/Turnstile login.
+"""Browser-assisted Playwright session boot & in-browser Fetch HTTP client.
 
-Opens any route's `base_url` login page, optionally dismisses OneTrust cookie banners,
-fills portal credentials, and intercepts the live auth token from the login response
-so fast API monitoring/execution can proceed without brittle DOM clicking.
+Keeps the authenticated Chrome tab open so VFSAdapter executes Lift API calls
+directly inside the real browser context (exact TLS, cf_clearance, Origin,
+clientsource, and route headers) with zero Cloudflare 403 mismatch.
 """
 
 from __future__ import annotations
@@ -14,97 +14,192 @@ from alamia_automation.context.portal_context import AccountMaterial, PortalCont
 
 
 @dataclass
-class BootedSession:
-    auth_token: str | None
-    cookies: list[dict[str, Any]]
-    page_url: str
+class BrowserFetchResponse:
+    status_code: int
+    _body: Any
+
+    def json(self) -> Any:
+        return self._body
 
 
-def boot_browser_session(
-    context: PortalContext,
-    account: AccountMaterial,
-    *,
-    headless: bool = False,
-    login_timeout_seconds: int = 180,
-    cdp_url: str | None = None,
-) -> BootedSession:
-    """Launch Playwright (or attach via CDP) on the route's login page and wait for auth token."""
-    from playwright.sync_api import sync_playwright
+class PlaywrightFetchHttpClient:
+    """Executes HTTP POST/PUT calls inside a live authenticated Playwright Page via fetch()."""
 
-    login_url = f"{context.base_url.rstrip('/')}/login"
-    captured_token: dict[str, str | None] = {"token": None}
+    def __init__(self, page: Any, default_headers: dict[str, str] | None = None) -> None:
+        self._page = page
+        self._default_headers = dict(default_headers or {})
 
-    with sync_playwright() as p:
-        if cdp_url:
-            print(f"[browser-boot] Connecting to existing Chrome via CDP: {cdp_url}", flush=True)
-            browser = p.chromium.connect_over_cdp(cdp_url)
-            browser_ctx = browser.contexts[0] if browser.contexts else browser.new_context()
-            page = browser_ctx.new_page()
-            close_browser = False
+    def _call(
+        self,
+        method: str,
+        url: str,
+        json_body: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
+    ) -> BrowserFetchResponse:
+        merged_headers = dict(self._default_headers)
+        if headers:
+            for k, v in headers.items():
+                # Browser automatically sets Origin/Referer/User-Agent; skip restricted header 'referer'
+                if k.lower() == "referer":
+                    continue
+                merged_headers[k] = v
+
+        res = self._page.evaluate(
+            """async ({ method, url, body, headers }) => {
+                const resp = await fetch(url, {
+                    method,
+                    headers,
+                    credentials: "include",
+                    body: body !== null ? JSON.stringify(body) : undefined
+                });
+                const text = await resp.text();
+                let parsed = {};
+                try { parsed = JSON.parse(text); } catch { parsed = { _raw: text.slice(0, 300) }; }
+                return { status: resp.status, body: parsed };
+            }""",
+            {"method": method, "url": url, "body": json_body, "headers": merged_headers},
+        )
+        return BrowserFetchResponse(status_code=int(res["status"]), _body=res["body"])
+
+    def post(
+        self,
+        url: str,
+        json: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
+        timeout: int = 30,
+    ) -> BrowserFetchResponse:
+        return self._call("POST", url, json, headers)
+
+    def put(
+        self,
+        url: str,
+        json: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
+        timeout: int = 15,
+    ) -> BrowserFetchResponse:
+        return self._call("PUT", url, json, headers)
+
+
+class LiveBrowserSession:
+    """Context manager keeping an authenticated Playwright page open for adapter execution."""
+
+    def __init__(
+        self,
+        context: PortalContext,
+        account: AccountMaterial,
+        *,
+        headless: bool = False,
+        login_timeout_seconds: int = 180,
+        cdp_url: str | None = None,
+        keep_tab_open: bool = True,
+    ) -> None:
+        self.context = context
+        self.account = account
+        self.headless = headless
+        self.login_timeout_seconds = login_timeout_seconds
+        self.cdp_url = cdp_url
+        self.keep_tab_open = keep_tab_open
+
+        self._pw_cm: Any = None
+        self._browser: Any = None
+        self._close_browser = False
+        self.page: Any = None
+        self.auth_token: str | None = None
+        self.observed_headers: dict[str, str] = {}
+        self.cookies: list[dict[str, Any]] = []
+        self.http_client: PlaywrightFetchHttpClient | None = None
+
+    def __enter__(self) -> "LiveBrowserSession":
+        from playwright.sync_api import sync_playwright
+
+        login_url = f"{self.context.base_url.rstrip('/')}/login"
+        self._pw_cm = sync_playwright()
+        p = self._pw_cm.__enter__()
+
+        if self.cdp_url:
+            print(f"[browser-boot] Connecting to existing Chrome via CDP: {self.cdp_url}", flush=True)
+            self._browser = p.chromium.connect_over_cdp(self.cdp_url)
+            browser_ctx = self._browser.contexts[0] if self._browser.contexts else self._browser.new_context()
+            self.page = browser_ctx.new_page()
+            self._close_browser = False
         else:
-            print(f"[browser-boot] Launching Chromium (headless={headless}) for {login_url}...", flush=True)
-            browser = p.chromium.launch(headless=headless, args=["--disable-blink-features=AutomationControlled"])
+            print(f"[browser-boot] Launching Chromium (headless={self.headless}) for {login_url}...", flush=True)
+            self._browser = p.chromium.launch(headless=self.headless, args=["--disable-blink-features=AutomationControlled"])
             ctx_kwargs: dict[str, Any] = {}
-            if account.proxy_string:
-                ctx_kwargs["proxy"] = {"server": account.proxy_string}
-            browser_ctx = browser.new_context(**ctx_kwargs)
-            page = browser_ctx.new_page()
-            close_browser = True
+            if self.account.proxy_string:
+                ctx_kwargs["proxy"] = {"server": self.account.proxy_string}
+            browser_ctx = self._browser.new_context(**ctx_kwargs)
+            self.page = browser_ctx.new_page()
+            self._close_browser = True
 
         def _on_response(response: Any) -> None:
             url = str(getattr(response, "url", ""))
             if any(path in url for path in ("/user/login", "/api/v1/auth/login")):
                 status = getattr(response, "status", 0)
                 print(f"[browser-boot] Observed login response: {status} {url}", flush=True)
+                try:
+                    req_hdrs = response.request.headers or {}
+                    for hk in ("clientsource", "route"):
+                        if hk in req_hdrs:
+                            self.observed_headers[hk] = str(req_hdrs[hk])
+                except Exception:
+                    pass
                 if status == 200:
                     try:
                         body = response.json()
                         if isinstance(body, dict):
                             tok = body.get("accessToken") or body.get("token")
                             if tok:
-                                captured_token["token"] = str(tok)
+                                self.auth_token = str(tok)
                     except Exception:
                         pass
 
-        page.on("response", _on_response)
+        self.page.on("response", _on_response)
         print(f"[browser-boot] Navigating to {login_url}...", flush=True)
-        page.goto(login_url, wait_until="domcontentloaded", timeout=60000)
+        self.page.goto(login_url, wait_until="domcontentloaded", timeout=60000)
 
-        # Best-effort OneTrust cookie banner dismissal
+        # Wait for Angular login form to render after initial splash/loader
         try:
-            reject_btn = page.get_by_role("button", name="Reject All")
-            if reject_btn.is_visible(timeout=2500):
-                reject_btn.click()
-        except Exception:
-            pass
+            pwd_loc = self.page.locator('input[type="password"]').first
+            pwd_loc.wait_for(state="visible", timeout=25000)
 
-        # Best-effort credential pre-fill (operator completes Turnstile/CAPTCHA if prompted)
-        try:
-            email_loc = page.locator('input[type="email"], input[formcontrolname="username"], input[name="username"]').first
-            pwd_loc = page.locator('input[type="password"]').first
-            if email_loc.is_visible(timeout=4000):
-                email_loc.fill(account.username)
-            if pwd_loc.is_visible(timeout=4000):
-                pwd_loc.fill(account.password)
-            print("[browser-boot] Credentials pre-filled. Waiting for Sign In / Turnstile...", flush=True)
-        except Exception:
-            pass
+            try:
+                reject_btn = self.page.get_by_role("button", name="Reject All")
+                if reject_btn.is_visible(timeout=1500):
+                    reject_btn.click()
+            except Exception:
+                pass
 
-        deadline_ms = login_timeout_seconds * 1000
+            email_loc = self.page.locator(
+                'input[type="email"], input[id="email"], input[formcontrolname="username"], input[placeholder*="email" i], input[type="text"]'
+            ).first
+            if email_loc.is_visible(timeout=3000):
+                email_loc.fill(self.account.username)
+            pwd_loc.fill(self.account.password)
+            print("[browser-boot] Credentials pre-filled. Complete Turnstile & click Sign In...", flush=True)
+        except Exception:
+            print("[browser-boot] Login form took longer than expected; waiting for manual Sign In...", flush=True)
+
+        deadline_ms = self.login_timeout_seconds * 1000
         elapsed = 0
-        while captured_token["token"] is None and elapsed < deadline_ms:
-            page.wait_for_timeout(500)
+        while self.auth_token is None and elapsed < deadline_ms:
+            self.page.wait_for_timeout(500)
             elapsed += 500
 
-        cookies = browser_ctx.cookies()
-        final_url = page.url
-        if close_browser:
-            browser.close()
-        else:
-            page.close()
+        # Brief settle so Angular finishes dashboard transition
+        if self.auth_token:
+            self.page.wait_for_timeout(1500)
 
-    return BootedSession(
-        auth_token=captured_token["token"],
-        cookies=cookies,
-        page_url=final_url,
-    )
+        self.cookies = browser_ctx.cookies()
+        self.http_client = PlaywrightFetchHttpClient(self.page, default_headers=self.observed_headers)
+        return self
+
+    def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
+        try:
+            if self._close_browser and self._browser:
+                self._browser.close()
+            elif not self.keep_tab_open and self.page:
+                self.page.close()
+        finally:
+            if self._pw_cm:
+                self._pw_cm.__exit__(exc_type, exc, tb)

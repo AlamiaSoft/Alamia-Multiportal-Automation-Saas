@@ -23,7 +23,7 @@ for extra_path in (
         sys.path.insert(0, str(extra_path))
 
 from alamia_contracts import validate_contract
-from alamia_automation.browser.session_boot import boot_browser_session
+from alamia_automation.browser.session_boot import LiveBrowserSession
 from alamia_automation.cli.client_loader import load_clients
 from alamia_automation.context.portal_context import AccountMaterial, PortalContext
 from alamia_automation.registry.adapter_registry import AdapterRegistry
@@ -153,15 +153,6 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(summary, indent=2))
         return 0
 
-    adapter_kwargs: dict[str, Any] = {}
-    if args.browser_boot:
-        booted = boot_browser_session(context, account, headless=args.headless, cdp_url=args.cdp_url)
-        print(f"[browser-boot] Finished on {booted.page_url} (token_captured={bool(booted.auth_token)}, cookies={len(booted.cookies)})", flush=True)
-        if booted.auth_token:
-            adapter_kwargs["pre_auth_token"] = booted.auth_token
-        if booted.cookies:
-            adapter_kwargs["pre_auth_cookies"] = booted.cookies
-
     resolver = build_otp_resolver(cfg, interactive=sys.stdin.isatty())
     executor = TaskExecutor(registry=registry, otp_resolver=resolver)
 
@@ -191,7 +182,17 @@ def main(argv: list[str] | None = None) -> int:
         "applicant_list": clients,
     }
 
-    result = executor.run(context, account, task, adapter_kwargs=adapter_kwargs)
+    if args.browser_boot:
+        with LiveBrowserSession(context, account, headless=args.headless, cdp_url=args.cdp_url, keep_tab_open=True) as session:
+            print(f"[browser-boot] Authenticated (token_captured={bool(session.auth_token)}, cookies={len(session.cookies)}, headers={list(session.observed_headers.keys())})", flush=True)
+            adapter_kwargs: dict[str, Any] = {
+                "http_client": session.http_client,
+                "pre_auth_token": session.auth_token,
+                "pre_auth_cookies": session.cookies,
+            }
+            result = executor.run(context, account, task, adapter_kwargs=adapter_kwargs)
+    else:
+        result = executor.run(context, account, task)
     print(json.dumps({
         "status": result.status,
         "provider_code": result.provider_code,
