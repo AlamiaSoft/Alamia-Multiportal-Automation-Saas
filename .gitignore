@@ -1,0 +1,48 @@
+# Secrets, environment & credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*creds*.txt
+*secret*
+*cookies*.pkl
+*session*.json
+
+# Raw browser captures & HAR files (NEVER commit raw recordings)
+*.har
+*.har.gz
+raw-captures/
+recordings/raw/
+**/research/raw/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+dist/
+build/
+*.egg-info/
+
+# Node / TypeScript / Extension builds
+node_modules/
+apps/discovery-studio/extension/dist/
+coverage/
+*.tsbuildinfo
+
+# PHP / Laravel (future control-plane)
+apps/control-plane/vendor/
+apps/control-plane/storage/*.key
+
+# Logs & OS artifacts
+*.log
+logs/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
