@@ -59,46 +59,73 @@
 
 ---
 
-## 3. Pricing Strategy: Pay-Per-Appointment (B2B Agencies + B2C End Users)
+## 3. Pass-Through Portal Fees & Competitor Benchmarks (Grounded Research)
 
-Charging **per confirmed appointment** (instead of a rigid monthly subscription) removes friction for both agencies and individual applicants, because they only pay when a real slot is secured.
+Our fee is **always separate from and added on top of** the official VFS Global / GVCW service fee and Embassy visa fee.
 
-### A. B2C — Direct End Users (Individual Visa Applicants)
-| Portal / Visa Tier | Suggested Fee (USD) | Approx. PKR Equivalent | Notes |
+### A. Actual Pass-Through Portal Fees (Pakistan Routes)
+| Country / Portal | Official Visa Fee (Embassy) | Portal Service Fee (VFS / GVCW) | Notes |
 | :--- | :---: | :---: | :--- |
-| Standard VFS (e.g., Japan, Netherlands, Austria) | **\$25 – \$35** | PKR 7,000 – 9,800 | Much cheaper than gray-market agents (often PKR 25,000–60,000+) |
-| High-Scarcity / Complex (e.g., Greece GVC, Schengen peak, USA) | **\$40 – \$60** | PKR 11,000 – 17,000 | Higher polling duration & proxy burn |
+| **Japan (VFS Global PK)** | PKR 0 (Exempt for PK) | **PKR 3,500** (~USD \$12.50) | Paid online during appointment booking; optional VAS (courier/lounge) extra |
+| **Austria (VFS Global PK)** | €90 (~PKR 28,890, Type C) | **~€37.50** (~USD \$40 / ~PKR 12,038) | Exchange rate updated daily by embassy |
+| **Netherlands (VFS Global PK)** | €90 (~PKR 28,890, Type C) | **~PKR 7,718** (~USD \$27.50 / ~€24) | Inclusive of local VAT |
+| **Greece (GVCW PK)** | €90 (~PKR 28,890, Type C) | **€30.00** (~USD \$32.50 / ~PKR 9,600) | ECB daily EUR/PKR rate |
 
-*B2C Payment Protection:* Collect a small refundable deposit or pre-authorization hold upfront (e.g., \$10–\$20) or full fee held in escrow, refunded automatically if no slot is secured within the user's deadline.
+*Important:* Whether the VFS/GVCW service fee is charged online at booking time (via the client/agency's dedicated card) or paid in cash at the center, it is a **100% pass-through cost** — Alamia's booking fee is charged **on top of** these portal fees.
 
-### B. B2B — Travel Agencies (Volume-Discounted Pay-Per-Appointment)
-Agencies get lower per-booking rates than B2C so they retain healthy retail margin with their own clients:
+### B. Real Market Competitor Pricing (On Top of VFS/Portal Fees)
+| Competitor | Tier / Offering | Published Price (On Top of VFS Fee) | Model |
+| :--- | :--- | :--- | :--- |
+| **VisasBot** (`visabot.eu`) | Alerts Only / Auto-Booking | Alerts: ~PKR 5,500/mo (~\$20)<br>**Auto-Booking: ~PKR 17,000+ (~\$60+ / applicant)** | Per-applicant success fee |
+| **Giraffe Visa** (`giraffevisa.com`) | Auto-Booking / Concierge | **Auto-Booking: £69 (~\$88)**<br>Concierge: £169 (~\$215) | Flat fee per booking |
+| **Schengen Alert** (`schengenalert.com`) | WhatsApp Alerts Only (DIY) | £29 / 30 days (~\$37/mo) | Monthly pass (no auto-booking) |
+| **Visa Slot** (`visa-slot.com`) | Telegram Alerts Only (DIY) | 150 AED (~\$40) / 10 days | Short pass (no auto-booking) |
+| **Visard** (`visard.io`) | Auto-Booking | Route-tiered (typically \$80–\$150+) | Pay after success |
 
-| Monthly Volume Tier | Agency Rate / Confirmed Booking | Discount vs. Base |
+---
+
+## 4. Alamia Pricing Strategy: Pay-Per-Appointment (B2B + B2C)
+
+Charging **per confirmed appointment** (added on top of actual VFS/GVCW fees) removes subscription friction while undercutting global auto-booking competitors by **30%–50%**.
+
+### A. B2C — Direct End Users (Alamia Fee + Pass-Through Portal Fee)
+| Route Example | Pass-Through Portal Fee | **Alamia Auto-Booking Fee** | **Total Paid by End User (excl. Embassy Visa Fee)** | Competitor Comparison |
+| :--- | :---: | :---: | :---: | :--- |
+| **VFS Japan (PK)** | ~\$12.50 (PKR 3,500) | **\$35** (PKR 9,800) | **~\$47.50** (~PKR 13,300) | ~40% cheaper than VisasBot auto-booking |
+| **VFS Netherlands (PK)** | ~\$27.50 (PKR 7,718) | **\$45** (PKR 12,600) | **~\$72.50** (~PKR 20,318) | Undercuts £69–£169 bots |
+| **VFS Austria (PK)** | ~\$40.00 (€37.50) | **\$45** (PKR 12,600) | **~\$85.00** (~PKR 24,638) | Undercuts £69–£169 bots |
+| **GVCW Greece / Scarce Schengen / USA** | ~\$32.50 (€30) | **\$60 – \$75** (PKR 16,800–21,000) | **~\$92.50 – \$107.50** | Competitive vs. \$88–\$215 bots & brokers |
+
+*B2C Payment Protection:* Collect a refundable escrow deposit (or full Alamia fee held in escrow) upfront; refund automatically if no slot is secured before the applicant's deadline.
+
+### B. B2B — Travel Agencies (Volume-Discounted Alamia Fee, On Top of Portal Fee)
+Agencies pay actual VFS/GVCW fees directly via their own dedicated card + Alamia's wholesale per-booking fee:
+
+| Monthly Volume Tier | Alamia B2B Fee / Confirmed Booking | Discount vs. Base |
 | :--- | :---: | :---: |
-| **Starter (1 – 10 bookings / mo)** | **\$20** (~PKR 5,600) | Base B2B rate |
-| **Growth (11 – 30 bookings / mo)** | **\$17** (~PKR 4,750) | 15% off |
-| **High Volume (31 – 75 bookings / mo)** | **\$14** (~PKR 3,900) | 30% off |
-| **Enterprise (75+ bookings / mo)** | **\$12** (~PKR 3,350) | 40% off |
+| **Starter (1 – 10 bookings / mo)** | **\$25** (~PKR 7,000) | Base B2B rate |
+| **Growth (11 – 30 bookings / mo)** | **\$20** (~PKR 5,600) | 20% off |
+| **High Volume (31 – 75 bookings / mo)** | **\$16** (~PKR 4,500) | 36% off |
+| **Enterprise (75+ bookings / mo)** | **\$13** (~PKR 3,650) | 48% off |
 
-*Anti-Abuse Guardrail for Pay-Per-Appointment:* To prevent agencies from dumping 100 low-intent leads that burn residential proxy bandwidth indefinitely, cap **active concurrent monitored clients per agency** (e.g., up to 15 concurrent active queue entries free; extra slots require a small refundable credit balance).
+*Anti-Abuse Guardrail for Pay-Per-Appointment:* Cap **active concurrent monitored clients per agency** (e.g., up to 15 concurrent active queue entries included; extra concurrent slots require a small refundable credit balance) so idle leads don't burn residential proxy bandwidth indefinitely.
 
 ---
 
-## 4. Realistic Monthly Financial Projections (Decision Guide)
+## 5. Realistic Monthly Financial Projections (Decision Guide)
 
-Assuming **Phase C SaaS infrastructure** (VPS + proxies + Meta WhatsApp + PCI Vault) and **blended average revenue of ~\$20/booking** (mix of B2B volume tiers + B2C):
+Assuming **Alamia net revenue only** (excluding pass-through VFS/GVCW fees) with a **blended average of ~\$28/booking** (mix of B2B volume tiers at \$16–\$25 + B2C at \$35–\$60):
 
-| Scenario | Monthly Bookings | Gross Revenue | Est. Infra + API Cost | **Net Operating Profit (Before Dev Time)** | Gross Margin |
+| Scenario | Monthly Bookings | Alamia Gross Revenue | Est. Infra + API Cost | **Net Operating Profit (Before Dev Time)** | Gross Margin |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Break-Even (Pilot)** | 5 bookings (1 agency) | \$100 | ~\$65 (Phase B VPS) | **+\$35 / mo** | ~35% |
-| **Conservative (Early Launch)** | 30 bookings (2 agencies + 5 B2C) | \$625 | ~\$120 | **+\$505 / mo** | ~81% |
-| **Moderate (Traction)** | 100 bookings (4 agencies + 25 B2C) | \$2,050 | ~\$220 | **+\$1,830 / mo** | ~89% |
-| **Growth (Scaled Multi-Portal)** | 300 bookings (10 agencies + 80 B2C) | \$5,800 | ~\$450 | **+\$5,350 / mo** | ~92% |
+| **Break-Even (1 Agency Pilot)** | 3 bookings | \$75 | ~\$65 (Phase B VPS) | **+\$10 / mo** | ~13% |
+| **Conservative (Early Launch)** | 30 bookings (20 B2B + 10 B2C) | \$850 | ~\$120 | **+\$730 / mo** | ~86% |
+| **Moderate (Traction)** | 100 bookings (70 B2B + 30 B2C) | \$2,750 | ~\$220 | **+\$2,530 / mo** | ~92% |
+| **Growth (Scaled Multi-Portal)** | 300 bookings (200 B2B + 100 B2C) | \$7,800 | ~\$450 | **+\$7,350 / mo** | ~94% |
 
 ---
 
-## 5. Honest Operational Risks to Factor Into Your Decision
+## 6. Honest Operational Risks to Factor Into Your Decision
 
 Before committing heavy `P4` engineering effort, weigh these four real-world costs (mostly **time**, not servers):
 
@@ -109,6 +136,6 @@ Before committing heavy `P4` engineering effort, weigh these four real-world cos
 
 ---
 
-## 6. Recommended Go/No-Go Validation Gate
+## 7. Recommended Go/No-Go Validation Gate
 - **Investment needed for `P3.5` (Local Pilot -> 1st Paid Bookings):** Low (1–2 focused sessions).
 - **Success Gate before building full `P4` Laravel SaaS:** Deliver **5–10 real paid bookings** for KamalExpress across VFS Netherlands & VFS Japan. Once those prove real revenue and reliability, `P4` (VPS + Laravel 13 + B2B/B2C self-serve + PCI vault) is financially de-risked.
