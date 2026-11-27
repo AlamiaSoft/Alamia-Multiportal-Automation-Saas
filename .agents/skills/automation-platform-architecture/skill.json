@@ -1,0 +1,20 @@
+{
+  "id": "automation-platform-architecture",
+  "name": "Automation Platform Architecture",
+  "description": "Design and review domain-agnostic automation platforms, separating shared core, discovery, execution, control plane and domain packs.",
+  "domain": "engineering",
+  "version": "1.0.0",
+  "license": "MIT",
+  "tags": [
+    "alamia-automation",
+    "automation",
+    "architecture",
+    "domain-driven-design",
+    "platform"
+  ],
+  "compatibility": [
+    "agents supporting the Agent Skills SKILL.md convention"
+  ],
+  "requires": [],
+  "risk": "moderate"
+}

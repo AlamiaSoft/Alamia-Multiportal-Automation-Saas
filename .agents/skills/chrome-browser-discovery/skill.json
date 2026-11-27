@@ -1,0 +1,20 @@
+{
+  "id": "chrome-browser-discovery",
+  "name": "Chrome Browser Discovery",
+  "description": "Build and operate Chrome Manifest V3 discovery tooling using content scripts and DevTools Protocol instrumentation for authorized browser workflows.",
+  "domain": "engineering",
+  "version": "1.0.0",
+  "license": "MIT",
+  "tags": [
+    "alamia-automation",
+    "chrome-extension",
+    "manifest-v3",
+    "cdp",
+    "browser-automation"
+  ],
+  "compatibility": [
+    "agents supporting the Agent Skills SKILL.md convention"
+  ],
+  "requires": [],
+  "risk": "moderate"
+}

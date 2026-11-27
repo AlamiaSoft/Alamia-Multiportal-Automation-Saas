@@ -1,0 +1,20 @@
+{
+  "id": "automation-security-redaction",
+  "name": "Automation Security and Redaction",
+  "description": "Threat-model browser discovery and automation systems and prevent credentials, session material, personal data and payment data from leaking into artifacts or logs.",
+  "domain": "engineering",
+  "version": "1.0.0",
+  "license": "MIT",
+  "tags": [
+    "alamia-automation",
+    "security",
+    "redaction",
+    "privacy",
+    "secrets"
+  ],
+  "compatibility": [
+    "agents supporting the Agent Skills SKILL.md convention"
+  ],
+  "requires": [],
+  "risk": "moderate"
+}

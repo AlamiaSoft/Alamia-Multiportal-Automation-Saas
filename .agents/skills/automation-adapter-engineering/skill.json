@@ -1,0 +1,20 @@
+{
+  "id": "automation-adapter-engineering",
+  "name": "Automation Adapter Engineering",
+  "description": "Implement provider- or system-specific adapters behind stable automation interfaces with explicit capabilities, context, errors and conformance tests.",
+  "domain": "engineering",
+  "version": "1.0.0",
+  "license": "MIT",
+  "tags": [
+    "alamia-automation",
+    "python",
+    "adapters",
+    "registry",
+    "execution"
+  ],
+  "compatibility": [
+    "agents supporting the Agent Skills SKILL.md convention"
+  ],
+  "requires": [],
+  "risk": "moderate"
+}

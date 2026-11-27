@@ -1,0 +1,20 @@
+{
+  "id": "automation-testing-validation",
+  "name": "Automation Testing and Validation",
+  "description": "Validate shared automation contracts, browser discovery, adapters, workflow execution and cross-domain isolation with reproducible evidence.",
+  "domain": "engineering",
+  "version": "1.0.0",
+  "license": "MIT",
+  "tags": [
+    "alamia-automation",
+    "testing",
+    "contract-tests",
+    "integration-tests",
+    "regression"
+  ],
+  "compatibility": [
+    "agents supporting the Agent Skills SKILL.md convention"
+  ],
+  "requires": [],
+  "risk": "moderate"
+}

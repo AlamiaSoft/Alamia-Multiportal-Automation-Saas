@@ -1,0 +1,20 @@
+{
+  "id": "contract-engineering",
+  "name": "Contract Engineering",
+  "description": "Design, version, validate and evolve language-neutral schemas and API contracts across independently implemented services.",
+  "domain": "engineering",
+  "version": "1.0.0",
+  "license": "MIT",
+  "tags": [
+    "alamia-automation",
+    "contracts",
+    "json-schema",
+    "api",
+    "versioning"
+  ],
+  "compatibility": [
+    "agents supporting the Agent Skills SKILL.md convention"
+  ],
+  "requires": [],
+  "risk": "moderate"
+}
