@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0.0",
+  "workflow_id": "wf_generic_portal_scheduling_001",
+  "version": "1.0.0",
+  "name": "Generic Portal Availability & Assisted Reservation",
+  "description": "Reconstructed domain-neutral workflow with human-in-the-loop OTP verification and manual payment stop.",
+  "source_package_ids": ["pkg_sample_portal_001"],
+  "capabilities": {
+    "supported_operations": [
+      "availability_monitoring",
+      "search_discovery",
+      "form_preparation"
+    ],
+    "unsupported_operations": [
+      "cancellation"
+    ],
+    "requires_human_checkpoints": true
+  },
+  "steps": [
+    {
+      "step_id": "step_login",
+      "name": "Authenticate Account",
+      "kind": "authentication",
+      "execution_mode": "automated_http",
+      "endpoint": {
+        "method": "POST",
+        "path_template": "/api/v1/auth/login",
+        "expected_status_codes": [200]
+      },
+      "required_inputs": ["account_credential_ref"],
+      "evidence_confidence": 0.96,
+      "source_correlation_ids": ["corr_001"]
+    },
+    {
+      "step_id": "step_otp",
+      "name": "Operator OTP Verification",
+      "kind": "otp_verification",
+      "execution_mode": "human_in_the_loop",
+      "required_inputs": ["otp_code"],
+      "evidence_confidence": 0.95
+    },
+    {
+      "step_id": "step_search",
+      "name": "Query Availability",
+      "kind": "data_extraction",
+      "execution_mode": "automated_http",
+      "endpoint": {
+        "method": "POST",
+        "path_template": "/api/v1/availability/search",
+        "expected_status_codes": [200]
+      },
+      "required_inputs": ["location_code", "service_code", "date_from"],
+      "evidence_confidence": 0.94,
+      "source_correlation_ids": ["corr_002"]
+    },
+    {
+      "step_id": "step_payment_stop",
+      "name": "Stop Before Payment",
+      "kind": "payment_checkpoint",
+      "execution_mode": "manual_stop",
+      "confirmation_evidence_rules": [
+        "Never auto-submit irreversible payment checkpoints"
+      ],
+      "evidence_confidence": 1.0
+    }
+  ],
+  "transitions": [
+    {
+      "from_step_id": "step_login",
+      "to_step_id": "step_otp",
+      "condition": "response.requires_otp == true"
+    },
+    {
+      "from_step_id": "step_otp",
+      "to_step_id": "step_search",
+      "condition": "otp_verified == true"
+    },
+    {
+      "from_step_id": "step_search",
+      "to_step_id": "step_payment_stop",
+      "condition": "available_slots.length > 0"
+    }
+  ]
+}

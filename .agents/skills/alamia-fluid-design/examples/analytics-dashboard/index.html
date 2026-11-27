@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Pulse — Adaptive Real-Time Dashboard</title>
+  
+  <link rel="stylesheet" href="../../engine/tokens.css">
+  <link rel="stylesheet" href="../../engine/fluid-engine.css">
+
+  <style>
+    /* Dashboard specific layout rules with zero-blowout minmax(0, 1fr) */
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-md);
+      min-width: 0;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .sidebar > div:nth-child(2) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    @media (min-width: 1024px) {
+      .dashboard-layout {
+        grid-template-columns: 240px minmax(0, 1fr);
+        gap: var(--space-lg);
+      }
+      .sidebar > div:nth-child(2) {
+        flex-direction: column;
+      }
+    }
+
+    .sidebar {
+      background: var(--color-bg-elevated);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      height: fit-content;
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-sm);
+      color: var(--color-text-secondary);
+      font-size: var(--font-size-sm);
+      font-weight: 500;
+      text-decoration: none;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-item:hover, .nav-item.active {
+      background: var(--color-surface);
+      color: var(--color-accent);
+      font-weight: 600;
+    }
+
+    /* Container Query Metric Card */
+    .metric-container {
+      container-type: inline-size;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .metric-card {
+      background: var(--color-bg-elevated);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-sm) var(--space-md);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .metric-card-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    @container (min-width: 220px) {
+      .metric-card-inner {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+    }
+
+    /* Responsive Data Table with Bounded Overflow */
+    .table-wrapper {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-bg-elevated);
+      -webkit-overflow-scrolling: touch;
+      display: block;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--font-size-sm);
+      text-align: left;
+    }
+
+    th {
+      background: var(--color-surface);
+      color: var(--color-text-secondary);
+      padding: var(--space-xs) var(--space-sm);
+      font-weight: 600;
+      border-bottom: 1px solid var(--color-border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: var(--space-xs) var(--space-sm);
+      border-bottom: 1px solid var(--color-border);
+      color: var(--color-text);
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body class="safe-top safe-bottom">
+
+  <!-- Header -->
+  <header style="border-bottom: 1px solid var(--color-border); background: var(--color-bg-elevated); position: sticky; top: 0; z-index: 50;">
+    <div class="fluid-shell-wide fluid-flex-between" style="padding-top: var(--space-xs); padding-bottom: var(--space-xs);">
+      <div style="display: flex; align-items: center; gap: var(--space-sm);">
+        <a href="../../index.html" style="text-decoration: none; font-size: 1.2rem;">←</a>
+        <div style="font-weight: 800; font-size: var(--font-size-md);">Pulse Analytics</div>
+        <span class="badge" style="background: var(--color-success-soft); color: var(--color-success);">Live Stream</span>
+      </div>
+      <div class="fluid-flex-wrap" style="gap: var(--space-xs);">
+        <span style="font-size: var(--font-size-xs); color: var(--color-text-muted); font-family: var(--font-mono);">2.4M req/sec</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Shell -->
+  <main class="fluid-shell-wide" style="padding-top: var(--space-md); padding-bottom: var(--space-xl);">
+    <div class="dashboard-layout">
+      
+      <!-- Adaptive Sidebar (Horizontal chips on mobile, vertical bar on desktop) -->
+      <aside class="sidebar">
+        <div style="font-size: var(--font-size-xs); text-transform: uppercase; color: var(--color-text-muted); font-weight: 700; letter-spacing: var(--tracking-caps);">
+          Navigation
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <a href="#" class="nav-item active">📊 Overview</a>
+          <a href="#" class="nav-item">📈 Real-Time Traffic</a>
+          <a href="#" class="nav-item">🌍 Geographic Edge</a>
+          <a href="#" class="nav-item">⚙️ Config & Alerts</a>
+        </div>
+      </aside>
+
+      <!-- Dashboard Primary Column (Guaranteed min-width: 0 to prevent grid blowout) -->
+      <div style="display: flex; flex-direction: column; gap: var(--space-md); min-width: 0; width: 100%; max-width: 100%;">
+        
+        <!-- Header Info -->
+        <div class="fluid-flex-between" style="min-width: 0;">
+          <div style="min-width: 0; flex: 1 1 240px;">
+            <h1 class="text-2xl" style="word-break: break-word;">Global Edge Overview</h1>
+            <p class="text-sm" style="color: var(--color-text-secondary); word-break: break-word;">Real-time metrics scaled across multi-region server clusters.</p>
+          </div>
+          <div class="fluid-flex-wrap" style="gap: var(--space-2xs);">
+            <button class="btn btn-outline" style="font-size: 12px; padding: 6px 12px;">Last 24 Hours ▼</button>
+            <button class="btn btn-primary" style="font-size: 12px; padding: 6px 14px;">+ Deploy Node</button>
+          </div>
+        </div>
+
+        <!-- 4-Card Fluid Grid (Auto-fits from 1 col on mobile to 4 on desktop, with min-width: 0) -->
+        <div class="fluid-grid fluid-grid-dense">
+          
+          <div class="metric-container">
+            <div class="metric-card">
+              <div class="fluid-flex-between">
+                <span class="text-xs" style="color: var(--color-text-muted); font-weight: 600;">ACTIVE SESSIONS</span>
+                <span style="font-size: 11px; color: var(--color-success); font-weight: 700;">+14.2%</span>
+              </div>
+              <div class="metric-card-inner">
+                <span style="font-size: var(--font-size-xl); font-weight: 800; font-family: var(--font-mono);">142,890</span>
+                <span style="font-size: var(--font-size-xs); color: var(--color-text-muted);">across 48 zones</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="metric-container">
+            <div class="metric-card">
+              <div class="fluid-flex-between">
+                <span class="text-xs" style="color: var(--color-text-muted); font-weight: 600;">EDGE LATENCY</span>
+                <span style="font-size: 11px; color: var(--color-success); font-weight: 700;">-3.1ms</span>
+              </div>
+              <div class="metric-card-inner">
+                <span style="font-size: var(--font-size-xl); font-weight: 800; font-family: var(--font-mono);">18.4 ms</span>
+                <span style="font-size: var(--font-size-xs); color: var(--color-text-muted);">P99 SLA met</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="metric-container">
+            <div class="metric-card">
+              <div class="fluid-flex-between">
+                <span class="text-xs" style="color: var(--color-text-muted); font-weight: 600;">ERROR RATE</span>
+                <span style="font-size: 11px; color: var(--color-success); font-weight: 700;">0.001%</span>
+              </div>
+              <div class="metric-card-inner">
+                <span style="font-size: var(--font-size-xl); font-weight: 800; font-family: var(--font-mono);">0.002%</span>
+                <span style="font-size: var(--font-size-xs); color: var(--color-text-muted);">99.999% uptime</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="metric-container">
+            <div class="metric-card">
+              <div class="fluid-flex-between">
+                <span class="text-xs" style="color: var(--color-text-muted); font-weight: 600;">BANDWIDTH</span>
+                <span style="font-size: 11px; color: var(--color-accent); font-weight: 700;">84.2 Gbps</span>
+              </div>
+              <div class="metric-card-inner">
+                <span style="font-size: var(--font-size-xl); font-weight: 800; font-family: var(--font-mono);">1.84 TB</span>
+                <span style="font-size: var(--font-size-xs); color: var(--color-text-muted);">today</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Adaptive Chart Card (Bounded with overflow: hidden) -->
+        <div class="card" style="padding: var(--space-md); min-width: 0; width: 100%; max-width: 100%; box-sizing: border-box; overflow: hidden;">
+          <div class="fluid-flex-between" style="margin-bottom: var(--space-sm);">
+            <h3 class="text-md">Throughput Volume (Req/s)</h3>
+            <span class="badge">Live 60s Buffer</span>
+          </div>
+
+          <!-- Pure Responsive SVG Area Chart with viewBox scaling and strict boundary clipping -->
+          <div style="width: 100%; max-width: 100%; height: clamp(160px, 22vw, 320px); overflow: hidden;">
+            <svg role="img" aria-label="Throughput volume trend over the recent 60-second window" viewBox="0 0 1000 300" preserveAspectRatio="none" style="width: 100%; height: 100%; display: block; overflow: hidden;">
+              <defs>
+                <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0284c7" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#0284c7" stop-opacity="0.0"/>
+                </linearGradient>
+              </defs>
+              <!-- Grid lines -->
+              <line x1="0" y1="60" x2="1000" y2="60" stroke="var(--color-border)" stroke-dasharray="4"/>
+              <line x1="0" y1="140" x2="1000" y2="140" stroke="var(--color-border)" stroke-dasharray="4"/>
+              <line x1="0" y1="220" x2="1000" y2="220" stroke="var(--color-border)" stroke-dasharray="4"/>
+
+              <!-- Filled Area -->
+              <path d="M0,220 Q150,180 300,120 T600,150 T850,70 T1000,110 L1000,300 L0,300 Z" fill="url(#chartGrad)"/>
+              
+              <!-- Stroke Line -->
+              <path d="M0,220 Q150,180 300,120 T600,150 T850,70 T1000,110" fill="none" stroke="#0284c7" stroke-width="3"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Adaptive Data Table (Strictly Bounded) -->
+        <div style="min-width: 0; width: 100%; max-width: 100%; box-sizing: border-box;">
+          <h3 class="text-md" style="margin-bottom: var(--space-xs);">Top Server Clusters</h3>
+          <div class="table-wrapper" role="region" aria-label="Top server clusters" tabindex="0">
+            <table>
+              <thead>
+                <tr>
+                  <th>Region / Cluster</th>
+                  <th>Location</th>
+                  <th>Latency</th>
+                  <th>CPU Load</th>
+                  <th>Active Nodes</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>us-east-1a</strong> (Primary)</td>
+                  <td>Virginia, USA</td>
+                  <td>12 ms</td>
+                  <td>34%</td>
+                  <td>64</td>
+                  <td><span class="badge" style="background: var(--color-success-soft); color: var(--color-success);">Healthy</span></td>
+                </tr>
+                <tr>
+                  <td><strong>eu-west-1b</strong> (Frankfurt)</td>
+                  <td>Germany</td>
+                  <td>22 ms</td>
+                  <td>48%</td>
+                  <td>48</td>
+                  <td><span class="badge" style="background: var(--color-success-soft); color: var(--color-success);">Healthy</span></td>
+                </tr>
+                <tr>
+                  <td><strong>ap-southeast-1</strong> (Singapore)</td>
+                  <td>Singapore</td>
+                  <td>38 ms</td>
+                  <td>62%</td>
+                  <td>32</td>
+                  <td><span class="badge" style="background: var(--color-success-soft); color: var(--color-success);">Healthy</span></td>
+                </tr>
+                <tr>
+                  <td><strong>sa-east-1</strong> (São Paulo)</td>
+                  <td>Brazil</td>
+                  <td>45 ms</td>
+                  <td>29%</td>
+                  <td>16</td>
+                  <td><span class="badge" style="background: var(--color-success-soft); color: var(--color-success);">Healthy</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Responsive behavior is CSS-only; diagnostics are intentionally not loaded here. -->
+</body>
+</html>

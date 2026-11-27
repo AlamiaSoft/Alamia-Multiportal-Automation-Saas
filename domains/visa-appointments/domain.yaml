@@ -1,0 +1,43 @@
+# Domain Pack Manifest: Visa Appointments (Domain Pack #1)
+# Status: Scaffolded metadata only. No adapters or route implementations yet.
+
+domain_id: visa-appointments
+display_name: Visa & Consular Appointments
+version: 0.1.0
+status: scaffolded
+contract_compatibility: ">=1.0.0 <2.0.0"
+
+description: >
+  Domain pack for consular and visa appointment portals. Isolates all
+  visa-specific entities (embassies, VACs, applicant passport schemas,
+  appointment categories) from Alamia Automation Core.
+
+providers:
+  - code: gvc
+    display_name: GVC World
+    role: baseline-regression
+    status: planned-p2
+  - code: vfs
+    display_name: VFS Global
+    role: multi-portal-expansion
+    status: planned-p1-p3
+
+routes:
+  - route_code: gvc-pk-gr
+    provider: gvc
+    origin_country: PK
+    destination_country: GR
+    role: existing-baseline
+    status: planned-p2
+  - route_code: vfs-pk-at
+    provider: vfs
+    origin_country: PK
+    destination_country: AT
+    role: discovery-studio-pilot
+    status: planned-p1
+  - route_code: vfs-pk-jp
+    provider: vfs
+    origin_country: PK
+    destination_country: JP
+    role: first-additional-production-portal
+    status: planned-p3

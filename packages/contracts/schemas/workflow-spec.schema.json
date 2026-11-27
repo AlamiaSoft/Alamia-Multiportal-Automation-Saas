@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alamia.dev/schemas/contracts/v1/workflow-spec.schema.json",
+  "title": "WorkflowSpec",
+  "description": "Domain-neutral, evidence-backed browser workflow specification reconstructed from one or more DiscoveryPackages.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workflow_id",
+    "version",
+    "name",
+    "source_package_ids",
+    "capabilities",
+    "steps",
+    "transitions"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "workflow_id": {
+      "type": "string",
+      "minLength": 3
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "source_package_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["supported_operations", "unsupported_operations"],
+      "properties": {
+        "supported_operations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "availability_monitoring",
+              "search_discovery",
+              "form_preparation",
+              "form_submission",
+              "confirmation_verification",
+              "cancellation"
+            ]
+          }
+        },
+        "unsupported_operations": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "requires_human_checkpoints": {
+          "type": "boolean"
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["step_id", "name", "kind", "execution_mode", "evidence_confidence"],
+        "properties": {
+          "step_id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "authentication",
+              "otp_verification",
+              "form_submission",
+              "navigation",
+              "data_extraction",
+              "file_upload",
+              "payment_checkpoint",
+              "confirmation",
+              "human_intervention"
+            ]
+          },
+          "execution_mode": {
+            "type": "string",
+            "enum": ["automated_http", "automated_browser", "human_in_the_loop", "manual_stop"]
+          },
+          "endpoint": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["method", "path_template"],
+            "properties": {
+              "method": { "type": "string", "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"] },
+              "path_template": { "type": "string" },
+              "expected_status_codes": {
+                "type": "array",
+                "items": { "type": "integer" }
+              }
+            }
+          },
+          "required_inputs": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "confirmation_evidence_rules": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "evidence_confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "source_correlation_ids": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from_step_id", "to_step_id", "condition"],
+        "properties": {
+          "from_step_id": { "type": "string" },
+          "to_step_id": { "type": "string" },
+          "condition": { "type": "string" }
+        }
+      }
+    }
+  }
+}

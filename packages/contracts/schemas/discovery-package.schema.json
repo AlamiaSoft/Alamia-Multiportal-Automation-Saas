@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alamia.dev/schemas/contracts/v1/discovery-package.schema.json",
+  "title": "DiscoveryPackage",
+  "description": "Domain-neutral, sanitized browser discovery package exported by Discovery Studio.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "package_id",
+    "captured_at",
+    "session",
+    "redaction",
+    "actions",
+    "network_events",
+    "correlations",
+    "evidence"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "package_id": {
+      "type": "string",
+      "minLength": 4
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "session_id",
+        "started_at",
+        "ended_at",
+        "start_url",
+        "capture_engine",
+        "operator_consent_confirmed"
+      ],
+      "properties": {
+        "session_id": { "type": "string", "minLength": 1 },
+        "started_at": { "type": "string", "format": "date-time" },
+        "ended_at": { "type": "string", "format": "date-time" },
+        "start_url": { "type": "string", "format": "uri" },
+        "origin_host": { "type": "string" },
+        "browser_name": { "type": "string" },
+        "browser_version": { "type": "string" },
+        "capture_engine": {
+          "type": "string",
+          "enum": ["chrome.debugger", "playwright_trace"]
+        },
+        "operator_consent_confirmed": {
+          "type": "boolean",
+          "const": true
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "redaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "policy_version",
+        "redacted_fields_count",
+        "rules_applied"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "redacted"
+        },
+        "policy_version": { "type": "string", "minLength": 1 },
+        "redacted_fields_count": { "type": "integer", "minimum": 0 },
+        "rules_applied": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["action_id", "timestamp", "type", "page_url"],
+        "properties": {
+          "action_id": { "type": "string", "minLength": 1 },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "type": {
+            "type": "string",
+            "enum": [
+              "navigation",
+              "click",
+              "input",
+              "select",
+              "submit",
+              "file_upload",
+              "human_checkpoint",
+              "annotation"
+            ]
+          },
+          "page_url": { "type": "string", "format": "uri" },
+          "target": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "css_selector": { "type": "string" },
+              "role": { "type": "string" },
+              "label": { "type": "string" },
+              "input_type": { "type": "string" }
+            }
+          },
+          "value_redacted": { "type": "boolean" },
+          "value_preview": { "type": "string" },
+          "operator_note": { "type": "string" }
+        }
+      }
+    },
+    "network_events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["request_id", "timestamp", "method", "url", "resource_type", "status_code"],
+        "properties": {
+          "request_id": { "type": "string", "minLength": 1 },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "method": {
+            "type": "string",
+            "enum": ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"]
+          },
+          "url": { "type": "string", "format": "uri" },
+          "resource_type": {
+            "type": "string",
+            "enum": ["document", "xhr", "fetch", "websocket", "other"]
+          },
+          "status_code": { "type": "integer", "minimum": 0, "maximum": 599 },
+          "duration_ms": { "type": "number", "minimum": 0 },
+          "request_headers": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          },
+          "response_headers": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          },
+          "request_payload_schema": { "type": "object" },
+          "response_payload_schema": { "type": "object" },
+          "redacted": { "type": "boolean", "const": true }
+        }
+      }
+    },
+    "correlations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["correlation_id", "action_id", "request_ids", "confidence"],
+        "properties": {
+          "correlation_id": { "type": "string", "minLength": 1 },
+          "action_id": { "type": "string", "minLength": 1 },
+          "request_ids": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "rationale": { "type": "string" }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dom_snapshots", "screenshots"],
+      "properties": {
+        "redacted_har_ref": { "type": "string" },
+        "dom_snapshots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["snapshot_id", "timestamp", "page_url", "artifact_ref"],
+            "properties": {
+              "snapshot_id": { "type": "string" },
+              "timestamp": { "type": "string", "format": "date-time" },
+              "page_url": { "type": "string", "format": "uri" },
+              "artifact_ref": { "type": "string" }
+            }
+          }
+        },
+        "screenshots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["screenshot_id", "timestamp", "page_url", "artifact_ref"],
+            "properties": {
+              "screenshot_id": { "type": "string" },
+              "timestamp": { "type": "string", "format": "date-time" },
+              "page_url": { "type": "string", "format": "uri" },
+              "artifact_ref": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
