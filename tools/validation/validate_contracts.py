@@ -91,7 +91,7 @@ def run_tests() -> int:
     # 4. Negative fixture checks
     negative_cases = [
         ("DiscoveryPackage", "discovery-package.invalid.unredacted.json"),
-        ("WorkerContract", "worker-contract.invalid.plaintext-secret.json"),
+        ("WorkerContract", "worker-contract.invalid.plaintext-credential.json"),
     ]
     for name, fixture_name in negative_cases:
         validator = Draft202012Validator(schemas[name], format_checker=Draft202012Validator.FORMAT_CHECKER)
