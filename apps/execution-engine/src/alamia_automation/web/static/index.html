@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alamia Operator Console</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #0f172a; color: #f8fafc; min-height: 100vh; }
+    header { background: #1e293b; border-bottom: 1px solid #334155; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-size: 15px; font-weight: 700; letter-spacing: 0.05em; color: #38bdf8; }
+    .sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .pill { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #334155; color: #cbd5e1; }
+    .pill.running { background: #0284c7; color: #ffffff; }
+    .pill.hitl { background: #d97706; color: #ffffff; }
+    main { max-width: 1100px; margin: 20px auto; padding: 0 20px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; }
+    @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; }
+    label { font-size: 12px; color: #cbd5e1; display: block; margin-bottom: 4px; }
+    select, input[type="text"], input[type="file"] { width: 100%; background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 8px 10px; color: #f8fafc; font-size: 13px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag { font-size: 11px; padding: 3px 8px; border-radius: 4px; background: #0f172a; border: 1px solid #334155; color: #cbd5e1; }
+    .tag.accent { border-color: #0284c7; color: #7dd3fc; }
+    .tag.warn { border-color: #d97706; color: #fcd34d; }
+    .btn-row { display: flex; gap: 10px; }
+    button { flex: 1; padding: 10px 14px; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: #0284c7; color: #ffffff; }
+    .btn-success { background: #059669; color: #ffffff; }
+    .btn-warn { background: #d97706; color: #ffffff; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #334155; }
+    th { color: #94a3b8; font-weight: 600; }
+    .log-box { background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 10px; height: 220px; overflow-y: auto; font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; line-height: 1.5; }
+    .log-info { color: #cbd5e1; }
+    .log-success { color: #34d399; }
+    .log-warning { color: #fbbf24; }
+    .log-error { color: #f87171; }
+    .finding { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; }
+    .finding.open { border-color: #10b981; }
+    .hitl-box { background: #451a03; border: 1px solid #d97706; border-radius: 8px; padding: 12px; display: none; flex-direction: column; gap: 8px; }
+    .hitl-box.visible { display: flex; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">ALAMIA OPERATOR CONSOLE</div>
+      <div class="sub">Multi-Portal Slot Monitoring &amp; Assisted Booking Workbench</div>
+    </div>
+    <span id="status-pill" class="pill">IDLE</span>
+  </header>
+
+  <main>
+    <div style="display:flex;flex-direction:column;gap:18px;">
+      <section class="card">
+        <h2>1. Select Portal Route</h2>
+        <div>
+          <label for="route-select">Configured Route (automatically loaded from domain packs)</label>
+          <select id="route-select"></select>
+        </div>
+        <div id="route-badges" class="badge-row"></div>
+        <div>
+          <label for="cdp-input">Optional Chrome CDP URL (leave blank to open a new browser window)</label>
+          <input id="cdp-input" type="text" placeholder="http://127.0.0.1:9222" />
+        </div>
+        <div class="btn-row">
+          <button id="btn-monitor" class="btn-primary">Check Slots Now (Monitor)</button>
+          <button id="btn-execute" class="btn-success">Run Assisted Booking (Stop Before Payment)</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2. Client Roster (CSV or JSON)</h2>
+        <div>
+          <label for="client-file">Upload applicant file (.csv from Excel or .json)</label>
+          <input id="client-file" type="file" accept=".csv,.json" />
+        </div>
+        <div id="client-table-wrap" style="overflow-x:auto;">
+          <p style="font-size:12px;color:#94a3b8;">No clients loaded yet. Required for Assisted Booking; optional for Slot Monitoring.</p>
+        </div>
+      </section>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:18px;">
+      <section id="hitl-box" class="hitl-box">
+        <strong style="color:#fcd34d;font-size:12px;">MANUAL OTP REQUIRED</strong>
+        <p style="font-size:12px;color:#fde68a;">Enter the verification code received by email or SMS to continue:</p>
+        <div class="btn-row">
+          <input id="hitl-otp-input" type="text" placeholder="6-digit OTP code" />
+          <button id="btn-submit-otp" class="btn-warn" style="flex:0 0 110px;">Submit OTP</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>3. Live Results &amp; Availability</h2>
+        <div id="results-area" style="display:flex;flex-direction:column;gap:8px;">
+          <p style="font-size:12px;color:#94a3b8;">Select a route and click Check Slots Now to see live availability.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>4. Activity Log</h2>
+        <div id="log-box" class="log-box"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    let routesCache = [];
+    let selectedClientIndex = 0;
+
+    async function loadRoutes() {
+      const res = await fetch("/api/routes");
+      const data = await res.json();
+      routesCache = data.routes || [];
+      const sel = document.getElementById("route-select");
+      sel.innerHTML = routesCache.map(r =>
+        `<option value="${r.route_code}">${r.route_code.toUpperCase()} — ${r.provider_code.toUpperCase()} (${r.origin_region} -> ${r.destination_region})</option>`
+      ).join("");
+      renderRouteBadges();
+    }
+
+    function renderRouteBadges() {
+      const code = document.getElementById("route-select").value;
+      const r = routesCache.find(x => x.route_code === code);
+      const wrap = document.getElementById("route-badges");
+      if (!r) { wrap.innerHTML = ""; return; }
+      const vacs = (r.vac_codes || []).join(", ") || "Dynamic";
+      wrap.innerHTML = `
+        <span class="tag accent">VACs: ${vacs}</span>
+        <span class="tag">Category: ${r.default_category_code || "Dynamic"}</span>
+        <span class="tag ${r.otp_enabled ? 'warn' : 'accent'}">${r.otp_enabled ? 'OTP Enabled' : 'No Applicant OTP'}</span>
+        ${r.requires_pre_otp_captcha ? '<span class="tag warn">Pre-OTP CAPTCHA</span>' : ''}
+      `;
+    }
+
+    document.getElementById("route-select").addEventListener("change", renderRouteBadges);
+
+    document.getElementById("client-file").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/clients/upload", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) { alert(data.detail || "Upload failed"); return; }
+      renderClients(data.clients || []);
+    });
+
+    function renderClients(clients) {
+      const wrap = document.getElementById("client-table-wrap");
+      if (!clients.length) return;
+      wrap.innerHTML = `
+        <table>
+          <thead><tr><th>Use</th><th>Name</th><th>Passport</th><th>VAC</th><th>Dates</th></tr></thead>
+          <tbody>
+            ${clients.map((c, i) => `
+              <tr>
+                <td><input type="radio" name="client_pick" value="${i}" ${i === selectedClientIndex ? "checked" : ""} onchange="selectedClientIndex=${i}" /></td>
+                <td>${c.firstname} ${c.surname}</td>
+                <td>${c.passportnumber}</td>
+                <td>${c.location_code || "Default"}</td>
+                <td>${c.date_from || "—"}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function triggerRun(mode) {
+      const route_code = document.getElementById("route-select").value;
+      const cdp_url = document.getElementById("cdp-input").value.trim() || null;
+      const res = await fetch("/api/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ route_code, mode, client_index: selectedClientIndex, cdp_url })
+      });
+      const data = await res.json();
+      if (!res.ok) alert(data.detail || "Could not start run");
+      pollStatus();
+    }
+
+    document.getElementById("btn-monitor").addEventListener("click", () => triggerRun("monitor"));
+    document.getElementById("btn-execute").addEventListener("click", () => triggerRun("execute"));
+
+    document.getElementById("btn-submit-otp").addEventListener("click", async () => {
+      const otp_code = document.getElementById("hitl-otp-input").value.trim();
+      if (!otp_code) return;
+      await fetch("/api/hitl/otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ otp_code })
+      });
+      document.getElementById("hitl-otp-input").value = "";
+      pollStatus();
+    });
+
+    async function pollStatus() {
+      const res = await fetch("/api/status");
+      const st = await res.json();
+      const pill = document.getElementById("status-pill");
+      if (st.hitl_otp_needed) {
+        pill.textContent = "AWAITING OTP";
+        pill.className = "pill hitl";
+      } else if (st.running) {
+        pill.textContent = `RUNNING (${st.active_route})`;
+        pill.className = "pill running";
+      } else {
+        pill.textContent = "IDLE";
+        pill.className = "pill";
+      }
+
+      document.getElementById("btn-monitor").disabled = st.running;
+      document.getElementById("btn-execute").disabled = st.running;
+      document.getElementById("hitl-box").classList.toggle("visible", Boolean(st.hitl_otp_needed));
+
+      if (st.clients && st.clients.length) renderClients(st.clients);
+
+      const logBox = document.getElementById("log-box");
+      logBox.innerHTML = (st.logs || []).map(l =>
+        `<div class="log-${l.level}">[${l.timestamp}] ${l.message}</div>`
+      ).join("");
+      logBox.scrollTop = logBox.scrollHeight;
+
+      const resultsArea = document.getElementById("results-area");
+      if (st.last_result) {
+        const r = st.last_result;
+        const findings = (r.data && r.data.findings) || [];
+        let html = `<div class="finding ${r.status === 'COMPLETED' || r.status === 'STOPPED_BEFORE_PAYMENT' ? 'open' : ''}">
+          <div><strong>${r.route_code || ''}</strong> (${r.operation || ''})</div>
+          <span class="tag accent">${r.status}</span>
+        </div>`;
+        if (r.data && r.data.reference_number) {
+          html += `<div class="finding open"><div>Payment Ready — Reference</div><strong>${r.data.reference_number}</strong></div>`;
+        }
+        if (r.message) {
+          html += `<div style="font-size:12px;color:#cbd5e1;">${r.message}</div>`;
+        }
+        for (const f of findings) {
+          html += `<div class="finding ${f.available ? 'open' : ''}">
+            <div><strong>${f.vac_code || f.vac_id}</strong> <span style="color:#94a3b8;font-size:11px;">${f.category_code || f.app_type || ''}</span></div>
+            <span class="tag ${f.available ? 'accent' : ''}">${f.available ? ('OPEN: ' + (f.earliest_date || f.available_count + ' slots')) : ('No Slots' + (f.status_code ? ' (' + f.status_code + ')' : ''))}</span>
+          </div>`;
+        }
+        resultsArea.innerHTML = html;
+      }
+    }
+
+    loadRoutes();
+    pollStatus();
+    setInterval(pollStatus, 2000);
+  </script>
+</body>
+</html>
