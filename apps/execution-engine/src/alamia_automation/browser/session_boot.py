@@ -36,13 +36,15 @@ class PlaywrightFetchHttpClient:
         json_body: dict[str, Any] | None = None,
         headers: dict[str, str] | None = None,
     ) -> BrowserFetchResponse:
-        merged_headers = dict(self._default_headers)
+        merged_headers: dict[str, str] = {}
         if headers:
             for k, v in headers.items():
                 # Browser automatically sets Origin/Referer/User-Agent; skip restricted header 'referer'
                 if k.lower() == "referer":
                     continue
                 merged_headers[k] = v
+        # Observed live browser headers (e.g. VFS encrypted `clientsource`, `route`) take precedence over static defaults
+        merged_headers.update(self._default_headers)
 
         res = self._page.evaluate(
             """async ({ method, url, body, headers }) => {
