@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0.0",
+  "domain_id": "visa-appointments",
+  "provider_code": "gvc",
+  "adapter_key": "gvc",
+  "route_code": "gvc-pk-gr",
+  "origin_region": "PK",
+  "destination_region": "GR",
+  "base_url": "https://pk-gr-services.gvcworld.eu",
+  "api_base_url": "https://pk-gr-services.gvcworld.eu",
+  "config_version": 1,
+  "capabilities": {
+    "supported_operations": [
+      "availability_monitoring",
+      "search_discovery",
+      "form_preparation",
+      "form_submission",
+      "otp_assisted_verification",
+      "confirmation_verification"
+    ],
+    "unsupported_operations": [
+      "cancellation"
+    ]
+  },
+  "otp_policy": {
+    "enabled": true,
+    "user_consent_required": true,
+    "retrieval_priority": [
+      "authorized_email",
+      "webhook",
+      "manual_hitl"
+    ],
+    "requires_pre_otp_captcha": true,
+    "timeout_seconds": 120,
+    "sender_allowlist": [
+      "gvcworld.eu"
+    ]
+  },
+  "pacing_policy": {
+    "min_delay_seconds": 4.0,
+    "max_delay_seconds": 8.0,
+    "active_days_by_service": {
+      "26": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "2": ["Thu", "Fri"],
+      "5": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "6": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      "0": []
+    }
+  },
+  "route_config": {
+    "vac_ids": ["137", "138"],
+    "default_appointment_type": "26"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0",
+  "domain_id": "visa-appointments",
+  "provider_code": "vfs",
+  "adapter_key": "vfs",
+  "route_code": "vfs-pk-jp",
+  "origin_region": "PK",
+  "destination_region": "JP",
+  "base_url": "https://visa.vfsglobal.com/pak/en/jpn",
+  "api_base_url": "https://lift-api.vfsglobal.com",
+  "config_version": 1,
+  "capabilities": {
+    "supported_operations": [
+      "availability_monitoring",
+      "search_discovery",
+      "form_preparation",
+      "form_submission",
+      "otp_assisted_verification",
+      "confirmation_verification"
+    ],
+    "unsupported_operations": [
+      "cancellation"
+    ]
+  },
+  "otp_policy": {
+    "enabled": true,
+    "user_consent_required": true,
+    "retrieval_priority": [
+      "authorized_email",
+      "webhook",
+      "manual_hitl"
+    ],
+    "requires_pre_otp_captcha": false,
+    "timeout_seconds": 120,
+    "sender_allowlist": [
+      "vfsglobal.com"
+    ]
+  },
+  "pacing_policy": {
+    "min_delay_seconds": 4.0,
+    "max_delay_seconds": 8.0
+  },
+  "route_config": {
+    "country_code": "pak",
+    "mission_code": "jpn",
+    "language_code": "en-US",
+    "route_header": "pak/en/jpn",
+    "clientsource": "WEB",
+    "vac_codes": ["JPIA"],
+    "default_category_code": "JAPC",
+    "role_name": "Individual"
+  }
+}
