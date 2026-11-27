@@ -1,0 +1,14 @@
+{
+  "account": {
+    "account_id": "agency-account-01",
+    "username": "portal-account@example.test",
+    "password": "REPLACE_WITH_PORTAL_PASSWORD",
+    "proxy_string": null,
+    "otp_auto_retrieval_consented": true
+  },
+  "otp": {
+    "webhook_poll_url": "https://keportal.alamiaconnect.com/api/otp/latest",
+    "webhook_api_token": "REPLACE_WITH_WEBHOOK_TOKEN",
+    "timeout_seconds": 90
+  }
+}

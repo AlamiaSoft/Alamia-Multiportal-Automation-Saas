@@ -1,0 +1,3 @@
+firstname,surname,dateofbirth,gender,nationality,passportnumber,passport_expiry,email,phone_prefix,phone_number,route_code,location_code,category_code,date_from,date_to
+ALI,KHAN,1992-05-14,M,PK,AB1234567,2032-05-14,client1@example.test,+92,3001234567,vfs-pk-jp,JPIA,JAPC,2026-12-01,2026-12-15
+SARA,AHMED,1995-08-22,F,PK,CD7654321,2033-08-22,client2@example.test,+92,3007654321,vfs-pk-nl,NKAR,Default_Netherlands_Pakistan,2026-12-01,2026-12-15
