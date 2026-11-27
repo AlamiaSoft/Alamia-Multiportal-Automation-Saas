@@ -95,6 +95,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--clients", type=Path, default=None, help="Path to clients.csv or clients.json (required for execute mode)")
     parser.add_argument("--mode", choices=["monitor", "execute"], default="monitor", help="Execution operation mode")
     parser.add_argument("--browser-boot", action="store_true", help="Launch Playwright browser to boot authenticated session before API run")
+    parser.add_argument("--cdp-url", type=str, default=None, help="Optional Chrome CDP URL (e.g. http://127.0.0.1:9222) to open login inside your existing visible Chrome")
     parser.add_argument("--headless", action="store_true", help="Run Playwright browser-boot in headless mode")
     parser.add_argument("--dry-run", action="store_true", help="Validate route, config, adapter registration, and clients without external calls")
     args = parser.parse_args(argv)
@@ -152,30 +153,45 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(summary, indent=2))
         return 0
 
+    adapter_kwargs: dict[str, Any] = {}
     if args.browser_boot:
-        booted = boot_browser_session(context, account, headless=args.headless)
-        print(f"[browser-boot] Finished on {booted.page_url} (token_captured={bool(booted.auth_token)}, cookies={len(booted.cookies)})")
+        booted = boot_browser_session(context, account, headless=args.headless, cdp_url=args.cdp_url)
+        print(f"[browser-boot] Finished on {booted.page_url} (token_captured={bool(booted.auth_token)}, cookies={len(booted.cookies)})", flush=True)
+        if booted.auth_token:
+            adapter_kwargs["pre_auth_token"] = booted.auth_token
+        if booted.cookies:
+            adapter_kwargs["pre_auth_cookies"] = booted.cookies
 
     resolver = build_otp_resolver(cfg, interactive=sys.stdin.isatty())
     executor = TaskExecutor(registry=registry, otp_resolver=resolver)
 
     first_client = clients[0] if clients else {}
+    vac_codes = context.route_config.get("vac_codes") or []
+    default_cat = context.route_config.get("default_category_code", "")
+    if first_client.get("location_code"):
+        targets = [{
+            "service_code": f"{first_client.get('location_code')}:{first_client.get('category_code', default_cat)}",
+            "location_code": first_client.get("location_code"),
+            "category_code": first_client.get("category_code") or default_cat,
+            "date_from": first_client.get("date_from", ""),
+            "date_to": first_client.get("date_to", ""),
+        }]
+    elif vac_codes:
+        targets = [
+            {"service_code": f"{v}:{default_cat}", "location_code": v, "category_code": default_cat}
+            for v in vac_codes
+        ]
+    else:
+        targets = [{"service_code": "default"}]
+
     task: dict[str, Any] = {
         "operation": args.mode,
         "stop_before_payment": True,
-        "service_targets": [
-            {
-                "service_code": f"{first_client.get('location_code', '')}:{first_client.get('category_code', '')}".strip(":") or "default",
-                "location_code": first_client.get("location_code", ""),
-                "category_code": first_client.get("category_code", ""),
-                "date_from": first_client.get("date_from", ""),
-                "date_to": first_client.get("date_to", ""),
-            }
-        ],
+        "service_targets": targets,
         "applicant_list": clients,
     }
 
-    result = executor.run(context, account, task)
+    result = executor.run(context, account, task, adapter_kwargs=adapter_kwargs)
     print(json.dumps({
         "status": result.status,
         "provider_code": result.provider_code,

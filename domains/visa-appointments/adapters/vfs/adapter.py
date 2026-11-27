@@ -30,10 +30,13 @@ class VFSAdapter(AutomationAdapter):
         context: PortalContext,
         otp_resolver: Any | None = None,
         http_client: Any | None = None,
+        pre_auth_token: str | None = None,
+        pre_auth_cookies: list[dict[str, Any]] | None = None,
     ) -> None:
         super().__init__(context=context, otp_resolver=otp_resolver)
         self._http = http_client
-        self._authorize_token: str | None = None
+        self._authorize_token: str | None = pre_auth_token
+        self._pre_auth_cookies = pre_auth_cookies or []
 
     def capabilities(self) -> PortalCapabilities:
         supported = frozenset(self.context.route_config.get("supported_operations") or [
@@ -65,6 +68,12 @@ class VFSAdapter(AutomationAdapter):
                     "http": account.proxy_string,
                     "https": account.proxy_string,
                 }
+        if self._pre_auth_cookies and hasattr(self._http, "cookies"):
+            for c in self._pre_auth_cookies:
+                try:
+                    self._http.cookies.set(c["name"], c["value"], domain=c.get("domain", ""))
+                except Exception:
+                    pass
 
     @property
     def _api_base(self) -> str:
@@ -107,6 +116,8 @@ class VFSAdapter(AutomationAdapter):
         return status, body if isinstance(body, dict) else {"_root": body}
 
     def authenticate(self) -> bool:
+        if self._authorize_token:
+            return True
         rc = self.context.route_config
         payload = {
             "username": self.account.username,
