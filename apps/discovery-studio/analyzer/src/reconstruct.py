@@ -120,9 +120,25 @@ def reconstruct_workflow(pkg: dict) -> dict:
                 "Manual operator review required before any irreversible payment."
             ]
 
+        # Collapse consecutive duplicate/backtracked steps (e.g. operator retry or misclick recovery)
         if steps:
+            prev = steps[-1]
+            same_endpoint = prev.get("endpoint") and step.get("endpoint") and prev["endpoint"]["path_template"] == step["endpoint"]["path_template"]
+            same_kind_and_name = prev["kind"] == step["kind"] and prev["name"] == step["name"]
+            if same_endpoint or same_kind_and_name:
+                prev["evidence_confidence"] = max(prev["evidence_confidence"], step["evidence_confidence"])
+                if step.get("source_correlation_ids"):
+                    merged_corrs = list(dict.fromkeys((prev.get("source_correlation_ids") or []) + step["source_correlation_ids"]))
+                    prev["source_correlation_ids"] = merged_corrs
+                transitions.append({
+                    "from_step_id": prev["step_id"],
+                    "to_step_id": prev["step_id"],
+                    "condition": "retry_or_backtrack_recovery",
+                })
+                continue
+
             transitions.append({
-                "from_step_id": steps[-1]["step_id"],
+                "from_step_id": prev["step_id"],
                 "to_step_id": step_id,
                 "condition": "previous_step_succeeded",
             })

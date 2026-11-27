@@ -10,9 +10,17 @@ Adapted from PortalMind analyzer/reasoner prototypes:
 
 from __future__ import annotations
 
+import re
 from urllib.parse import urlparse
 
 from graph import DiscoveryGraph, GraphEdge, GraphNode
+
+PATH_SESSION_RE = re.compile(r"/\(S\([^)]+\)\)/", flags=re.IGNORECASE)
+
+
+def normalize_endpoint_path(path: str) -> str:
+    cleaned = path or "/"
+    return PATH_SESSION_RE.sub("/(S({session}))/", cleaned)
 
 STATIC_ASSET_SUFFIXES = (
     ".js", ".mjs", ".css", ".png", ".jpg", ".jpeg", ".gif", ".svg",
@@ -53,7 +61,7 @@ class EndpointAnalyzer:
 
             parsed = urlparse(url)
             method = evt.get("method", "GET").upper()
-            path = parsed.path or "/"
+            path = normalize_endpoint_path(parsed.path or "/")
             endpoint_id = f"{method} {path}"
             req_id = evt.get("request_id", "")
 
@@ -120,7 +128,7 @@ class AuthDependencyAnalyzer:
                 continue
 
             parsed = urlparse(url)
-            endpoint_id = f"{evt.get('method', 'GET').upper()} {parsed.path or '/'}"
+            endpoint_id = f"{evt.get('method', 'GET').upper()} {normalize_endpoint_path(parsed.path or '/')}"
             if endpoint_id not in graph.nodes:
                 continue
 
@@ -128,11 +136,11 @@ class AuthDependencyAnalyzer:
             req_headers = {k.lower(): v for k, v in (evt.get("request_headers") or {}).items()}
             res_headers = {k.lower(): v for k, v in (evt.get("response_headers") or {}).items()}
 
-            if "authorization" in req_headers or "x-auth-token" in req_headers:
-                hdr = "authorization" if "authorization" in req_headers else "x-auth-token"
-                auth_id = f"AuthHeader:{hdr}"
-                graph.add_node(GraphNode("AuthToken", auth_id, {"type": "header", "name": hdr}, 0.95, "AuthDependencyAnalyzer", [req_id]))
-                graph.add_edge(GraphEdge(endpoint_id, auth_id, "USES_AUTH", 0.95, "AuthDependencyAnalyzer", [req_id]))
+            for auth_hdr in ("authorization", "authorize", "x-auth-token"):
+                if auth_hdr in req_headers:
+                    auth_id = f"AuthHeader:{auth_hdr}"
+                    graph.add_node(GraphNode("AuthToken", auth_id, {"type": "header", "name": auth_hdr}, 0.95, "AuthDependencyAnalyzer", [req_id]))
+                    graph.add_edge(GraphEdge(endpoint_id, auth_id, "USES_AUTH", 0.95, "AuthDependencyAnalyzer", [req_id]))
 
             if "cookie" in req_headers:
                 cookie_id = "Cookie:session"

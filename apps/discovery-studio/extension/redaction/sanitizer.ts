@@ -63,6 +63,14 @@ export function redactUrl(rawUrl: string): SanitizationResult<string> {
         }
       }
     }
+
+    // Redact ASP.NET cookieless session path tokens like /(S(abc123))/ while preserving path structure
+    if (/\/\(S\([^)]+\)\)\//i.test(parsed.pathname)) {
+      parsed.pathname = parsed.pathname.replace(/\/\(S\([^)]+\)\)\//gi, "/(S(REDACTED))/");
+      redactedCount += 1;
+      rules.add("strip_path_session_tokens");
+    }
+
     return { value: parsed.toString(), redactedCount, rulesApplied: Array.from(rules) };
   } catch {
     return { value: "https://invalid-url.example.test/redacted", redactedCount: 1, rulesApplied: ["fallback_invalid_url"] };

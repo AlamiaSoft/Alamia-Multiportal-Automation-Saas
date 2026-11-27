@@ -82,6 +82,11 @@ test("redacts headers, URL query params, and infers schema-only payloads without
   assert.ok(!serialized.includes("super_secret_cookie"));
   assert.ok(!serialized.includes("secret123"));
   assert.ok(!serialized.includes(syntheticJwt));
+
+  // Verify ASP.NET cookieless session path token redaction preserves route structure
+  const pathRes = mod.redactUrl("https://pay.example.test/iCheckout/(S(abc123sessiontoken))/PaymentMethods/Group/10000");
+  assert.equal(pathRes.value, "https://pay.example.test/iCheckout/(S(REDACTED))/PaymentMethods/Group/10000");
+  assert.ok(pathRes.rulesApplied.includes("strip_path_session_tokens"));
 });
 
 test("fail-closed guard blocks export if an unredacted JWT or Bearer token is present", () => {
