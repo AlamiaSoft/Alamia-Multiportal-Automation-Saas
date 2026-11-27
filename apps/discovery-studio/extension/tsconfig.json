@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "types": ["chrome"]
+  },
+  "include": [
+    "background/**/*.ts",
+    "content/**/*.ts",
+    "debugger/**/*.ts",
+    "capture/**/*.ts",
+    "recording/**/*.ts",
+    "correlation/**/*.ts",
+    "redaction/**/*.ts",
+    "export/**/*.ts",
+    "popup/**/*.ts",
+    "options/**/*.ts"
+  ]
+}

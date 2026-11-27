@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Alamia Discovery Studio",
+  "version": "0.1.0",
+  "description": "Domain-neutral browser workflow discovery and sanitized evidence capture for authorized operator sessions.",
+  "permissions": [
+    "debugger",
+    "activeTab",
+    "tabs",
+    "storage",
+    "downloads",
+    "scripting"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Alamia Discovery Studio",
+    "default_popup": "popup/popup.html"
+  }
+}

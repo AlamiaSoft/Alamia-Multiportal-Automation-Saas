@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alamia Discovery Studio</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <div>
+      <div class="brand">ALAMIA DISCOVERY STUDIO</div>
+      <div class="subtitle">Domain-Neutral Workflow Capture</div>
+    </div>
+    <span id="status-badge" class="badge badge-idle">IDLE</span>
+  </header>
+
+  <main class="container">
+    <section id="consent-box" class="card">
+      <label class="consent-label">
+        <input type="checkbox" id="consent-checkbox" />
+        <span>
+          I authorize attaching <code>chrome.debugger</code> (CDP) to inspect network &amp; DOM
+          events on the active tab. Secrets, cookies, OTPs, and PII are automatically redacted
+          before export.
+        </span>
+      </label>
+      <div class="field-row">
+        <label for="tags-input" class="field-label">Session Tags (optional, comma-separated)</label>
+        <input id="tags-input" type="text" placeholder="e.g. pilot, portal-login, sanitized" />
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-value" id="stat-actions">0</div>
+        <div class="stat-label">Actions</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="stat-network">0</div>
+        <div class="stat-label">API / Net</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="stat-redacted">0</div>
+        <div class="stat-label">Redacted</div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <button id="btn-start" class="btn btn-primary">Start Recording</button>
+      <button id="btn-pause" class="btn btn-secondary" disabled>Pause</button>
+      <button id="btn-resume" class="btn btn-secondary hidden">Resume</button>
+      <button id="btn-stop" class="btn btn-danger" disabled>Stop</button>
+    </section>
+
+    <section id="checkpoint-section" class="card hidden">
+      <div class="section-title">Quick Operator Checkpoints</div>
+      <div class="chip-row">
+        <button class="chip" data-note="Authentication completed">Login Done</button>
+        <button class="chip" data-note="OTP / MFA verification checkpoint">OTP / MFA</button>
+        <button class="chip" data-note="CAPTCHA / human challenge checkpoint">CAPTCHA</button>
+        <button class="chip" data-note="Payment checkpoint reached — stopping">Payment Stop</button>
+      </div>
+      <div class="inline-row">
+        <input id="custom-note" type="text" placeholder="Custom annotation..." />
+        <button id="btn-add-note" class="btn btn-secondary btn-sm">Add</button>
+      </div>
+    </section>
+
+    <section id="export-section" class="card hidden">
+      <div class="section-title">Sanitized Local Export</div>
+      <div class="controls">
+        <button id="btn-export-pkg" class="btn btn-primary">Export DiscoveryPackage</button>
+        <button id="btn-export-har" class="btn btn-secondary">Export Redacted HAR</button>
+      </div>
+      <button id="btn-reset" class="btn btn-ghost">New Session</button>
+    </section>
+
+    <div id="message-bar" class="message hidden"></div>
+  </main>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
