@@ -70,6 +70,8 @@ if (!window.__ALAMIA_DISCOVERY_OBSERVER_LOADED__) {
   };
 
   const renderBanner = (): void => {
+    // Only render the floating recording pill in the top-level frame (never inside iframes)
+    if (window !== window.top) return;
     if (!active) {
       removeBanner();
       return;
@@ -180,15 +182,115 @@ if (!window.__ALAMIA_DISCOVERY_OBSERVER_LOADED__) {
     true
   );
 
+  // Automatic domain-neutral screen & checkpoint detector (for non-technical operators)
+  const reportedMilestones = new Set<string>();
+
+  const detectScreenMilestones = (): void => {
+    if (!active || paused || window !== window.top) return;
+    const urlKey = `${window.location.origin}${window.location.pathname}`;
+    const headings = Array.from(document.querySelectorAll("h1, h2, h3"))
+      .map((el) => (el.textContent || "").trim())
+      .filter(Boolean)
+      .slice(0, 5)
+      .join(" | ");
+    const contextBlob = `${document.title} ${headings} ${window.location.pathname}`.toLowerCase();
+
+    const emitOnce = (
+      milestoneKey: string,
+      type: SemanticActionType,
+      note: string
+    ): void => {
+      const dedupKey = `${urlKey}::${milestoneKey}`;
+      if (reportedMilestones.has(dedupKey)) return;
+      reportedMilestones.add(dedupKey);
+      sendAction(type, undefined, { operator_note: note });
+    };
+
+    // 1. Payment checkpoint
+    const hasPaymentIframe = Boolean(
+      document.querySelector(
+        'iframe[src*="checkout"], iframe[src*="payment"], iframe[src*="stripe"], iframe[src*="adyen"], iframe[src*="pxp"]'
+      )
+    );
+    const hasCardInput = Boolean(
+      document.querySelector(
+        'input[autocomplete^="cc-"], input[name*="card" i], input[name*="cvv" i], input[name*="cvc" i]'
+      )
+    );
+    if (hasPaymentIframe || hasCardInput || /\b(payment|checkout|pay online|billing)\b/.test(contextBlob)) {
+      emitOnce("payment", "human_checkpoint", "[AUTO] Payment checkpoint detected");
+    }
+
+    // 2. OTP / MFA verification checkpoint
+    const hasOtpInput = Boolean(
+      document.querySelector(
+        'input[autocomplete="one-time-code"], input[name*="otp" i], input[id*="otp" i], input[placeholder*="otp" i], input[placeholder*="verification code" i]'
+      )
+    );
+    if (hasOtpInput || /\b(one-time|otp|verification code|two-factor|2fa|mfa)\b/.test(contextBlob)) {
+      emitOnce("otp", "human_checkpoint", "[AUTO] OTP / MFA verification checkpoint detected");
+    }
+
+    // 3. CAPTCHA / human verification challenge
+    const hasCaptcha = Boolean(
+      document.querySelector(
+        'iframe[src*="recaptcha"], iframe[src*="turnstile"], iframe[src*="hcaptcha"], .cf-turnstile, .g-recaptcha, [data-sitekey]'
+      )
+    );
+    if (hasCaptcha) {
+      emitOnce("captcha", "human_checkpoint", "[AUTO] CAPTCHA / human challenge detected");
+    }
+
+    // 4. Authentication screen
+    const hasPasswordInput = Boolean(document.querySelector('input[type="password"]'));
+    if (hasPasswordInput && /\b(login|log in|sign in|signin|authenticate)\b/.test(contextBlob)) {
+      emitOnce("auth", "annotation", `[AUTO] Authentication screen detected (${document.title.slice(0, 60)})`);
+    }
+
+    // 5. Calendar / schedule selection screen
+    const hasCalendar = Boolean(
+      document.querySelector(
+        '.mat-calendar, .datepicker, [role="grid"][aria-label*="calendar" i], input[type="date"]'
+      )
+    );
+    if (hasCalendar || /\b(select date|time slot|timeslot|available date|calendar|schedule)\b/.test(contextBlob)) {
+      emitOnce("calendar", "annotation", `[AUTO] Schedule / calendar selection screen detected (${document.title.slice(0, 60)})`);
+    }
+  };
+
+  let milestoneTimer: number | null = null;
+  const scheduleMilestoneScan = (): void => {
+    if (!active || paused || window !== window.top) return;
+    if (milestoneTimer !== null) window.clearTimeout(milestoneTimer);
+    milestoneTimer = window.setTimeout(() => {
+      milestoneTimer = null;
+      detectScreenMilestones();
+    }, 750);
+  };
+
+  const domObserver = new MutationObserver(() => scheduleMilestoneScan());
+
   // SPA navigation detection
-  window.addEventListener("popstate", () => sendAction("navigation"));
-  window.addEventListener("hashchange", () => sendAction("navigation"));
+  window.addEventListener("popstate", () => {
+    sendAction("navigation");
+    scheduleMilestoneScan();
+  });
+  window.addEventListener("hashchange", () => {
+    sendAction("navigation");
+    scheduleMilestoneScan();
+  });
 
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (msg?.kind === "SET_OBSERVER_STATE") {
       active = Boolean(msg.active);
       paused = Boolean(msg.paused);
       renderBanner();
+      if (active && !paused && window === window.top) {
+        domObserver.observe(document.documentElement, { childList: true, subtree: true });
+        scheduleMilestoneScan();
+      } else {
+        domObserver.disconnect();
+      }
       sendResponse({ ok: true });
     }
     return false;

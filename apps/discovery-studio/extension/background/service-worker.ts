@@ -40,7 +40,7 @@ async function updateBadge(status: string): Promise<void> {
 async function syncContentObserver(tabId: number, active: boolean, paused: boolean): Promise<void> {
   try {
     await chrome.scripting.executeScript({
-      target: { tabId },
+      target: { tabId, allFrames: true },
       files: ["content/observer.js"]
     });
     await chrome.tabs.sendMessage(tabId, { kind: "SET_OBSERVER_STATE", active, paused });
