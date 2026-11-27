@@ -1,29 +1,21 @@
-# Implementation Roadmap & Milestone Dependencies
+# Implementation Roadmap & Milestone Status
 
+**Last Updated:** 2026-11-27  
 **Core Lifecycle Proof Goal:**  
-> *Can an operator record a real browser workflow, can Alamia reconstruct it accurately into a validated `WorkflowSpec`, and can a Python execution engine consume that specification across multiple portals?*
+> *Can an operator record a real browser workflow, can Alamia reconstruct it accurately into a validated `WorkflowSpec`, and can a Python execution engine consume that specification across multiple portals?*  
+> **STATUS: PROVEN LIVE** across **VFS Global Austria** and **VFS Global Japan** (plus VFS Netherlands discovery & GVC Greece baseline)!
 
 ---
 
 ## Milestone Sequence
 
-| Priority | Milestone | Branch | Scope & Key Deliverables | Dependency | Status |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **P0** | **Repository Foundation** | `feat/repository-foundation` | Monorepo layout, Git rules, architecture docs, 5 ADRs, `DiscoveryPackage` & `WorkflowSpec` JSON Schemas, sanitized fixtures, contract validator. | None | **Complete (Pending Review)** |
-| **P0** | **Remaining Core Contracts** | `feat/contracts-v1` | Author `AutomationDomain`, `PortalContext`, `ExecutionTask`, `WorkerContract` JSON Schemas + TypeScript/Python SDK validators (`sdk-typescript`, `sdk-python`). | Repository Foundation | Planned |
-| **P0** | **Discovery Studio Extension MVP** | `feat/discovery-extension-mvp` | Chrome MV3 shell (Start/Pause/Resume/Stop, active-tab badge), content-script semantic action capture, explicit recording consent UI. | `feat/contracts-v1` | Planned |
-| **P0** | **Network Intelligence & Redaction** | `feat/network-intelligence` | `chrome.debugger` (CDP Network, Page, DOMSnapshot), automatic PII/secret/token redaction engine, sanitized `DiscoveryPackage` + redacted HAR export. | `feat/discovery-extension-mvp` | Planned |
-| **P1** | **Workflow Reconstruction** | `feat/workflow-reconstruction` | `apps/discovery-studio/analyzer` — action-to-network correlation, confidence scoring, `DiscoveryPackage` → `WorkflowSpec` compiler. | `feat/network-intelligence` | Planned |
-| **P1** | **VFS Austria Discovery Pilot** | `feat/visa-domain-pack` | Authorized human-operated recording of VFS Austria login/OTP/applicant/appointment progression (stopping before irreversible payment); reviewed `WorkflowSpec`. | `feat/workflow-reconstruction` | Planned |
-| **P2** | **Python Execution Engine & GVC Baseline** | `feat/python-execution-engine` | `AdapterRegistry`, `PortalContext`, `AutomationAdapter` interface, selective extraction of GVC Greece adapter from `bookingbot` into `domains/visa-appointments/adapters/gvc/`. | `feat/contracts-v1`, `feat/visa-domain-pack` | Planned |
-| **P3** | **VFS Japan Production Portal** | `feat/vfs-japan-adapter` | Discovery recording + route config + independent VFS Japan adapter + concurrent GVC + Japan coexistence tests. | `feat/python-execution-engine`, `feat/workflow-reconstruction` | Planned |
-| **P4** | **Laravel 13 Control Plane** | `feat/control-plane-laravel` | Multi-tenant SaaS on PostgreSQL, REST + HMAC Worker API, atomic `SKIP LOCKED` leasing, PWA-ready frontend (Livewire/Blade vs. Inertia finalized here). | **Hard Gate:** P2 + P3 coexistence passing | Deferred |
-
----
-
-## Explicitly Deferred Until Product Proof (P0–P3)
-- Tenant billing & subscription management
-- Full multi-user RBAC & admin dashboards
-- Visual drag-and-drop workflow designer
-- Public domain-pack marketplace
-- Large-scale distributed worker orchestration
+| Priority | Milestone | Branch | Scope & Key Deliverables | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| **P0** | **Repository Foundation & Skills** | `feat/repository-foundation` (merged) | Monorepo layout, Git hygiene rules, 5 ADRs, `DiscoveryPackage` & `WorkflowSpec` schemas, Alamia Skills (`product-engineering` + `automation-platform` = 32 skills). | **DONE** |
+| **P0** | **All 6 Core Contracts + Python SDK** | `feat/contracts-v1` (merged) | `AutomationDomain`, `PortalContext`, `ExecutionTask`, `WorkerContract` Draft 2020-12 JSON Schemas, fixtures, `packages/sdk-python`, 20/20 contract & domain-neutrality tests. | **DONE** |
+| **P0–P1** | **Discovery Studio MV3 Extension + Analyzer** | `feat/discovery-extension-mvp` (merged) | Chrome MV3 extension (`chrome.debugger` CDP, multi-tab follow, `allFrames: true`, auto-checkpoint detection, on-page Pause/Resume/Stop, fail-closed redaction) + PortalMind-adapted graph/auth/dataflow analyzer + `alamia-discovery-studio-v0.1.0.zip` staff package. | **DONE** |
+| **P1** | **Multi-Country VFS Captures** | `main` | Real end-to-end captures & sanitized `WorkflowSpec` + analysis reports for **VFS Japan (`vfs-pk-jp`)**, **VFS Austria (`vfs-pk-at`)**, and **VFS Netherlands (`vfs-pk-nl`)**. | **DONE** |
+| **P2–P3** | **Python Execution Engine & Operator Console** | `feat/python-execution-engine`, `feat/vfs-runner-cli`, `feat/operator-web-console` (all merged) | `AutomationAdapter`, `AdapterRegistry`, `PortalContext`, pluggable `OtpProvider` (Webhook + IMAP + Manual HITL), shared `VFSAdapter` + `GVCAdapter`, `LiveBrowserSession` + `PlaywrightFetchHttpClient`, `run_portal.py` CLI, and local FastAPI **Alamia Operator Console** (`http://127.0.0.1:8088`). **Live-verified on VFS Austria & VFS Japan.** | **DONE (v1 Live-Verified)** |
+| **P3.5** | **Polling, Session Reuse & Multi-Client Booking Queue** | *Next session* | Plan rate-limit pacing, `401` session refresh, multi-client CSV booking queue, live `keportal.alamiaconnect.com/api/otp/webhook` integration, and live VFS Netherlands + Japan assisted booking test with real client CSV. | **NEXT PRIORITY** |
+| **P3.6** | **TravelDocs USA Discovery & Adapter** | *Planned* | Capture TravelDocs USA over residential proxy via Discovery Studio, author independent `traveldocs` adapter + route config. | **PLANNED** |
+| **P4** | **Laravel 13 Control Plane & HITL Payments** | *Deferred* | Multi-tenant SaaS on PostgreSQL, PWA-ready frontend (Livewire/Blade vs. Inertia finalized at P4), REST + HMAC worker API, PCI-safe HITL Payment Approval workflow (`docs/architecture/payment-approval-roadmap.md`). | **DEFERRED** |
