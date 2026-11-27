@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alamia.dev/schemas/contracts/v1/portal-context.schema.json",
+  "title": "PortalContext",
+  "description": "Domain-neutral, non-secret runtime execution context for a specific provider route.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "domain_id",
+    "provider_code",
+    "adapter_key",
+    "route_code",
+    "base_url",
+    "config_version",
+    "capabilities",
+    "route_config"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "domain_id": { "type": "string", "minLength": 1 },
+    "provider_code": { "type": "string", "minLength": 1 },
+    "adapter_key": { "type": "string", "minLength": 1 },
+    "route_code": { "type": "string", "minLength": 1 },
+    "origin_region": { "type": "string" },
+    "destination_region": { "type": "string" },
+    "base_url": { "type": "string", "format": "uri" },
+    "api_base_url": { "type": "string", "format": "uri" },
+    "config_version": { "type": "integer", "minimum": 1 },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["supported_operations", "unsupported_operations"],
+      "properties": {
+        "supported_operations": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "unsupported_operations": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "otp_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "retrieval_priority"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "user_consent_required": { "type": "boolean" },
+        "retrieval_priority": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["authorized_email", "webhook", "manual_hitl"]
+          }
+        },
+        "requires_pre_otp_captcha": { "type": "boolean" },
+        "timeout_seconds": { "type": "integer", "minimum": 10, "maximum": 600 },
+        "sender_allowlist": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "pacing_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min_delay_seconds": { "type": "number", "minimum": 0 },
+        "max_delay_seconds": { "type": "number", "minimum": 0 },
+        "active_days_by_service": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+            }
+          }
+        }
+      }
+    },
+    "route_config": {
+      "type": "object",
+      "description": "Domain-specific non-secret route parameters (never contains credentials, tokens, or PII)."
+    }
+  }
+}

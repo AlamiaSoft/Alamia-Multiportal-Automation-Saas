@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "task_sample_001",
+  "idempotency_key": "idem_alpha_r1_20261201_001",
+  "operation": "monitor",
+  "execution_mode": "hybrid_assisted",
+  "portal_context": {
+    "domain_id": "public-appointments",
+    "provider_code": "portal_alpha",
+    "adapter_key": "portal_alpha",
+    "route_code": "alpha-region-a",
+    "config_version": 1
+  },
+  "account_ref": {
+    "account_id": "acct_01",
+    "credential_ref": "vault://accounts/acct_01",
+    "session_ref": "sess_alpha_01",
+    "otp_channel_ref": "mailbox://agency-authorized-01",
+    "otp_auto_retrieval_consented": true
+  },
+  "proxy_ref": {
+    "proxy_id": "proxy_07",
+    "proxy_mode": "POOL"
+  },
+  "service_targets": [
+    {
+      "service_code": "LOC_A:CAT_STD",
+      "location_code": "LOC_A",
+      "category_code": "CAT_STD",
+      "date_from": "2026-12-01",
+      "date_to": "2026-12-15"
+    }
+  ],
+  "stop_before_payment": true,
+  "max_retries": 3
+}

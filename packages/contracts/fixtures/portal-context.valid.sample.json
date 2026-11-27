@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "domain_id": "public-appointments",
+  "provider_code": "portal_alpha",
+  "adapter_key": "portal_alpha",
+  "route_code": "alpha-region-a",
+  "origin_region": "R1",
+  "destination_region": "R2",
+  "base_url": "https://portal.example.test/r1/en/r2",
+  "api_base_url": "https://api.portal.example.test",
+  "config_version": 1,
+  "capabilities": {
+    "supported_operations": [
+      "availability_monitoring",
+      "search_discovery",
+      "form_preparation",
+      "otp_assisted_verification"
+    ],
+    "unsupported_operations": [
+      "cancellation"
+    ]
+  },
+  "otp_policy": {
+    "enabled": true,
+    "user_consent_required": true,
+    "retrieval_priority": [
+      "authorized_email",
+      "webhook",
+      "manual_hitl"
+    ],
+    "requires_pre_otp_captcha": false,
+    "timeout_seconds": 120,
+    "sender_allowlist": [
+      "noreply@portal.example.test"
+    ]
+  },
+  "pacing_policy": {
+    "min_delay_seconds": 3.0,
+    "max_delay_seconds": 6.0,
+    "active_days_by_service": {
+      "standard": ["Mon", "Tue", "Wed", "Thu", "Fri"]
+    }
+  },
+  "route_config": {
+    "location_codes": ["LOC_A", "LOC_B"],
+    "category_codes": ["CAT_STD"]
+  }
+}

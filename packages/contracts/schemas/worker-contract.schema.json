@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alamia.dev/schemas/contracts/v1/worker-contract.schema.json",
+  "title": "WorkerContract",
+  "description": "Versioned REST + HMAC contract envelope between Control Plane and Execution Plane workers (zero plaintext secrets in lease envelopes).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "contract_version",
+    "message_type",
+    "payload"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "contract_version": { "type": "integer", "const": 2 },
+    "message_type": {
+      "type": "string",
+      "enum": ["worker_register", "lease_grant", "lease_result"]
+    },
+    "payload": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "message_type": { "const": "worker_register" } } },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["hostname", "version", "supported_adapters", "can_monitor", "can_execute"],
+            "properties": {
+              "hostname": { "type": "string", "minLength": 1 },
+              "version": { "type": "string", "minLength": 1 },
+              "supported_adapters": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string" }
+              },
+              "can_monitor": { "type": "boolean" },
+              "can_execute": { "type": "boolean" },
+              "max_concurrency": { "type": "integer", "minimum": 1 },
+              "labels": { "type": "object", "additionalProperties": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "message_type": { "const": "lease_grant" } } },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["lease_id", "lease_version", "issued_at", "expires_at", "credentials_url", "task"],
+            "properties": {
+              "lease_id": { "type": "string", "minLength": 1 },
+              "lease_version": { "type": "integer", "minimum": 1 },
+              "issued_at": { "type": "string", "format": "date-time" },
+              "expires_at": { "type": "string", "format": "date-time" },
+              "heartbeat_interval_seconds": { "type": "integer", "minimum": 5 },
+              "credentials_url": { "type": "string", "minLength": 1 },
+              "task": { "type": "object" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "message_type": { "const": "lease_result" } } },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["lease_id", "lease_version", "status", "provider_code", "route_code"],
+            "properties": {
+              "lease_id": { "type": "string", "minLength": 1 },
+              "lease_version": { "type": "integer", "minimum": 1 },
+              "status": { "type": "string", "enum": ["COMPLETED", "FAILED", "ESCALATED_HITL"] },
+              "provider_code": { "type": "string" },
+              "route_code": { "type": "string" },
+              "error_code": {
+                "type": "string",
+                "enum": [
+                  "PROXY_AUTH_407",
+                  "PROXY_TIMEOUT",
+                  "WAF_CHALLENGE",
+                  "RATE_LIMITED",
+                  "ACCOUNT_INVALID",
+                  "CAPTCHA_REQUIRED",
+                  "OTP_TIMEOUT",
+                  "HITL_REQUIRED",
+                  "UNSUPPORTED_CAPABILITY",
+                  "CONFIG_UNAVAILABLE",
+                  "PORTAL_SCHEMA_DRIFT",
+                  "CONFIRMATION_UNVERIFIED"
+                ]
+              },
+              "retryable": { "type": "boolean" },
+              "message": { "type": "string" },
+              "telemetry": { "type": "object" }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

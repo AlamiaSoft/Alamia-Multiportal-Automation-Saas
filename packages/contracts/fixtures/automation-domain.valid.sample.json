@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "domain_id": "public-appointments",
+  "display_name": "Public Service Appointments",
+  "version": "1.0.0",
+  "description": "Generic sanitized domain-pack fixture demonstrating provider and route registration.",
+  "providers": [
+    {
+      "code": "portal_alpha",
+      "display_name": "Portal Alpha",
+      "adapter_key": "portal_alpha",
+      "capabilities": [
+        "availability_monitoring",
+        "search_discovery",
+        "form_preparation",
+        "otp_assisted_verification"
+      ],
+      "is_active": true
+    }
+  ],
+  "routes": [
+    {
+      "route_code": "alpha-region-a",
+      "provider_code": "portal_alpha",
+      "origin_region": "R1",
+      "destination_region": "R2",
+      "status": "active",
+      "config_ref": "routes/alpha-region-a/route.yaml"
+    }
+  ]
+}
