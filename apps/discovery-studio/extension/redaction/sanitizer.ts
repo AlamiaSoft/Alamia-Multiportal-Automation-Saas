@@ -132,6 +132,10 @@ export function inferRedactedSchema(
   if (!bodyText || !bodyText.trim()) {
     return { value: undefined, redactedCount: 0, rulesApplied: [] };
   }
+  // Ignore binary / gzip / non-printable payloads (e.g. application/x-clarity-gzip)
+  if (/[\x00-\x08\x0E-\x1F]/.test(bodyText.slice(0, 64))) {
+    return { value: undefined, redactedCount: 0, rulesApplied: [] };
+  }
   const rules = new Set<string>();
   let redactedCount = 0;
 

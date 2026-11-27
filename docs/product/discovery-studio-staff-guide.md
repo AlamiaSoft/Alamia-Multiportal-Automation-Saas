@@ -19,12 +19,13 @@ Use this Chrome extension to record a portal workflow (such as **VFS Netherlands
 
 ## Step 2: Record the Portal Workflow
 
-1. Open the target portal in Chrome (for example, VFS Global Netherlands login page).
+1. Open the target portal's **Login page** directly in Chrome (for example: `https://visa.vfsglobal.com/pak/en/nld/login`).
 2. Click the **Alamia Discovery Studio** icon in your toolbar.
 3. Check the consent box (`I authorize attaching chrome.debugger...`).
 4. In **Session Tags**, type the portal name (for example: `vfs-netherlands`).
 5. Click **Start Recording**.
-   - You will see a small dark **`Alamia Discovery: RECORDING`** badge at the bottom-right of the page.
+   - **IMPORTANT:** Chrome will show a yellow/grey bar at the top saying *"Alamia Discovery Studio started debugging this browser"*. **Do NOT click "Cancel"** on that bar — clicking Cancel immediately stops recording!
+   - You will see a dark **`Alamia Discovery: RECORDING`** badge at the bottom-right of the page with **Pause / Resume** and **Stop** buttons right on the page (as well as inside the extension popup).
    - If clicking a button opens a new tab (such as *Take Me To The Website*), the extension follows the new tab automatically.
 6. Walk through the **normal booking workflow** end to end:
    - Log in

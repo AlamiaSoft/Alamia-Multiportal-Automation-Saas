@@ -102,13 +102,21 @@ if (!window.__ALAMIA_DISCOVERY_OBSERVER_LOADED__) {
 
     const dotColor = paused ? "#f59e0b" : "#ef4444";
     const statusText = paused ? "PAUSED" : "RECORDING";
+    const pauseLabel = paused ? "Resume" : "Pause";
+    const pauseBg = paused ? "#0284c7" : "#d97706";
 
     bannerEl.innerHTML = `
       <span style="width:8px;height:8px;border-radius:50%;background:${dotColor};display:inline-block;"></span>
       <strong style="letter-spacing:0.03em;">Alamia Discovery: ${statusText}</strong>
+      <button id="__alamia-btn-pause" style="background:${pauseBg};color:#ffffff;border:none;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:11px;font-weight:600;">${pauseLabel}</button>
+      <button id="__alamia-btn-stop" style="background:#dc2626;color:#ffffff;border:none;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:11px;font-weight:600;">Stop</button>
       <button id="__alamia-btn-checkpoint" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:11px;">Mark Checkpoint</button>
-      <button id="__alamia-btn-stop" style="background:#dc2626;color:#ffffff;border:none;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:11px;">Stop</button>
     `;
+
+    bannerEl.querySelector("#__alamia-btn-pause")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      chrome.runtime.sendMessage({ kind: paused ? "RESUME_RECORDING" : "PAUSE_RECORDING" }).catch(() => {});
+    });
 
     bannerEl.querySelector("#__alamia-btn-checkpoint")?.addEventListener("click", (e) => {
       e.stopPropagation();
