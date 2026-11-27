@@ -173,7 +173,7 @@ class LiveBrowserSession:
                 pass
 
             email_loc = self.page.locator(
-                'input[type="email"], input[id="email"], input[formcontrolname="username"], input[placeholder*="email" i], input[type="text"]'
+                'input[id="email"], input[placeholder*="jane.doe" i], input[formcontrolname="username"], input[type="email"]'
             ).first
             if email_loc.is_visible(timeout=3000):
                 email_loc.fill(self.account.username)
