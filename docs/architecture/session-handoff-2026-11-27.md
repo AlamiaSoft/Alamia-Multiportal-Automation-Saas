@@ -24,10 +24,12 @@
    - **Live-verified end-to-end on Chrome CDP `9222`:**
      - **VFS Austria (`vfs-pk-at`):** `AUTVACLHE` + `AVACISB` → `COMPLETED` (`exit 0`, HTTP `409` handled cleanly).
      - **VFS Japan (`vfs-pk-jp`):** `JPIA` / `JAPC` → `COMPLETED` (1-second live response via Operator Console).
-6. **Architecture Docs Added:**
+6. **Architecture & Product Docs Added:**
    - [`docs/architecture/discovery-readiness-report.md`](discovery-readiness-report.md)
    - [`docs/architecture/otp-ingestion-architecture.md`](otp-ingestion-architecture.md) (Primary: Gmail filter → `keportal.alamiaconnect.com/api/otp/webhook`; Required fallback: Manual HITL; Low-priority future: IMAP)
-   - [`docs/architecture/payment-approval-roadmap.md`](payment-approval-roadmap.md) (Future `P4` PCI-safe tokenized card + HITL Payment Approval + 3DS OTP via same webhook)
+   - [`docs/architecture/p3.5-client-queue-and-deployment-plan.md`](p3.5-client-queue-and-deployment-plan.md) (Local-first → VPS Docker rollout, client-driven deduplicated poller with jitter, multi-tab isolation, audible/WhatsApp/voice alerting)
+   - [`docs/architecture/payment-approval-roadmap.md`](payment-approval-roadmap.md) (Future `P4` PCI-safe Mode 1 HITL Approve-to-Pay & Mode 2 Pre-Authorized Capped Virtual Card Auto-Checkout + 3DS OTP via same webhook)
+   - [`docs/product/unit-economics-and-pricing-model.md`](../product/unit-economics-and-pricing-model.md) (Infrastructure cost breakdown, verified VFS/GVCW pass-through fees, real market competitor pricing, B2B/B2C pay-per-appointment scarcity tiers, WhatsApp gateway comparison)
 
 ---
 
