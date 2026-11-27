@@ -5,10 +5,25 @@ import {
   resetSessionState,
   saveSessionState
 } from "../recording/state.js";
-import type { RecordedAction } from "../recording/types.js";
+import type { RecordedAction, RecordingSessionState } from "../recording/types.js";
 import { redactUrl, sanitizeNetworkCapture } from "../redaction/sanitizer.js";
 
-let actionCounter = 1;
+// Serialize all session state updates so concurrent CDP & content events never overwrite each other
+let stateQueue: Promise<unknown> = Promise.resolve();
+function withStateLock<T>(fn: (state: RecordingSessionState) => Promise<T> | T): Promise<T> {
+  const next = stateQueue.then(async () => {
+    const state = await loadSessionState();
+    const result = await fn(state);
+    await saveSessionState(state);
+    return result;
+  });
+  stateQueue = next.catch(() => {});
+  return next;
+}
+
+function nextActionId(state: RecordingSessionState): string {
+  return `act_${String(state.actions.length + 1).padStart(3, "0")}`;
+}
 
 async function updateBadge(status: string): Promise<void> {
   if (status === "RECORDING") {
@@ -35,63 +50,106 @@ async function syncContentObserver(tabId: number, active: boolean, paused: boole
 }
 
 const cdpClient = new CdpDebuggerClient({
-  onNetworkCapture: async (raw) => {
-    const state = await loadSessionState();
-    if (state.status !== "RECORDING") return;
-
-    const sanitized = sanitizeNetworkCapture(raw);
-    state.network_events.push(sanitized.value);
-    state.redacted_fields_count += sanitized.redactedCount;
-    for (const rule of sanitized.rulesApplied) {
-      if (!state.rules_applied.includes(rule)) {
-        state.rules_applied.push(rule);
+  onNetworkCapture: (raw) => {
+    void withStateLock((state) => {
+      if (state.status !== "RECORDING") return;
+      const sanitized = sanitizeNetworkCapture(raw);
+      state.network_events.push(sanitized.value);
+      state.redacted_fields_count += sanitized.redactedCount;
+      for (const rule of sanitized.rulesApplied) {
+        if (!state.rules_applied.includes(rule)) {
+          state.rules_applied.push(rule);
+        }
       }
-    }
-    await saveSessionState(state);
-  },
-  onNavigation: async (url, timestamp) => {
-    const state = await loadSessionState();
-    if (state.status !== "RECORDING") return;
-
-    const redacted = redactUrl(url);
-    state.actions.push({
-      action_id: `act_${String(actionCounter++).padStart(3, "0")}`,
-      timestamp,
-      type: "navigation",
-      page_url: redacted.value
     });
-    state.redacted_fields_count += redacted.redactedCount;
-    await saveSessionState(state);
-
-    if (state.tab_id !== null) {
-      await syncContentObserver(state.tab_id, true, false);
-    }
   },
-  onDetached: async (reason) => {
-    const state = await loadSessionState();
-    if (state.status === "RECORDING" || state.status === "PAUSED") {
-      state.status = "INTERRUPTED";
-      state.ended_at = new Date().toISOString();
-      state.interruption_reason = `Debugger detached: ${reason}`;
-      await saveSessionState(state);
-      await updateBadge("INTERRUPTED");
-      if (state.tab_id !== null) {
-        await syncContentObserver(state.tab_id, false, false);
+  onNavigation: (tabId, url, timestamp) => {
+    void withStateLock(async (state) => {
+      if (state.status !== "RECORDING") return;
+      const redacted = redactUrl(url);
+      state.actions.push({
+        action_id: nextActionId(state),
+        timestamp,
+        type: "navigation",
+        page_url: redacted.value
+      });
+      state.redacted_fields_count += redacted.redactedCount;
+      await syncContentObserver(tabId, true, false);
+    });
+  },
+  onDetached: (tabId, reason) => {
+    void withStateLock(async (state) => {
+      if (state.status !== "RECORDING" && state.status !== "PAUSED") return;
+      // Only interrupt the session if NO other tracked tabs remain attached
+      if (cdpClient.getAttachedTabs().length === 0) {
+        state.status = "INTERRUPTED";
+        state.ended_at = new Date().toISOString();
+        state.interruption_reason = `Debugger detached on tab ${tabId}: ${reason}`;
+        await updateBadge("INTERRUPTED");
       }
-    }
+      await syncContentObserver(tabId, false, false);
+    });
   }
 });
 
-chrome.tabs.onRemoved.addListener(async (tabId) => {
-  const state = await loadSessionState();
-  if (state.tab_id === tabId && (state.status === "RECORDING" || state.status === "PAUSED")) {
-    await cdpClient.detach();
-    state.status = "INTERRUPTED";
-    state.ended_at = new Date().toISOString();
-    state.interruption_reason = "Recorded tab was closed.";
-    await saveSessionState(state);
-    await updateBadge("INTERRUPTED");
-  }
+// Auto-follow child tabs opened via target="_blank" (e.g. VFS "Take Me To The Website")
+chrome.tabs.onCreated.addListener((newTab) => {
+  if (!newTab.id || !newTab.openerTabId) return;
+  const openerId = newTab.openerTabId;
+  const childId = newTab.id;
+
+  void (async () => {
+    const state = await loadSessionState();
+    if (state.status !== "RECORDING") return;
+    if (!cdpClient.isAttached(openerId) && state.tab_id !== openerId) return;
+
+    try {
+      await cdpClient.attach(childId);
+      await syncContentObserver(childId, true, false);
+    } catch {
+      // Tab may not be ready yet; onUpdated below will retry once it navigates to http(s)
+    }
+  })();
+});
+
+// Re-attach content observer & debugger on child/tracked tabs after navigation completes
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (changeInfo.status !== "complete" || !tab.url || !tab.url.startsWith("http")) return;
+  void (async () => {
+    const state = await loadSessionState();
+    if (state.status !== "RECORDING") return;
+
+    const isChildOfTracked =
+      tab.openerTabId !== undefined &&
+      (cdpClient.isAttached(tab.openerTabId) || state.tab_id === tab.openerTabId);
+
+    if (isChildOfTracked && !cdpClient.isAttached(tabId)) {
+      try {
+        await cdpClient.attach(tabId);
+      } catch {
+        // Ignore if already attached or restricted
+      }
+    }
+
+    if (cdpClient.isAttached(tabId) || state.tab_id === tabId) {
+      await syncContentObserver(tabId, true, false);
+    }
+  })();
+});
+
+chrome.tabs.onRemoved.addListener((tabId) => {
+  void withStateLock(async (state) => {
+    await cdpClient.detachTab(tabId);
+    if (
+      (state.status === "RECORDING" || state.status === "PAUSED") &&
+      cdpClient.getAttachedTabs().length === 0
+    ) {
+      state.status = "INTERRUPTED";
+      state.ended_at = new Date().toISOString();
+      state.interruption_reason = "All recorded tabs were closed.";
+      await updateBadge("INTERRUPTED");
+    }
+  });
 });
 
 async function downloadJsonArtifact(filename: string, data: unknown): Promise<void> {
@@ -130,8 +188,8 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
           return;
         }
 
+        await cdpClient.detachAll();
         const state = await resetSessionState();
-        actionCounter = 1;
         const now = new Date().toISOString();
         const urlObj = new URL(activeTab.url);
 
@@ -154,91 +212,86 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       }
 
       if (msg?.kind === "PAUSE_RECORDING") {
-        const state = await loadSessionState();
-        if (state.status !== "RECORDING") {
-          sendResponse({ ok: false, error: "Session is not actively recording." });
-          return;
-        }
-        state.status = "PAUSED";
-        cdpClient.setPaused(true);
-        await saveSessionState(state);
-        await updateBadge("PAUSED");
-        if (state.tab_id !== null) {
-          await syncContentObserver(state.tab_id, true, true);
-        }
+        const state = await withStateLock(async (s) => {
+          if (s.status !== "RECORDING") throw new Error("Session is not actively recording.");
+          s.status = "PAUSED";
+          cdpClient.setPaused(true);
+          await updateBadge("PAUSED");
+          for (const tid of cdpClient.getAttachedTabs()) {
+            await syncContentObserver(tid, true, true);
+          }
+          return s;
+        });
         sendResponse({ ok: true, state });
         return;
       }
 
       if (msg?.kind === "RESUME_RECORDING") {
-        const state = await loadSessionState();
-        if (state.status !== "PAUSED") {
-          sendResponse({ ok: false, error: "Session is not paused." });
-          return;
-        }
-        state.status = "RECORDING";
-        cdpClient.setPaused(false);
-        await saveSessionState(state);
-        await updateBadge("RECORDING");
-        if (state.tab_id !== null) {
-          await syncContentObserver(state.tab_id, true, false);
-        }
+        const state = await withStateLock(async (s) => {
+          if (s.status !== "PAUSED") throw new Error("Session is not paused.");
+          s.status = "RECORDING";
+          cdpClient.setPaused(false);
+          await updateBadge("RECORDING");
+          for (const tid of cdpClient.getAttachedTabs()) {
+            await syncContentObserver(tid, true, false);
+          }
+          return s;
+        });
         sendResponse({ ok: true, state });
         return;
       }
 
       if (msg?.kind === "STOP_RECORDING") {
-        const state = await loadSessionState();
-        await cdpClient.detach();
-        state.status = "STOPPED";
-        state.ended_at = new Date().toISOString();
-        await saveSessionState(state);
-        await updateBadge("STOPPED");
-        if (state.tab_id !== null) {
-          await syncContentObserver(state.tab_id, false, false);
-        }
+        const state = await withStateLock(async (s) => {
+          const tabs = cdpClient.getAttachedTabs();
+          await cdpClient.detachAll();
+          s.status = "STOPPED";
+          s.ended_at = new Date().toISOString();
+          await updateBadge("STOPPED");
+          for (const tid of tabs) {
+            await syncContentObserver(tid, false, false);
+          }
+          return s;
+        });
         sendResponse({ ok: true, state });
         return;
       }
 
       if (msg?.kind === "ADD_CHECKPOINT") {
-        const state = await loadSessionState();
-        if (state.status !== "RECORDING" && state.status !== "PAUSED") {
-          sendResponse({ ok: false, error: "Start a recording session first." });
-          return;
-        }
-        const pageUrl = state.start_url || "https://portal.example.test/";
-        const action: RecordedAction = {
-          action_id: `act_${String(actionCounter++).padStart(3, "0")}`,
-          timestamp: new Date().toISOString(),
-          type: "human_checkpoint",
-          page_url: pageUrl,
-          operator_note: String(msg.note || "Operator checkpoint")
-        };
-        state.actions.push(action);
-        await saveSessionState(state);
+        const state = await withStateLock((s) => {
+          if (s.status !== "RECORDING" && s.status !== "PAUSED") {
+            throw new Error("Start a recording session first.");
+          }
+          const pageUrl = s.start_url || "https://portal.example.test/";
+          const action: RecordedAction = {
+            action_id: nextActionId(s),
+            timestamp: new Date().toISOString(),
+            type: "human_checkpoint",
+            page_url: pageUrl,
+            operator_note: String(msg.note || "Operator checkpoint")
+          };
+          s.actions.push(action);
+          return s;
+        });
         sendResponse({ ok: true, state });
         return;
       }
 
       if (msg?.kind === "CONTENT_ACTION") {
-        const state = await loadSessionState();
-        if (state.status !== "RECORDING") {
-          sendResponse({ ok: true });
-          return;
-        }
-        const incoming = msg.action as Omit<RecordedAction, "action_id">;
-        state.actions.push({
-          ...incoming,
-          action_id: `act_${String(actionCounter++).padStart(3, "0")}`
-        });
-        if (incoming.value_redacted) {
-          state.redacted_fields_count += 1;
-          if (!state.rules_applied.includes("mask_sensitive_content_inputs")) {
-            state.rules_applied.push("mask_sensitive_content_inputs");
+        await withStateLock((s) => {
+          if (s.status !== "RECORDING") return;
+          const incoming = msg.action as Omit<RecordedAction, "action_id">;
+          s.actions.push({
+            ...incoming,
+            action_id: nextActionId(s)
+          });
+          if (incoming.value_redacted) {
+            s.redacted_fields_count += 1;
+            if (!s.rules_applied.includes("mask_sensitive_content_inputs")) {
+              s.rules_applied.push("mask_sensitive_content_inputs");
+            }
           }
-        }
-        await saveSessionState(state);
+        });
         sendResponse({ ok: true });
         return;
       }
@@ -263,7 +316,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       }
 
       if (msg?.kind === "RESET_SESSION") {
-        await cdpClient.detach();
+        await cdpClient.detachAll();
         const fresh = await resetSessionState();
         await updateBadge("IDLE");
         sendResponse({ ok: true, state: fresh });
