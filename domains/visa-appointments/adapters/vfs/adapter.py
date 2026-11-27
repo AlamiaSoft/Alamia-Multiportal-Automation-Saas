@@ -202,45 +202,46 @@ class VFSAdapter(AutomationAdapter):
             },
         )
 
-        # 3. Generate OTP (route-specific pre-OTP CAPTCHA hook, e.g. VFS Austria)
-        otp_req_payload: dict[str, Any] = {
-            "countryCode": rc["country_code"],
-            "missionCode": rc["mission_code"],
-            "centerCode": vac_code,
-            "languageCode": rc.get("language_code", "en-US"),
-            "loginUser": self.account.username,
-            "OTP": "",
-        }
-        if self.context.otp_policy.requires_pre_otp_captcha:
-            captcha_token = task.get("pre_otp_captcha_token")
-            if not captcha_token:
-                raise AdapterError(
-                    "CAPTCHA_REQUIRED",
-                    f"Route '{self.context.route_code}' requires pre-OTP CAPTCHA token before calling /appointment/applicantotp.",
-                    retryable=False,
-                )
-            otp_req_payload["captcha_api_key"] = captcha_token
-            otp_req_payload["captcha_version"] = rc.get("captcha_version", "cloudflare-v1")
-            otp_req_payload["hcaptcha_api_key"] = captcha_token
+        # 3-5. Optional OTP stage (enabled on Japan/Austria; skipped on Netherlands where otp_policy.enabled=False)
+        otp_source = "not_required"
+        if self.context.otp_policy.enabled:
+            otp_req_payload: dict[str, Any] = {
+                "countryCode": rc["country_code"],
+                "missionCode": rc["mission_code"],
+                "centerCode": vac_code,
+                "languageCode": rc.get("language_code", "en-US"),
+                "loginUser": self.account.username,
+                "OTP": "",
+            }
+            if self.context.otp_policy.requires_pre_otp_captcha:
+                captcha_token = task.get("pre_otp_captcha_token")
+                if not captcha_token:
+                    raise AdapterError(
+                        "CAPTCHA_REQUIRED",
+                        f"Route '{self.context.route_code}' requires pre-OTP CAPTCHA token before calling /appointment/applicantotp.",
+                        retryable=False,
+                    )
+                otp_req_payload["captcha_api_key"] = captcha_token
+                otp_req_payload["captcha_version"] = rc.get("captcha_version", "cloudflare-v1")
+                otp_req_payload["hcaptcha_api_key"] = captcha_token
 
-        requested_at = datetime.now(timezone.utc)
-        self._post("/appointment/applicantotp", otp_req_payload)
+            requested_at = datetime.now(timezone.utc)
+            self._post("/appointment/applicantotp", otp_req_payload)
 
-        # 4. Retrieve OTP via consented CompositeOtpResolver (email -> webhook -> HITL fallback)
-        if not self.otp_resolver:
-            raise AdapterError("HITL_REQUIRED", "No OTP resolver configured for VFS OTP verification.", retryable=False)
-        otp_resolution = self.otp_resolver.resolve(
-            self.account,
-            self.context.otp_policy,
-            requested_at=requested_at,
-        )
+            if not self.otp_resolver:
+                raise AdapterError("HITL_REQUIRED", "No OTP resolver configured for VFS OTP verification.", retryable=False)
+            otp_resolution = self.otp_resolver.resolve(
+                self.account,
+                self.context.otp_policy,
+                requested_at=requested_at,
+            )
+            otp_source = otp_resolution.source
 
-        # 5. Verify OTP
-        verify_payload = dict(otp_req_payload)
-        verify_payload["OTP"] = otp_resolution.code
-        verify_status, _ = self._post("/appointment/applicantotp", verify_payload)
-        if verify_status != 200:
-            raise AdapterError("OTP_TIMEOUT", f"OTP verification failed (status={verify_status}).", retryable=True)
+            verify_payload = dict(otp_req_payload)
+            verify_payload["OTP"] = otp_resolution.code
+            verify_status, _ = self._post("/appointment/applicantotp", verify_payload)
+            if verify_status != 200:
+                raise AdapterError("OTP_TIMEOUT", f"OTP verification failed (status={verify_status}).", retryable=True)
 
         # 6. Calendar + Timeslot + Schedule (stop cleanly before payment!)
         cal_status, cal_body = self._post(
@@ -288,7 +289,7 @@ class VFSAdapter(AutomationAdapter):
             provider_code=self.context.provider_code,
             route_code=self.context.route_code,
             operation="execute",
-            data={"urn": urn, "reference_number": ref_no, "otp_source": otp_resolution.source},
+            data={"urn": urn, "reference_number": ref_no, "otp_source": otp_source},
             evidence={"request_ref_no": ref_no, "is_appointment_booked": sched_body.get("IsAppointmentBooked")},
         )
 

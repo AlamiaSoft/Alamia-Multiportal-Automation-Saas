@@ -122,11 +122,12 @@ def build_gvc_handler(token: str):
 
 
 def run_tests() -> int:
-    # 1. Validate all 3 domain route configs against canonical PortalContext JSON Schema
+    # 1. Validate all 4 domain route configs against canonical PortalContext JSON Schema
     jpn_ctx = PortalContext.from_dict(load_route("vfs-japan"))
     aut_ctx = PortalContext.from_dict(load_route("vfs-austria"))
+    nld_ctx = PortalContext.from_dict(load_route("vfs-netherlands"))
     gvc_ctx = PortalContext.from_dict(load_route("gvc-greece"))
-    print("[PASS] All 3 route.json files validated against canonical PortalContext schema")
+    print("[PASS] All 4 route.json files validated against canonical PortalContext schema")
 
     # 2. Registry registration & unknown-provider rejection
     registry = AdapterRegistry()
@@ -213,6 +214,18 @@ def run_tests() -> int:
     )
     assert aut_exec.status == "FAILED" and aut_exec.error_code == "CAPTCHA_REQUIRED"
     print("[PASS] VFS Austria route config enforced pre-OTP CAPTCHA requirement cleanly")
+
+    # 5b. VFS Netherlands skips OTP cleanly (otp_policy.enabled=False) and reaches payment stop
+    nld_http = FakeHttpClient(build_vfs_handler("TOK-NLD"))
+    nld_exec = executor.run(
+        nld_ctx,
+        AccountMaterial("acct_nld_1", "nld@example.test", "pwd"),
+        {"operation": "execute", "service_targets": [{"service_code": "NKAR:Default_Netherlands_Pakistan", "location_code": "NKAR", "category_code": "Default_Netherlands_Pakistan", "date_from": "2026-12-10"}], "stop_before_payment": True},
+        adapter_kwargs={"http_client": nld_http},
+    )
+    assert nld_exec.status == "STOPPED_BEFORE_PAYMENT"
+    assert not any(c["url"].endswith("/appointment/applicantotp") for c in nld_http.calls)
+    print("[PASS] VFS Netherlands route skipped OTP cleanly and stopped before payment")
 
     # 6. Concurrent GVC Greece + VFS Japan + VFS Austria monitoring coexistence
     def run_gvc():

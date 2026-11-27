@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0",
+  "domain_id": "visa-appointments",
+  "provider_code": "vfs",
+  "adapter_key": "vfs",
+  "route_code": "vfs-pk-nl",
+  "origin_region": "PK",
+  "destination_region": "NL",
+  "base_url": "https://visa.vfsglobal.com/pak/en/nld",
+  "api_base_url": "https://lift-api.vfsglobal.com",
+  "config_version": 1,
+  "capabilities": {
+    "supported_operations": [
+      "availability_monitoring",
+      "search_discovery",
+      "form_preparation",
+      "form_submission",
+      "confirmation_verification"
+    ],
+    "unsupported_operations": [
+      "cancellation"
+    ]
+  },
+  "otp_policy": {
+    "enabled": false,
+    "user_consent_required": true,
+    "retrieval_priority": [
+      "webhook",
+      "manual_hitl"
+    ],
+    "requires_pre_otp_captcha": false,
+    "timeout_seconds": 120,
+    "sender_allowlist": [
+      "vfsglobal.com"
+    ]
+  },
+  "pacing_policy": {
+    "min_delay_seconds": 4.0,
+    "max_delay_seconds": 8.0
+  },
+  "route_config": {
+    "country_code": "pak",
+    "mission_code": "nld",
+    "language_code": "en-US",
+    "route_header": "pak/en/nld",
+    "clientsource": "WEB",
+    "vac_codes": ["NKAR"],
+    "default_category_code": "Default_Netherlands_Pakistan",
+    "role_name": "Individual"
+  }
+}
