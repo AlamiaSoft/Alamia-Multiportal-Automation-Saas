@@ -40,6 +40,7 @@ def _normalize_record(raw: dict[str, Any], row_index: int) -> dict[str, Any]:
         "category_code": str(cleaned.get("category_code", "")),
         "date_from": str(cleaned.get("date_from", "")),
         "date_to": str(cleaned.get("date_to", "")),
+        "priority": int(cleaned["priority"]) if str(cleaned.get("priority", "")).isdigit() else 100,
     }
 
 

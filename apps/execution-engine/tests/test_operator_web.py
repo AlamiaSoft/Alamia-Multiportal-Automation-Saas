@@ -1,8 +1,10 @@
-"""Tests for the staff-facing Alamia Operator Console web API."""
+"""Tests for the staff-facing Alamia Operator Console web API (P3.5 SQLite queue + poller + alerts)."""
 
 from __future__ import annotations
 
+import os
 import sys
+import tempfile
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -11,6 +13,10 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT / "apps" / "execution-engine" / "src"))
 sys.path.insert(0, str(REPO_ROOT / "packages" / "sdk-python" / "src"))
 sys.path.insert(0, str(REPO_ROOT / "domains" / "visa-appointments"))
+
+# Isolate test SQLite DB so tests never touch operator's real local queue
+_TMP_DIR = tempfile.TemporaryDirectory()
+os.environ["ALAMIA_QUEUE_DB_PATH"] = str(Path(_TMP_DIR.name) / "test_operator_queue.db")
 
 from alamia_automation.web.server import app
 
@@ -30,18 +36,35 @@ def run_tests() -> int:
     assert {"vfs-pk-jp", "vfs-pk-nl", "vfs-pk-at", "gvc-pk-gr"}.issubset(codes)
     print(f"[PASS] GET /api/routes discovered: {sorted(codes)}")
 
-    # 3. Uploads and validates CSV client roster
+    # 3. Serves downloadable sample CSV template
+    res_tpl = client.get("/api/clients/template")
+    assert res_tpl.status_code == 200 and "passportnumber" in res_tpl.text and "vfs-pk-nl" in res_tpl.text
+    print("[PASS] GET /api/clients/template serves sample CSV")
+
+    # 4. Uploads and persists CSV client roster into SQLite
     csv_path = REPO_ROOT / "apps" / "execution-engine" / "examples" / "clients.example.csv"
     with csv_path.open("rb") as fh:
         res_upload = client.post("/api/clients/upload", files={"file": ("clients.csv", fh, "text/csv")})
     assert res_upload.status_code == 200 and res_upload.json()["count"] == 2
-    print("[PASS] POST /api/clients/upload validated CSV roster (2 clients)")
+    first_id = res_upload.json()["clients"][0]["id"]
+    print("[PASS] POST /api/clients/upload persisted CSV roster (2 clients) into SQLite")
 
-    # 4. Status endpoint reflects uploaded clients cleanly
+    # 5. Status update + alert test + ack-all + poller status
+    res_patch = client.patch(f"/api/clients/{first_id}/status", json={"status": "BOOKED", "reference_number": "REF-99"})
+    assert res_patch.status_code == 200 and res_patch.json()["client"]["status"] == "BOOKED"
+
+    res_alert = client.post("/api/alerts/test")
+    assert res_alert.status_code == 200
     res_status = client.get("/api/status")
-    assert res_status.status_code == 200 and res_status.json()["clients_count"] == 2
-    print("[PASS] GET /api/status reports live state cleanly")
+    st = res_status.json()
+    assert res_status.status_code == 200 and st["clients_count"] == 2
+    assert st["unacknowledged_alerts_count"] == 1
+    assert len(st["poller"]["active_poll_targets"]) == 1  # only 1 client remains QUEUED
+    client.post("/api/alerts/ack-all")
+    assert client.get("/api/status").json()["unacknowledged_alerts_count"] == 0
+    print("[PASS] PATCH client status, alert emit/ack, and deduplicated poller target count verified")
 
+    _TMP_DIR.cleanup()
     print("\nALL OPERATOR CONSOLE WEB TESTS PASSED (100%).")
     return 0
 

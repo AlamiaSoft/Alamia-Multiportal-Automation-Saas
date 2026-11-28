@@ -9,6 +9,10 @@
 *secret*
 *cookies*.pkl
 *session*.json
+*.db
+*.sqlite
+*.sqlite3
+apps/execution-engine/data/
 
 # Raw browser captures & HAR files (NEVER commit raw recordings)
 *.har

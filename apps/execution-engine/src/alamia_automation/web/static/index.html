@@ -7,38 +7,52 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #0f172a; color: #f8fafc; min-height: 100vh; }
-    header { background: #1e293b; border-bottom: 1px solid #334155; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+    header { background: #1e293b; border-bottom: 1px solid #334155; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .brand { font-size: 15px; font-weight: 700; letter-spacing: 0.05em; color: #38bdf8; }
     .sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .header-right { display: flex; align-items: center; gap: 10px; }
     .pill { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #334155; color: #cbd5e1; }
     .pill.running { background: #0284c7; color: #ffffff; }
     .pill.hitl { background: #d97706; color: #ffffff; }
-    main { max-width: 1100px; margin: 20px auto; padding: 0 20px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; }
-    @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+    .pill.booked { background: #059669; color: #ffffff; }
+    .pill.failed { background: #dc2626; color: #ffffff; }
+    .alert-bar { max-width: 1220px; margin: 14px auto 0; padding: 0 20px; display: none; }
+    .alert-bar.visible { display: block; }
+    .alert-card { background: #7c2d12; border: 1px solid #f59e0b; border-radius: 8px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    main { max-width: 1220px; margin: 18px auto 32px; padding: 0 20px; display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 18px; }
+    @media (max-width: 920px) { main { grid-template-columns: 1fr; } }
     .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    h2 { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; }
     label { font-size: 12px; color: #cbd5e1; display: block; margin-bottom: 4px; }
-    select, input[type="text"], input[type="file"] { width: 100%; background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 8px 10px; color: #f8fafc; font-size: 13px; }
+    select, input[type="text"], input[type="number"], input[type="file"] { width: 100%; background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 8px 10px; color: #f8fafc; font-size: 13px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .badge-row { display: flex; flex-wrap: wrap; gap: 6px; }
     .tag { font-size: 11px; padding: 3px 8px; border-radius: 4px; background: #0f172a; border: 1px solid #334155; color: #cbd5e1; }
     .tag.accent { border-color: #0284c7; color: #7dd3fc; }
     .tag.warn { border-color: #d97706; color: #fcd34d; }
-    .btn-row { display: flex; gap: 10px; }
-    button { flex: 1; padding: 10px 14px; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .tag.ok { border-color: #10b981; color: #6ee7b7; }
+    .tag.err { border-color: #ef4444; color: #fca5a5; }
+    .btn-row { display: flex; gap: 10px; align-items: center; }
+    button, a.btn-link { padding: 9px 14px; border: none; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: #0284c7; color: #ffffff; }
-    .btn-success { background: #059669; color: #ffffff; }
+    .btn-primary { background: #0284c7; color: #ffffff; flex: 1; }
+    .btn-success { background: #059669; color: #ffffff; flex: 1; }
     .btn-warn { background: #d97706; color: #ffffff; }
+    .btn-danger { background: #dc2626; color: #ffffff; }
+    .btn-ghost { background: #334155; color: #e2e8f0; padding: 6px 10px; font-size: 11.5px; }
+    .btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 4px; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #334155; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #334155; vertical-align: middle; }
     th { color: #94a3b8; font-weight: 600; }
     .log-box { background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 10px; height: 220px; overflow-y: auto; font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; line-height: 1.5; }
     .log-info { color: #cbd5e1; }
     .log-success { color: #34d399; }
     .log-warning { color: #fbbf24; }
     .log-error { color: #f87171; }
-    .finding { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; }
+    .finding { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .finding.open { border-color: #10b981; }
+    .finding.paused { border-color: #ef4444; }
     .hitl-box { background: #451a03; border: 1px solid #d97706; border-radius: 8px; padding: 12px; display: none; flex-direction: column; gap: 8px; }
     .hitl-box.visible { display: flex; }
   </style>
@@ -47,39 +61,89 @@
   <header>
     <div>
       <div class="brand">ALAMIA OPERATOR CONSOLE</div>
-      <div class="sub">Multi-Portal Slot Monitoring &amp; Assisted Booking Workbench</div>
+      <div class="sub">Client-Driven Multi-Portal Queue, Deduplicated Smart Poller &amp; Assisted Booking</div>
     </div>
-    <span id="status-pill" class="pill">IDLE</span>
+    <div class="header-right">
+      <button id="btn-test-sound" class="btn-ghost" type="button">Test Alarm</button>
+      <span id="poller-pill" class="pill">POLLER OFF</span>
+      <span id="status-pill" class="pill">IDLE</span>
+    </div>
   </header>
+
+  <div id="alert-bar" class="alert-bar">
+    <div class="alert-card">
+      <div>
+        <div id="alert-title" style="font-weight:700;font-size:13px;color:#fef3c7;">ACTION REQUIRED</div>
+        <div id="alert-msg" style="font-size:12px;color:#fde68a;margin-top:2px;"></div>
+      </div>
+      <button id="btn-ack-alerts" class="btn-warn" type="button">Acknowledge &amp; Silence</button>
+    </div>
+  </div>
 
   <main>
     <div style="display:flex;flex-direction:column;gap:18px;">
+      <!-- Persistent SQLite Client Queue -->
       <section class="card">
-        <h2>1. Select Portal Route</h2>
-        <div>
-          <label for="route-select">Configured Route (automatically loaded from domain packs)</label>
-          <select id="route-select"></select>
+        <div class="card-head">
+          <h2>1. Persistent Client Queue (SQLite)</h2>
+          <a class="btn-link btn-ghost" href="/api/clients/template" download="alamia-clients-template.csv">Download Sample CSV</a>
         </div>
-        <div id="route-badges" class="badge-row"></div>
         <div>
-          <label for="cdp-input">Chrome CDP URL (auto-detects http://127.0.0.1:9222 if running)</label>
-          <input id="cdp-input" type="text" value="http://127.0.0.1:9222" placeholder="http://127.0.0.1:9222" />
-        </div>
-        <div class="btn-row">
-          <button id="btn-monitor" class="btn-primary">Check Slots Now (Monitor)</button>
-          <button id="btn-execute" class="btn-success">Run Assisted Booking (Stop Before Payment)</button>
-          <button id="btn-cancel" class="btn-warn" style="flex:0 0 90px;display:none;">Reset</button>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>2. Client Roster (CSV or JSON)</h2>
-        <div>
-          <label for="client-file">Upload applicant file (.csv from Excel or .json)</label>
+          <label for="client-file">Import client roster (.csv from Excel or .json — saved locally across restarts)</label>
           <input id="client-file" type="file" accept=".csv,.json" />
         </div>
         <div id="client-table-wrap" style="overflow-x:auto;">
-          <p style="font-size:12px;color:#94a3b8;">No clients loaded yet. Required for Assisted Booking; optional for Slot Monitoring.</p>
+          <p style="font-size:12px;color:#94a3b8;">No clients in queue yet. Download the sample CSV or import a client file.</p>
+        </div>
+      </section>
+
+      <!-- Client-Driven Smart Poller -->
+      <section class="card">
+        <div class="card-head">
+          <h2>2. Client-Driven Smart Poller (Randomized Jitter)</h2>
+          <span id="poller-countdown" class="tag">Idle</span>
+        </div>
+        <div id="poll-targets-wrap" style="display:flex;flex-direction:column;gap:6px;">
+          <p style="font-size:12px;color:#94a3b8;">Queued clients automatically generate deduplicated poll targets here.</p>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="min-interval">Min Interval (seconds)</label>
+            <input id="min-interval" type="number" min="10" value="180" />
+          </div>
+          <div>
+            <label for="max-interval">Max Interval (seconds)</label>
+            <input id="max-interval" type="number" min="10" value="360" />
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <input id="auto-book-toggle" type="checkbox" checked />
+          <span>Auto-lock matching client and stop at Payment when a slot appears</span>
+        </label>
+        <div class="btn-row">
+          <button id="btn-poller-start" class="btn-success" type="button">Start Smart Poller</button>
+          <button id="btn-poller-stop" class="btn-danger" type="button" style="flex:1;display:none;">Stop Smart Poller</button>
+        </div>
+      </section>
+
+      <!-- One-Shot Manual Controls -->
+      <section class="card">
+        <h2>3. Manual Route Check / Single Run</h2>
+        <div class="grid-2">
+          <div>
+            <label for="route-select">Portal Route</label>
+            <select id="route-select"></select>
+          </div>
+          <div>
+            <label for="cdp-input">Chrome CDP URL</label>
+            <input id="cdp-input" type="text" value="http://127.0.0.1:9222" placeholder="http://127.0.0.1:9222" />
+          </div>
+        </div>
+        <div id="route-badges" class="badge-row"></div>
+        <div class="btn-row">
+          <button id="btn-monitor" class="btn-primary" type="button">Check Slots Now</button>
+          <button id="btn-execute" class="btn-success" type="button">Book Selected Client (Stop Before Payment)</button>
+          <button id="btn-cancel" class="btn-warn" type="button" style="flex:0 0 85px;display:none;">Reset</button>
         </div>
       </section>
     </div>
@@ -90,19 +154,19 @@
         <p style="font-size:12px;color:#fde68a;">Enter the verification code received by email or SMS to continue:</p>
         <div class="btn-row">
           <input id="hitl-otp-input" type="text" placeholder="6-digit OTP code" />
-          <button id="btn-submit-otp" class="btn-warn" style="flex:0 0 110px;">Submit OTP</button>
+          <button id="btn-submit-otp" class="btn-warn" type="button" style="flex:0 0 110px;">Submit OTP</button>
         </div>
       </section>
 
       <section class="card">
-        <h2>3. Live Results &amp; Availability</h2>
+        <h2>4. Live Results &amp; Availability</h2>
         <div id="results-area" style="display:flex;flex-direction:column;gap:8px;">
-          <p style="font-size:12px;color:#94a3b8;">Select a route and click Check Slots Now to see live availability.</p>
+          <p style="font-size:12px;color:#94a3b8;">Start the Smart Poller or click Check Slots Now to see live availability.</p>
         </div>
       </section>
 
       <section class="card">
-        <h2>4. Activity Log</h2>
+        <h2>5. Activity Log</h2>
         <div id="log-box" class="log-box"></div>
       </section>
     </div>
@@ -110,7 +174,49 @@
 
   <script>
     let routesCache = [];
-    let selectedClientIndex = 0;
+    let selectedClientId = null;
+    let lastNotifiedAlertId = 0;
+    let alarmTimer = null;
+
+    function playChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [880, 1174.66].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.18);
+          gain.gain.setValueAtTime(0.18, now + idx * 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.18 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.18);
+          osc.stop(now + idx * 0.18 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function ensureAlarmLoop(active) {
+      if (active && !alarmTimer) {
+        playChime();
+        alarmTimer = setInterval(playChime, 4500);
+      } else if (!active && alarmTimer) {
+        clearInterval(alarmTimer);
+        alarmTimer = null;
+      }
+    }
+
+    function pushDesktopNotification(title, body) {
+      if (!("Notification" in window)) return;
+      if (Notification.permission === "granted") {
+        new Notification(title, { body });
+      } else if (Notification.permission !== "denied") {
+        Notification.requestPermission();
+      }
+    }
 
     async function loadRoutes() {
       const res = await fetch("/api/routes");
@@ -147,23 +253,73 @@
       const res = await fetch("/api/clients/upload", { method: "POST", body: fd });
       const data = await res.json();
       if (!res.ok) { alert(data.detail || "Upload failed"); return; }
-      renderClients(data.clients || []);
+      e.target.value = "";
+      pollStatus();
     });
+
+    async function setClientStatus(id, status) {
+      await fetch(`/api/clients/${id}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status })
+      });
+      pollStatus();
+    }
+
+    async function removeClient(id) {
+      await fetch(`/api/clients/${id}`, { method: "DELETE" });
+      if (selectedClientId === id) selectedClientId = null;
+      pollStatus();
+    }
+
+    async function resumeRoute(routeCode) {
+      await fetch(`/api/poller/routes/${encodeURIComponent(routeCode)}/resume`, { method: "POST" });
+      pollStatus();
+    }
+
+    function statusTagClass(st) {
+      if (st === "BOOKED") return "ok";
+      if (st === "AWAITING_PAYMENT" || st === "AWAITING_OTP") return "warn";
+      if (st === "FAILED") return "err";
+      if (st === "BOOKING") return "accent";
+      return "";
+    }
 
     function renderClients(clients) {
       const wrap = document.getElementById("client-table-wrap");
-      if (!clients.length) return;
+      if (!clients.length) {
+        wrap.innerHTML = `<p style="font-size:12px;color:#94a3b8;">No clients in queue yet. Download the sample CSV or import a client file.</p>`;
+        return;
+      }
+      if (selectedClientId === null || !clients.some(c => c.id === selectedClientId)) {
+        selectedClientId = clients[0].id;
+      }
       wrap.innerHTML = `
         <table>
-          <thead><tr><th>Use</th><th>Name</th><th>Passport</th><th>VAC</th><th>Dates</th></tr></thead>
+          <thead>
+            <tr><th>Use</th><th>Client</th><th>Route / VAC</th><th>Status</th><th>Ref</th><th>Actions</th></tr>
+          </thead>
           <tbody>
-            ${clients.map((c, i) => `
+            ${clients.map(c => `
               <tr>
-                <td><input type="radio" name="client_pick" value="${i}" ${i === selectedClientIndex ? "checked" : ""} onchange="selectedClientIndex=${i}" /></td>
-                <td>${c.firstname} ${c.surname}</td>
-                <td>${c.passportnumber}</td>
-                <td>${c.location_code || "Default"}</td>
-                <td>${c.date_from || "—"}</td>
+                <td><input type="radio" name="client_pick" value="${c.id}" ${c.id === selectedClientId ? "checked" : ""} onchange="selectedClientId=${c.id}" /></td>
+                <td>
+                  <strong>${c.firstname} ${c.surname}</strong>
+                  <div style="font-size:11px;color:#94a3b8;">${c.passportnumber} | ${c.date_from || "Any date"}</div>
+                </td>
+                <td>
+                  <span class="tag accent">${(c.route_code || "—").toUpperCase()}</span>
+                  <div style="font-size:11px;color:#94a3b8;margin-top:2px;">${c.location_code || "Default"} / ${c.category_code || "Default"}</div>
+                </td>
+                <td><span class="tag ${statusTagClass(c.status)}">${c.status}</span></td>
+                <td style="font-size:11px;color:#cbd5e1;">${c.reference_number || "—"}</td>
+                <td>
+                  <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                    ${c.status !== "BOOKED" ? `<button class="btn-ghost btn-xs" onclick="setClientStatus(${c.id}, 'BOOKED')">Mark Booked</button>` : ""}
+                    ${c.status !== "QUEUED" ? `<button class="btn-ghost btn-xs" onclick="setClientStatus(${c.id}, 'QUEUED')">Re-queue</button>` : ""}
+                    <button class="btn-ghost btn-xs" onclick="removeClient(${c.id})">Remove</button>
+                  </div>
+                </td>
               </tr>
             `).join("")}
           </tbody>
@@ -171,13 +327,96 @@
       `;
     }
 
+    function renderPoller(poller) {
+      if (!poller) return;
+      const pill = document.getElementById("poller-pill");
+      pill.textContent = poller.running ? "POLLER ACTIVE" : "POLLER OFF";
+      pill.className = poller.running ? "pill booked" : "pill";
+
+      document.getElementById("btn-poller-start").style.display = poller.running ? "none" : "inline-flex";
+      document.getElementById("btn-poller-stop").style.display = poller.running ? "inline-flex" : "none";
+
+      const cd = document.getElementById("poller-countdown");
+      if (poller.running && poller.seconds_until_next_poll !== null) {
+        const m = Math.floor(poller.seconds_until_next_poll / 60);
+        const s = poller.seconds_until_next_poll % 60;
+        cd.textContent = `Next check in ${m}m ${String(s).padStart(2, "0")}s`;
+        cd.className = "tag accent";
+      } else if (poller.running) {
+        cd.textContent = "Checking now...";
+        cd.className = "tag ok";
+      } else {
+        cd.textContent = `Idle (${poller.cycles_completed || 0} cycles)`;
+        cd.className = "tag";
+      }
+
+      const wrap = document.getElementById("poll-targets-wrap");
+      const targets = poller.active_poll_targets || [];
+      const rstates = poller.route_states || {};
+      if (!targets.length) {
+        wrap.innerHTML = `<p style="font-size:12px;color:#94a3b8;">No QUEUED clients with valid routes. Zero polls will run.</p>`;
+        return;
+      }
+      wrap.innerHTML = targets.map(t => {
+        const rs = rstates[t.route_code] || {};
+        const isPaused = rs.state === "PAUSED_SESSION_EXPIRED";
+        return `
+          <div class="finding ${isPaused ? 'paused' : ''}">
+            <div>
+              <strong>${t.route_code.toUpperCase()}</strong> — ${t.location_code} <span style="color:#94a3b8;font-size:11px;">(${t.category_code})</span>
+              ${isPaused ? `<div style="font-size:11px;color:#fca5a5;">${rs.message}</div>` : ""}
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="tag accent">${t.queued_clients} queued</span>
+              ${isPaused ? `<button class="btn-warn btn-xs" onclick="resumeRoute('${t.route_code}')">Resume Route</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("btn-poller-start").addEventListener("click", async () => {
+      if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission();
+      }
+      const res = await fetch("/api/poller/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          min_interval_sec: Number(document.getElementById("min-interval").value) || 180,
+          max_interval_sec: Number(document.getElementById("max-interval").value) || 360,
+          auto_book: document.getElementById("auto-book-toggle").checked,
+          cdp_url: document.getElementById("cdp-input").value.trim() || null
+        })
+      });
+      if (!res.ok) alert("Could not start Smart Poller");
+      pollStatus();
+    });
+
+    document.getElementById("btn-poller-stop").addEventListener("click", async () => {
+      await fetch("/api/poller/stop", { method: "POST" });
+      pollStatus();
+    });
+
+    document.getElementById("btn-ack-alerts").addEventListener("click", async () => {
+      await fetch("/api/alerts/ack-all", { method: "POST" });
+      ensureAlarmLoop(false);
+      pollStatus();
+    });
+
+    document.getElementById("btn-test-sound").addEventListener("click", async () => {
+      playChime();
+      await fetch("/api/alerts/test", { method: "POST" });
+      pollStatus();
+    });
+
     async function triggerRun(mode) {
       const route_code = document.getElementById("route-select").value;
       const cdp_url = document.getElementById("cdp-input").value.trim() || null;
       const res = await fetch("/api/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ route_code, mode, client_index: selectedClientIndex, cdp_url })
+        body: JSON.stringify({ route_code, mode, client_id: selectedClientId, cdp_url })
       });
       const data = await res.json();
       if (!res.ok) alert(data.detail || "Could not start run");
@@ -206,6 +445,7 @@
     async function pollStatus() {
       const res = await fetch("/api/status");
       const st = await res.json();
+
       const pill = document.getElementById("status-pill");
       if (st.hitl_otp_needed) {
         pill.textContent = "AWAITING OTP";
@@ -220,10 +460,29 @@
 
       document.getElementById("btn-monitor").disabled = st.running;
       document.getElementById("btn-execute").disabled = st.running;
-      document.getElementById("btn-cancel").style.display = st.running ? "inline-block" : "none";
+      document.getElementById("btn-cancel").style.display = st.running ? "inline-flex" : "none";
       document.getElementById("hitl-box").classList.toggle("visible", Boolean(st.hitl_otp_needed));
 
-      if (st.clients && st.clients.length) renderClients(st.clients);
+      // Handle unacknowledged audible alerts
+      const unack = (st.alerts || []).filter(a => !a.acknowledged);
+      const alertBar = document.getElementById("alert-bar");
+      if (unack.length) {
+        const latest = unack[0];
+        document.getElementById("alert-title").textContent = `${latest.title} (${unack.length} active)`;
+        document.getElementById("alert-msg").textContent = latest.message;
+        alertBar.classList.add("visible");
+        if (latest.audible) ensureAlarmLoop(true);
+        if (latest.id > lastNotifiedAlertId) {
+          lastNotifiedAlertId = latest.id;
+          pushDesktopNotification(latest.title, latest.message);
+        }
+      } else {
+        alertBar.classList.remove("visible");
+        ensureAlarmLoop(false);
+      }
+
+      renderClients(st.clients || []);
+      renderPoller(st.poller);
 
       const logBox = document.getElementById("log-box");
       logBox.innerHTML = (st.logs || []).map(l =>
