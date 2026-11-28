@@ -2,6 +2,9 @@
 
 **Architecture Principle:** We do **not** write separate slot checkers or bookers per country. One shared, country-agnostic `VFSAdapter` + `VFSUiBooker` dynamically executes the ordered `route_config.workflow_steps`, `route_config.catalog`, and `route_config.verification_policy` declared in each country's `route.json`.
 
+> **Non-Negotiable Rule — Zero Assumed / Invented Fallbacks (All Routes):**
+> Workers and pollers must **never** guess, invent, or fall back to an arbitrary default Visa Center, Appointment Category, Sub-Category, Gender, or Nationality. If a client record is missing a required field (`CLIENT_CONFIG_INCOMPLETE` / `CLIENT_SUBCATEGORY_REQUIRED`) or the requested option does not exist on the portal (`CATALOG_OPTION_NOT_FOUND`), the worker must **fail cleanly and alert the operator** instead of booking the wrong visa type.
+
 ---
 
 ## Master Country Comparison Matrix

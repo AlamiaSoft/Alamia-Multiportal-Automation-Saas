@@ -292,21 +292,21 @@ class ClientQueueStore:
             return cur.rowcount == 1
 
     def get_deduplicated_poll_targets(self, routes_meta: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
-        """Group all QUEUED clients by unique (route_code, location_code, category_code, sub_category_code)."""
+        """Group all QUEUED clients by unique (route_code, location_code, category_code, sub_category_code).
+
+        Strict rule: never invent fallback center/category codes — clients missing explicit
+        route_code, location_code, or category_code are skipped until configured by staff.
+        """
         queued = self.list_clients(status="QUEUED")
         grouped: dict[tuple[str, str, str, str], dict[str, Any]] = {}
 
         for client in queued:
             route_code = (client.get("route_code") or "").strip()
-            if not route_code or route_code not in routes_meta:
-                continue
-            summary = routes_meta[route_code].get("summary") or {}
-            default_vac = (summary.get("vac_codes") or [""])[0]
-            default_cat = summary.get("default_category_code") or ""
-
-            loc = (client.get("location_code") or "").strip() or default_vac
-            cat = (client.get("category_code") or "").strip() or default_cat
+            loc = (client.get("location_code") or "").strip()
+            cat = (client.get("category_code") or "").strip()
             subcat = (client.get("sub_category_code") or "").strip()
+            if not route_code or route_code not in routes_meta or not loc or not cat:
+                continue
             key = (route_code, loc, cat, subcat)
 
             if key not in grouped:

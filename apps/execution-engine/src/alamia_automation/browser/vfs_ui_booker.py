@@ -100,10 +100,16 @@ class VFSUiBooker:
         preferred_text: str = "",
         *,
         exact: bool = False,
-        strict: bool = False,
+        strict: bool = True,
     ) -> bool:
-        """Select an option from visible VFS Angular Material `mat-select` or standard `<select>`."""
+        """Select an option from visible VFS Angular Material `mat-select` or standard `<select>`.
+
+        Strict by default: refuses to guess or fall back to an arbitrary first option when
+        preferred_text is missing or unmatched.
+        """
         norm_pref = self._norm_label(preferred_text)
+        if not norm_pref and strict:
+            return False
 
         mat_selects = page.locator("mat-select:visible")
         if mat_selects.count() > index:

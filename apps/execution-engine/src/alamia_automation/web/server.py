@@ -438,15 +438,21 @@ def _poller_poll_fn(route_entry: dict[str, Any], targets: list[dict[str, Any]], 
 
 
 def _poller_book_fn(route_entry: dict[str, Any], client: dict[str, Any], cdp_url: str | None) -> dict[str, Any]:
-    rc = route_entry["raw"].get("route_config") or {}
-    default_vac = (rc.get("vac_codes") or [""])[0]
-    default_cat = rc.get("default_category_code", "")
-    loc = client.get("location_code") or default_vac
-    cat = client.get("category_code") or default_cat
+    loc = str(client.get("location_code") or "").strip()
+    cat = str(client.get("category_code") or "").strip()
+    subcat = str(client.get("sub_category_code") or "").strip()
+    if not loc or not cat:
+        return {
+            "status": "FAILED",
+            "error_code": "CLIENT_CONFIG_INCOMPLETE",
+            "message": "Client record missing explicit location_code or category_code; refusing to guess defaults.",
+            "data": {},
+        }
     targets = [{
-        "service_code": f"{loc}:{cat}",
+        "service_code": f"{loc}:{cat}:{subcat}",
         "location_code": loc,
         "category_code": cat,
+        "sub_category_code": subcat,
         "date_from": client.get("date_from", ""),
         "date_to": client.get("date_to", ""),
     }]

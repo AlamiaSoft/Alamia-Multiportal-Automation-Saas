@@ -366,7 +366,7 @@
       if (selectedLoc && !centers.some(c => c.code === selectedLoc)) {
         opts.unshift(`<option value="${selectedLoc}">${selectedLoc}</option>`);
       }
-      if (!opts.length) opts.push(`<option value="">Default</option>`);
+      if (!opts.length) opts.push(`<option value="">-- Sync Live Catalog First --</option>`);
       sel.innerHTML = opts.join("");
       if (selectedLoc) sel.value = selectedLoc;
       populateCategoryDropdown(selectedCat, selectedSub);
@@ -384,7 +384,7 @@
       if (selectedCat && !cats.some(c => c.code === selectedCat)) {
         opts.unshift(`<option value="${selectedCat}">${selectedCat}</option>`);
       }
-      if (!opts.length) opts.push(`<option value="">Default</option>`);
+      if (!opts.length) opts.push(`<option value="">-- Sync Live Catalog First --</option>`);
       sel.innerHTML = opts.join("");
       if (selectedCat) sel.value = selectedCat;
       populateSubCategoryDropdown(selectedSub);
@@ -402,7 +402,7 @@
       const sel = document.getElementById("edit-subcategory");
       const opts = subs.length
         ? subs.map(s => `<option value="${s.code}">${s.name}</option>`)
-        : [`<option value="">(None / Sync Catalog)</option>`];
+        : [`<option value="">-- None / Sync Catalog --</option>`];
       if (selectedSub && !subs.some(s => s.code === selectedSub)) {
         opts.unshift(`<option value="${selectedSub}">${selectedSub}</option>`);
       }
