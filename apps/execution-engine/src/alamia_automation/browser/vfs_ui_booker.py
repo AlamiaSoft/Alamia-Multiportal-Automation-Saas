@@ -423,19 +423,36 @@ class VFSUiBooker:
 
         self._log(
             "info",
-            f"[UI-Booker] Selected Appointment Details (center='{center_hint or 'default'}', category='{cat_hint or 'default'}', sub='{subcat_hint or 'default'}').",
+            f"[UI-Booker] Selected Appointment Details (center='{center_hint}', category='{cat_hint}', sub='{subcat_hint or 'none'}'). Waiting for VFS slot check...",
         )
-        page.wait_for_timeout(1500)
 
-        cont_btn = page.get_by_role("button", name="Continue").first
-        if not cont_btn.is_visible(timeout=4000) or not cont_btn.is_enabled(timeout=2000):
+        # Dynamically poll up to 12s for CheckIsSlotAvailable to either enable Continue OR report no slots
+        cont_enabled = False
+        for _ in range(24):  # 24 * 500ms = 12s
+            page.wait_for_timeout(500)
+            cont_btn = page.get_by_role("button", name="Continue").first
+            try:
+                if cont_btn.is_visible(timeout=200) and cont_btn.is_enabled(timeout=200):
+                    cont_enabled = True
+                    break
+            except Exception:
+                pass
+            try:
+                txt = (page.evaluate("() => document.body ? document.body.innerText : ''") or "").lower()
+                if "no appointment slots are currently available" in txt:
+                    break
+            except Exception:
+                pass
+
+        if not cont_enabled:
             self._log("warning", "[UI-Booker] VFS UI reports no appointment slots available (Continue button disabled).")
             return self._fail(
                 "NO_SLOTS_AVAILABLE",
                 "VFS UI reports no appointment slots currently available on Step 1.",
                 page,
             )
-        cont_btn.click()
+
+        page.get_by_role("button", name="Continue").first.click()
         self._log("info", "[UI-Booker] Slots available on UI — advancing to Your Details form...")
         page.wait_for_timeout(1200)
         return None
@@ -500,50 +517,118 @@ class VFSUiBooker:
         return None
 
     def _step_select_date_and_slot(self, page: Any, clients: list[dict[str, Any]], state: dict[str, Any]) -> dict[str, Any] | None:
-        avail_date = page.locator(
-            ".fc-daygrid-day.date-availiable, .date-availiable, td.available, button[data-slot-available='true']"
-        ).first
-        try:
-            if avail_date.is_visible(timeout=5000):
-                avail_date.click()
-                self._log("info", "[UI-Booker] Selected earliest available appointment date.")
-                page.wait_for_timeout(1000)
-        except Exception:
-            pass
+        # 1. Wait up to 12s for calendar & available date cells to load (advance up to 3 months if needed)
+        avail_selector = "td.date-availiable, .fc-daygrid-day.date-availiable, button[data-slot-available='true']"
+        date_clicked = False
+        for month_hop in range(4):
+            for _ in range(24):  # up to 12s on first month, quick on next months
+                avail = page.locator(avail_selector).first
+                try:
+                    if avail.is_visible(timeout=250):
+                        chosen_date = avail.get_attribute("data-date") or avail.inner_text().strip()
+                        avail.click()
+                        self._log("info", f"[UI-Booker] Selected earliest available appointment date ({chosen_date}). Waiting for timeslots...")
+                        date_clicked = True
+                        break
+                except Exception:
+                    pass
+                page.wait_for_timeout(500)
+                if month_hop > 0:
+                    break
+            if date_clicked:
+                break
+            next_btn = page.locator('button.fc-next-button, button[aria-label="next month"]').first
+            try:
+                if next_btn.is_visible(timeout=500) and next_btn.is_enabled(timeout=500):
+                    next_btn.click()
+                    page.wait_for_timeout(1500)
+                else:
+                    break
+            except Exception:
+                break
 
-        slot_choice = page.locator(
-            "input[type='radio'][name*='slot' i], button[data-timeslot], .slot-btn, input[type='radio']"
-        ).first
-        try:
-            if slot_choice.is_visible(timeout=5000):
-                slot_choice.click()
-                self._log("info", "[UI-Booker] Selected earliest available timeslot.")
-                page.wait_for_timeout(600)
-        except Exception:
-            pass
+        if not date_clicked:
+            return self._fail("NO_AVAILABLE_DATE", "No available date cell found on /book-appointment calendar.", page)
 
-        self._click_button(page, ["Continue"], timeout=5000)
-        page.wait_for_timeout(1000)
+        # 2. Wait up to 10s for Standard timeslot radios (`STRadio*`) to render — avoid Premium Lounge (`PLRadio*`)
+        slot_selected = False
+        for _ in range(20):  # 20 * 500ms = 10s
+            for sel in (
+                'input[name="SlotRadio"][id^="STRadio"]',
+                'input[name="SlotRadio"]',
+                'input[type="radio"][name*="slot" i]',
+            ):
+                loc = page.locator(sel).first
+                try:
+                    if loc.is_visible(timeout=250):
+                        loc.click(force=True)
+                        slot_id = loc.get_attribute("id") or sel
+                        self._log("info", f"[UI-Booker] Selected Standard timeslot ({slot_id}).")
+                        slot_selected = True
+                        break
+                except Exception:
+                    continue
+            if slot_selected:
+                break
+            page.wait_for_timeout(500)
+
+        if not slot_selected:
+            return self._fail("NO_TIMESLOT_AVAILABLE", "Timeslot radio buttons did not render after clicking date.", page)
+
+        # 3. Wait for Continue to enable and click it to advance to Step 4 (Services)
+        if not self._wait_and_click_enabled_button(page, ["Continue"], timeout_sec=10):
+            return self._fail("UI_ELEMENT_MISSING", "Continue button did not enable after selecting timeslot.", page)
+        page.wait_for_timeout(1500)
         return None
 
     def _step_skip_services(self, page: Any, clients: list[dict[str, Any]], state: dict[str, Any]) -> dict[str, Any] | None:
-        self._click_button(page, ["Continue"], timeout=2500)
-        page.wait_for_timeout(800)
+        # Wait up to 12s for /services page to finish loading and click Continue (skip optional paid VAS)
+        if "/services" in str(page.url or ""):
+            self._log("info", "[UI-Booker] On Services page — skipping optional add-ons and clicking Continue...")
+            self._wait_and_click_enabled_button(page, ["Continue"], timeout_sec=12)
+            page.wait_for_timeout(1500)
+        else:
+            # Handle routes that may or may not display a Services page
+            for _ in range(12):
+                if "/services" in str(page.url or ""):
+                    self._log("info", "[UI-Booker] On Services page — skipping optional add-ons and clicking Continue...")
+                    self._wait_and_click_enabled_button(page, ["Continue"], timeout_sec=12)
+                    page.wait_for_timeout(1500)
+                    break
+                if "/review" in str(page.url or ""):
+                    break
+                page.wait_for_timeout(500)
         return None
 
     def _step_review_and_pay_online(self, page: Any, clients: list[dict[str, Any]], state: dict[str, Any]) -> dict[str, Any] | None:
-        checkboxes = page.locator("mat-checkbox input[type='checkbox'], input[type='checkbox']")
-        for idx in range(checkboxes.count()):
-            cb = checkboxes.nth(idx)
-            try:
-                if cb.is_visible(timeout=400) and not cb.is_checked():
-                    cb.check(force=True)
-            except Exception:
-                pass
+        # 1. Wait up to 15s for /review-pay to finish "Loading, please wait" and render Terms checkbox
+        terms_cb = page.locator("input[type='checkbox']:visible").first
+        try:
+            terms_cb.wait_for(state="visible", timeout=15000)
+            if not terms_cb.is_checked():
+                terms_cb.check(force=True)
+            self._log("info", "[UI-Booker] Accepted mandatory Terms and Conditions on Review page.")
+        except Exception:
+            self._log("warning", "[UI-Booker] Terms checkbox not found on Review page; checking Pay Online button...")
 
-        self._log("info", "[UI-Booker] Clicking 'Pay Online' to reach live Payment Gateway...")
-        self._click_button(page, ["Pay Online", "Continue to Payment", "Continue"], timeout=5000)
-        page.wait_for_timeout(2000)
+        page.wait_for_timeout(600)
+
+        # 2. Click 'Pay Online' once enabled
+        self._log("info", "[UI-Booker] Clicking 'Pay Online'...")
+        if not self._wait_and_click_enabled_button(page, ["Pay Online", "Continue to Payment"], timeout_sec=10):
+            return self._fail("UI_ELEMENT_MISSING", "Pay Online button did not become enabled on Review page.", page)
+
+        # 3. VFS opens a confirmation modal with a 'Continue' button that fires POST /appointment/schedule
+        page.wait_for_timeout(1500)
+        if self._wait_and_click_enabled_button(page, ["Continue"], timeout_sec=6):
+            self._log("info", "[UI-Booker] Clicked 'Continue' on Payment confirmation modal — waiting for Payment Gateway...")
+
+        # 4. Wait up to 12s for POST /appointment/schedule Ref# or Payment Gateway redirect
+        for _ in range(24):
+            cur = str(page.url or "").lower()
+            if state.get("reference_number") or any(m in cur for m in ("/pg-component/", "/icheckout/", "/payment")):
+                break
+            page.wait_for_timeout(500)
         return None
 
     def execute_booking(self, page: Any, client_or_clients: dict[str, Any] | list[dict[str, Any]]) -> dict[str, Any]:

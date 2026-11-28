@@ -18,16 +18,22 @@
     - `Short Stay - Visiting Family and Friends`
   - *(Worker strictly enforces the client's `category_code` and `sub_category_code` and refuses to guess defaults.)*
 
-## 2. Exact Executable Step Sequence (`workflow_steps`)
+## 2. Exact Live-Verified Step Sequence (`workflow_steps`)
 1. **`start_new_booking`:** Click **Start New Booking** on `/dashboard`.
-2. **`select_appointment_details`:** Strictly select the client's `location_code` (Center), `category_code` (Long Stay vs Short Stay), and `sub_category_code`. If slots are closed, **Continue** remains disabled (`NO_SLOTS_AVAILABLE`).
-3. **`fill_and_save_applicants`:** Fill all 10 fields on `/your-details` (`DD/MM/YYYY` dates, exact `Male`/`Female` match). Dynamically parse VFS's `"Please wait N seconds before saving"` warning (typically ~20–30s), wait `N + 2` seconds, and retry **Save** until **Your Details Summary** renders. Repeat via **Add another applicant** for multi-applicant bookings.
+2. **`select_appointment_details`:** Strictly select client's `location_code` (Center), `category_code` (`Long Stay` vs `Short Stay`), and `sub_category_code` (`Short Stay - Business`, `Short Stay - Tourism`, `Short Stay - Visiting Family and Friends`). Poll up to 12s for `CheckIsSlotAvailable` to enable **Continue** (or report *"no appointment slots are currently available"*).
+3. **`fill_and_save_applicants`:** Fill all 10 fields on `/your-details` (`DD/MM/YYYY` dates, exact `^Male$`/`^Female$` match, `#dateOfBirth`, `#passportExpirtyDate`, `placeholder="44"`, `placeholder="012345648382"`). Dynamically parse VFS's `"Please wait N seconds before saving"` warning (~20–30s), wait `N + 2` seconds, and retry **Save** until **Your Details Summary** renders (up to 12s). Repeat via **Add another applicant** for multi-applicant bookings.
 4. **`summary_continue`:** Click **Continue** on **Your Details Summary**.
 5. **`verify_otp`:**
    - **Channel:** `email_otp` (sent to `portal_account_email` — check the logged-in VFS account inbox & spam folder).
    - Clicks **Generate OTP**, tries `WebhookOtpProvider` (`keportal.alamiaconnect.com/api/otp/webhook`), falls back to Operator Console `MANUAL OTP REQUIRED`.
    - Supports operator-triggered **Regenerate OTP** (waits out 30s cooldown) and detects `"incorrect or expired OTP"` to re-prompt cleanly.
    - Clicks **Continue** once VFS enables it after **Verify**.
-6. **`select_date_and_slot`:** Picks earliest matching date & timeslot on `/book-appointment`.
-7. **`skip_services`:** Advances past optional VAS.
-8. **`review_and_pay_online`:** Accepts Terms checkboxes, clicks **Pay Online**, captures `RequestRefNo` from `POST /appointment/schedule`, and **stops on `/PG-Component/Payment/PXP`** with an audible operator alert.
+6. **`select_date_and_slot` (`/book-appointment`):**
+   - Wait up to 12s for calendar `td.date-availiable` to render (advancing `button.fc-next-button` up to 3 months if needed).
+   - Click available date -> wait up to 10s for Standard timeslot radios (`input[name="SlotRadio"][id^="STRadio"]`, avoiding Premium Lounge `PLRadio*` +USD 37 and avoiding the Appointment Type radio `mat-radio-*`).
+   - Wait for **Continue** to enable and click it.
+7. **`skip_services` (`/services`):** Wait for `/services` to load and click **Continue** (skips optional paid add-ons: Premium Lounge USD 37, Prime Time USD 37, Courier USD 19).
+8. **`review_and_pay_online` (`/review-pay`):**
+   - Wait up to 15s for `"Loading, please wait"` to finish and render the mandatory Terms & Conditions checkbox (`input[type="checkbox"]:visible`).
+   - Check Terms -> click **Pay Online** -> click **Continue** on the confirmation modal (fires `POST /appointment/schedule`, returning `RequestRefNo`, `appointmentDate`, `appointmentTime`, `DigitalSignature`).
+   - **Stop cleanly on `https://online.vfsglobal.com/PG-Component/Payment/PXP`** and fire the audible operator alert.

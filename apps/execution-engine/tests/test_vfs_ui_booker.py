@@ -59,9 +59,10 @@ MOCK_VFS_HTML = """<!DOCTYPE html>
   </div>
 
   <div id="step-3" style="display:none;">
-    <button data-slot-available="true" onclick="document.getElementById('slot-1').style.display='inline-block'">2026-12-10</button>
-    <input id="slot-1" type="radio" name="timeslot" style="display:none;" />
-    <button onclick="go('step-4')">Continue</button>
+    <button data-slot-available="true" onclick="document.getElementById('STRadio1').style.display='inline-block'">2026-12-10</button>
+    <input id="mat-radio-5-input" type="radio" name="mat-radio-group-3" checked />
+    <input id="STRadio1" type="radio" name="SlotRadio" style="display:none;" onclick="document.getElementById('btn-s3-cont').disabled=false" />
+    <button id="btn-s3-cont" disabled onclick="go('step-4')">Continue</button>
   </div>
 
   <div id="step-4" style="display:none;">

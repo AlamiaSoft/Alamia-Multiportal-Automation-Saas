@@ -141,6 +141,8 @@ class LiveBrowserSession:
                     p_url = str(existing_page.url or "")
                 except Exception:
                     continue
+                if p_url.startswith("view-source:"):
+                    continue
                 if p_url.startswith(base_prefix) and "/login" not in p_url:
                     tok = self._cached_auth_token
                     if not tok:
