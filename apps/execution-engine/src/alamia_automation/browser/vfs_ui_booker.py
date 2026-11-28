@@ -9,6 +9,7 @@ Hybrid Architecture:
 
 from __future__ import annotations
 
+import re
 from datetime import datetime, timezone
 from typing import Any, Callable
 
@@ -39,7 +40,7 @@ class VFSUiBooker:
         self.otp_resolver = otp_resolver
         self._log = log_fn or (lambda _lvl, _msg: None)
 
-    def _select_dropdown(self, page: Any, index: int, preferred_text: str = "") -> bool:
+    def _select_dropdown(self, page: Any, index: int, preferred_text: str = "", *, exact: bool = False) -> bool:
         """Select an option from visible VFS Angular Material `mat-select` or standard `<select>`."""
         mat_selects = page.locator("mat-select:visible")
         if mat_selects.count() > index:
@@ -50,7 +51,8 @@ class VFSUiBooker:
             options = page.locator("mat-option:visible")
             options.first.wait_for(state="visible", timeout=8000)
             if preferred_text:
-                matched = options.filter(has_text=preferred_text)
+                matcher = re.compile(rf"^\s*{re.escape(preferred_text)}\s*$", re.I) if exact else preferred_text
+                matched = options.filter(has_text=matcher)
                 if matched.count() > 0:
                     matched.first.click()
                     page.wait_for_timeout(500)
@@ -67,7 +69,9 @@ class VFSUiBooker:
             if preferred_text:
                 opts = sel.locator("option").all_inner_texts()
                 for opt in opts:
-                    if preferred_text.lower() in opt.lower():
+                    if (exact and opt.strip().lower() == preferred_text.lower()) or (
+                        not exact and preferred_text.lower() in opt.lower()
+                    ):
                         sel.select_option(label=opt)
                         page.wait_for_timeout(300)
                         return True
@@ -163,24 +167,31 @@ class VFSUiBooker:
             self._log("info", "[UI-Booker] Slots available on UI — advancing to Your Details form...")
             page.wait_for_timeout(1200)
 
-            # Step 3: Fill Applicant Details from SQLite client record
+            # Wait until Angular finishes rendering Your Details form before filling
+            first_name_loc = page.locator(
+                'input[placeholder*="first name" i], input[formcontrolname="firstName"], input[name="firstname"]'
+            ).first
+            first_name_loc.wait_for(state="visible", timeout=15000)
+
+            # Step 3: Fill Applicant Details from SQLite client record (exact live VFS selectors)
             self._fill_first_visible(
                 page,
-                ['input[formcontrolname="firstName"]', 'input[placeholder*="first name" i]', 'input[name="firstname"]'],
+                ['input[placeholder*="first name" i]', 'input[formcontrolname="firstName"]', 'input[name="firstname"]'],
                 str(client.get("firstname", "")),
             )
             self._fill_first_visible(
                 page,
-                ['input[formcontrolname="lastName"]', 'input[placeholder*="last name" i]', 'input[name="surname"]'],
+                ['input[placeholder*="last name" i]', 'input[formcontrolname="lastName"]', 'input[name="surname"]'],
                 str(client.get("surname", "")),
             )
 
             gender_label = "Female" if str(client.get("gender", "M")).strip().upper().startswith("F") else "Male"
-            # Gender & Nationality dropdowns on Your Details screen
-            self._select_dropdown(page, 0, gender_label)
+            # Exact match so "Male" never matches "Female"
+            self._select_dropdown(page, 0, gender_label, exact=True)
+
             self._fill_first_visible(
                 page,
-                ['input[formcontrolname="dateOfBirth"]', 'input[placeholder*="date of birth" i]', 'input[name="dateofbirth"]'],
+                ['input#dateOfBirth', 'input[formcontrolname="dateOfBirth"]', 'input[placeholder*="date of birth" i]', 'input[name="dateofbirth"]'],
                 _to_vfs_date(str(client.get("dateofbirth", ""))),
             )
             nat_hint = "PAKISTAN" if str(client.get("nationality", "PK")).upper() in ("PK", "PAK") else str(client.get("nationality", ""))
@@ -188,27 +199,27 @@ class VFSUiBooker:
 
             self._fill_first_visible(
                 page,
-                ['input[formcontrolname="passportNumber"]', 'input[placeholder*="passport number" i]', 'input[name="passportnumber"]'],
+                ['input[placeholder*="passport number" i]', 'input[formcontrolname="passportNumber"]', 'input[name="passportnumber"]'],
                 str(client.get("passportnumber", "")),
             )
             self._fill_first_visible(
                 page,
-                ['input[formcontrolname="passportExpirtyDate"]', 'input[placeholder*="expiry" i]', 'input[name="passport_expiry"]'],
+                ['input#passportExpirtyDate', 'input[formcontrolname="passportExpirtyDate"]', 'input[placeholder*="expiry" i]', 'input[name="passport_expiry"]'],
                 _to_vfs_date(str(client.get("passport_expiry", ""))),
             )
             self._fill_first_visible(
                 page,
-                ['input[formcontrolname="dialCode"]', 'input[placeholder*="code" i]', 'input[name="phone_prefix"]'],
+                ['input[placeholder="44"]', 'input[formcontrolname="dialCode"]', 'input[placeholder*="code" i]', 'input[name="phone_prefix"]'],
                 str(client.get("phone_prefix", "+92")).lstrip("+"),
             )
             self._fill_first_visible(
                 page,
-                ['input[formcontrolname="contactNumber"]', 'input[placeholder*="contact" i]', 'input[placeholder*="phone" i]', 'input[name="phone_number"]'],
+                ['input[placeholder="012345648382"]', 'input[formcontrolname="contactNumber"]', 'input[placeholder*="contact" i]', 'input[placeholder*="phone" i]', 'input[name="phone_number"]'],
                 str(client.get("phone_number", "")),
             )
             self._fill_first_visible(
                 page,
-                ['input[formcontrolname="emailId"]', 'input[type="email"]', 'input[name="email"]'],
+                ['input[placeholder*="email" i]', 'input[formcontrolname="emailId"]', 'input[type="email"]', 'input[name="email"]'],
                 str(client.get("email", "")),
             )
 
@@ -223,9 +234,21 @@ class VFSUiBooker:
                     "message": "Could not find enabled Save button on Your Details screen.",
                     "data": {},
                 }
+            page.wait_for_timeout(2000)
+
+            # Verify Save actually succeeded (Continue button must appear & be enabled)
+            if not self._click_button(page, ["Continue"], timeout=8000):
+                self._log("error", "[UI-Booker] Save did not advance to Continue (check Your Details form validation in Chrome).")
+                return {
+                    "status": "FAILED",
+                    "provider_code": self.context.provider_code,
+                    "route_code": self.context.route_code,
+                    "operation": "execute",
+                    "error_code": "FORM_VALIDATION_FAILED",
+                    "message": "Applicant Save did not advance past Your Details screen; check validation errors in Chrome.",
+                    "data": {"current_url": str(page.url or "")},
+                }
             page.wait_for_timeout(1500)
-            self._click_button(page, ["Continue"], timeout=5000)
-            page.wait_for_timeout(1200)
 
             # Step 4: Optional OTP stage (e.g. VFS Japan)
             if self.context.otp_policy.enabled:
@@ -298,6 +321,21 @@ class VFSUiBooker:
             current_url = str(page.url or "")
             ref_no = captured_ref["reference_number"]
             pay_url = captured_ref["payment_url"] or current_url
+            is_payment_page = bool(ref_no) or any(
+                marker in current_url.lower() for marker in ("/pg-component/", "/icheckout/", "/payment")
+            )
+            if not is_payment_page:
+                self._log("error", f"[UI-Booker] Booking did not reach Payment Gateway (stopped at {current_url}).")
+                return {
+                    "status": "FAILED",
+                    "provider_code": self.context.provider_code,
+                    "route_code": self.context.route_code,
+                    "operation": "execute",
+                    "error_code": "PAYMENT_PAGE_NOT_REACHED",
+                    "message": f"Booking did not reach Payment Gateway (current page: {current_url}).",
+                    "data": {"current_url": current_url},
+                }
+
             self._log("success", f"[UI-Booker] Parked Chrome on Payment Checkpoint (url={current_url}, ref={ref_no or 'live-page'}).")
 
             return {
