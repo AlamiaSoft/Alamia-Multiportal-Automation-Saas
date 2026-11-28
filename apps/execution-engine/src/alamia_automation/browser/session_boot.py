@@ -83,7 +83,11 @@ class PlaywrightFetchHttpClient:
 
 
 class LiveBrowserSession:
-    """Context manager keeping an authenticated Playwright page open for adapter execution."""
+    """Context manager keeping an authenticated Playwright page open for adapter execution.
+
+    Supports reusing an already-authenticated CDP tab + cached auth_token/headers for a route
+    so repeated polls and bookings never re-open /login or trigger VFS login rate limits.
+    """
 
     def __init__(
         self,
@@ -94,6 +98,8 @@ class LiveBrowserSession:
         login_timeout_seconds: int = 180,
         cdp_url: str | None = None,
         keep_tab_open: bool = True,
+        cached_auth_token: str | None = None,
+        cached_headers: dict[str, str] | None = None,
     ) -> None:
         self.context = context
         self.account = account
@@ -101,6 +107,8 @@ class LiveBrowserSession:
         self.login_timeout_seconds = login_timeout_seconds
         self.cdp_url = cdp_url
         self.keep_tab_open = keep_tab_open
+        self._cached_auth_token = cached_auth_token
+        self._cached_headers = dict(cached_headers or {})
 
         self._pw_cm: Any = None
         self._browser: Any = None
@@ -110,11 +118,13 @@ class LiveBrowserSession:
         self.observed_headers: dict[str, str] = {}
         self.cookies: list[dict[str, Any]] = []
         self.http_client: PlaywrightFetchHttpClient | None = None
+        self.reused_session: bool = False
 
     def __enter__(self) -> "LiveBrowserSession":
         from playwright.sync_api import sync_playwright
 
-        login_url = f"{self.context.base_url.rstrip('/')}/login"
+        base_prefix = self.context.base_url.rstrip("/")
+        login_url = f"{base_prefix}/login"
         self._pw_cm = sync_playwright()
         p = self._pw_cm.__enter__()
 
@@ -122,8 +132,26 @@ class LiveBrowserSession:
             print(f"[browser-boot] Connecting to existing Chrome via CDP: {self.cdp_url}", flush=True)
             self._browser = p.chromium.connect_over_cdp(self.cdp_url)
             browser_ctx = self._browser.contexts[0] if self._browser.contexts else self._browser.new_context()
-            self.page = browser_ctx.new_page()
             self._close_browser = False
+
+            # Fast path: reuse an already-authenticated tab for this exact route if token is cached
+            if self._cached_auth_token:
+                for existing_page in browser_ctx.pages:
+                    try:
+                        p_url = str(existing_page.url or "")
+                    except Exception:
+                        continue
+                    if p_url.startswith(base_prefix) and "/login" not in p_url:
+                        print(f"[browser-boot] Reusing live authenticated tab: {p_url}", flush=True)
+                        self.page = existing_page
+                        self.auth_token = self._cached_auth_token
+                        self.observed_headers = dict(self._cached_headers)
+                        self.cookies = browser_ctx.cookies()
+                        self.http_client = PlaywrightFetchHttpClient(self.page, default_headers=self.observed_headers)
+                        self.reused_session = True
+                        return self
+
+            self.page = browser_ctx.new_page()
         else:
             print(f"[browser-boot] Launching Chromium (headless={self.headless}) for {login_url}...", flush=True)
             self._browser = p.chromium.launch(headless=self.headless, args=["--disable-blink-features=AutomationControlled"])

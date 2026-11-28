@@ -100,8 +100,10 @@ class HitlOtpSubmission(BaseModel):
 class ConsoleState:
     def __init__(self, db_path: Path = DEFAULT_DB_PATH) -> None:
         self.lock = threading.RLock()
+        self.browser_lock = threading.Lock()
         self.store = ClientQueueStore(db_path)
         self.alerts = AlertDispatcher()
+        self.route_sessions: dict[str, dict[str, Any]] = {}
         self.running: bool = False
         self.active_route: str | None = None
         self.active_mode: str | None = None
@@ -286,25 +288,47 @@ def _execute_portal_operation(
     }
 
     cdp_target = _resolve_cdp_url(cdp_url)
-    state.log("info", f"Opening {context.base_url}/login in browser for {context.route_code}...")
-    with LiveBrowserSession(
-        context,
-        account,
-        headless=headless,
-        cdp_url=cdp_target,
-        keep_tab_open=True,
-    ) as session:
-        state.log("info", f"Authenticated on {context.route_code} (token_captured={bool(session.auth_token)}). Running {mode}...")
-        result = executor.run(
+    with state.lock:
+        cached = dict(state.route_sessions.get(context.route_code) or {})
+
+    with state.browser_lock:
+        if cached.get("auth_token"):
+            state.log("info", f"Checking for live authenticated tab to reuse for {context.route_code}...")
+        else:
+            state.log("info", f"Opening {context.base_url}/login in browser for {context.route_code}...")
+
+        with LiveBrowserSession(
             context,
             account,
-            task,
-            adapter_kwargs={
-                "http_client": session.http_client,
-                "pre_auth_token": session.auth_token,
-                "pre_auth_cookies": session.cookies,
-            },
-        )
+            headless=headless,
+            cdp_url=cdp_target,
+            keep_tab_open=True,
+            cached_auth_token=cached.get("auth_token"),
+            cached_headers=cached.get("observed_headers"),
+        ) as session:
+            if session.auth_token:
+                with state.lock:
+                    state.route_sessions[context.route_code] = {
+                        "auth_token": session.auth_token,
+                        "observed_headers": dict(session.observed_headers),
+                    }
+            action_label = "Reused live session" if session.reused_session else "Authenticated"
+            state.log("info", f"{action_label} on {context.route_code} (token_captured={bool(session.auth_token)}). Running {mode}...")
+            result = executor.run(
+                context,
+                account,
+                task,
+                adapter_kwargs={
+                    "http_client": session.http_client,
+                    "pre_auth_token": session.auth_token,
+                    "pre_auth_cookies": session.cookies,
+                },
+            )
+
+        # Invalidate cached token immediately if portal returned 401 ACCOUNT_INVALID
+        if result.error_code == "ACCOUNT_INVALID":
+            with state.lock:
+                state.route_sessions.pop(context.route_code, None)
 
     res_dict = {
         "status": result.status,
