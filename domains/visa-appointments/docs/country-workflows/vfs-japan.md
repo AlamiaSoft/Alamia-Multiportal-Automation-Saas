@@ -10,9 +10,9 @@
 - **Centers:**
   - `JPIA` — Japan Visa Application Center, Islamabad
   - `JAPB` — Japan Visa Application Centre, Karachi
-- **Appointment Categories & Sub-Categories:**
-  - **Long Term Stay** (`JAPC`)
-  - **Short Term Stay** (`SHORT_STAY`):
+- **Appointment Categories & Sub-Categories (Exact VFS Labels):**
+  - **`Long Stay`** (`JAPC`)
+  - **`Short Stay`** (`SHORT_STAY`):
     - `Short Stay - Business`
     - `Short Stay - Tourism`
     - `Short Stay - Visiting Family and Friends`

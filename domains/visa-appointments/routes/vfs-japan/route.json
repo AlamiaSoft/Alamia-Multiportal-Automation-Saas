@@ -75,12 +75,12 @@
           "categories": [
             {
               "code": "JAPC",
-              "name": "Long Term Stay",
+              "name": "Long Stay",
               "subcategories": []
             },
             {
               "code": "SHORT_STAY",
-              "name": "Short Term Stay",
+              "name": "Short Stay",
               "subcategories": [
                 { "code": "Short Stay - Business", "name": "Short Stay - Business" },
                 { "code": "Short Stay - Tourism", "name": "Short Stay - Tourism" },
@@ -95,12 +95,12 @@
           "categories": [
             {
               "code": "JAPC",
-              "name": "Long Term Stay",
+              "name": "Long Stay",
               "subcategories": []
             },
             {
               "code": "SHORT_STAY",
-              "name": "Short Term Stay",
+              "name": "Short Stay",
               "subcategories": [
                 { "code": "Short Stay - Business", "name": "Short Stay - Business" },
                 { "code": "Short Stay - Tourism", "name": "Short Stay - Tourism" },
