@@ -176,23 +176,60 @@ class VFSAdapter(AutomationAdapter):
         )
 
     @staticmethod
+    def _to_vfs_date(raw_date: str) -> str:
+        val = raw_date.strip()
+        # Convert YYYY-MM-DD -> DD/MM/YYYY for VFS Lift API
+        if len(val) == 10 and val[4] == "-" and val[7] == "-":
+            yyyy, mm, dd = val.split("-")
+            return f"{dd}/{mm}/{yyyy}"
+        return val
+
+    @staticmethod
     def _format_applicant(raw: dict[str, Any]) -> dict[str, Any]:
         """Map normalized CSV/SQLite client record to VFS Lift API applicantList payload."""
         if "firstName" in raw and "passportNumber" in raw:
             return dict(raw)
         gender_map = {"M": 1, "MALE": 1, "F": 2, "FEMALE": 2}
+        nat_map = {"PK": "PAK", "IN": "IND", "AE": "ARE", "GB": "GBR", "US": "USA"}
         raw_gender = str(raw.get("gender", "M")).strip().upper()
+        raw_nat = str(raw.get("nationality", "PAK")).strip().upper()
         return {
+            "arn": "",
             "firstName": str(raw.get("firstname", "")).strip(),
             "lastName": str(raw.get("surname", "")).strip(),
             "gender": gender_map.get(raw_gender, 1),
-            "dateOfBirth": str(raw.get("dateofbirth", "")).strip(),
-            "nationalityCode": str(raw.get("nationality", "PK")).strip().upper(),
+            "dateOfBirth": VFSAdapter._to_vfs_date(str(raw.get("dateofbirth", ""))),
+            "nationalityCode": nat_map.get(raw_nat, raw_nat),
             "passportNumber": str(raw.get("passportnumber", "")).strip(),
-            "passportExpirtyDate": str(raw.get("passport_expiry", "")).strip(),
+            "passportExpirtyDate": VFSAdapter._to_vfs_date(str(raw.get("passport_expiry", ""))),
             "emailId": str(raw.get("email", "")).strip(),
             "dialCode": str(raw.get("phone_prefix", "+92")).strip().lstrip("+"),
             "contactNumber": str(raw.get("phone_number", "")).strip(),
+            "isEndorsedChild": False,
+        }
+
+    def _build_applicants_payload(
+        self,
+        vac_code: str,
+        cat_code: str,
+        applicants: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        rc = self.context.route_config
+        return {
+            "countryCode": rc["country_code"],
+            "missionCode": rc["mission_code"],
+            "centerCode": vac_code,
+            "visaCategoryCode": cat_code,
+            "languageCode": rc.get("language_code", "en-US"),
+            "loginUser": self.account.username,
+            "isEdit": False,
+            "isWaitlist": False,
+            "feeEntryTypeCode": "",
+            "feeExemptionDetailsCode": "",
+            "feeExemptionTypeCode": "",
+            "juridictionCode": "",
+            "regionCode": "",
+            "applicantList": [self._format_applicant(a) for a in applicants],
         }
 
     def prewarm(self, task: dict[str, Any]) -> OperationResult:
@@ -201,27 +238,20 @@ class VFSAdapter(AutomationAdapter):
         target = (task.get("service_targets") or [{}])[0]
         vac_code = target.get("location_code") or (rc.get("vac_codes") or [""])[0]
         cat_code = target.get("category_code") or rc.get("default_category_code", "")
-        formatted_applicants = [self._format_applicant(a) for a in (task.get("applicant_list") or [])]
 
         app_status, app_body = self._post(
             "/appointment/applicants",
-            {
-                "countryCode": rc["country_code"],
-                "missionCode": rc["mission_code"],
-                "centerCode": vac_code,
-                "visaCategoryCode": cat_code,
-                "languageCode": rc.get("language_code", "en-US"),
-                "loginUser": self.account.username,
-                "applicantList": formatted_applicants,
-            },
+            self._build_applicants_payload(vac_code, cat_code, task.get("applicant_list") or []),
         )
         if app_status == 409 or not app_body.get("urn"):
+            err_detail = app_body.get("error") or app_body.get("message") or app_body.get("status") or ""
+            reason = f"http_{app_status}: {err_detail}" if err_detail else f"http_{app_status}_no_urn"
             return OperationResult(
                 status="COMPLETED",
                 provider_code=self.context.provider_code,
                 route_code=self.context.route_code,
                 operation="prewarm",
-                data={"armed": False, "reason": f"http_{app_status}_or_no_urn"},
+                data={"armed": False, "reason": reason},
             )
         urn = str(app_body["urn"])
         self._post(
@@ -251,25 +281,17 @@ class VFSAdapter(AutomationAdapter):
 
         urn = str(task.get("prewarmed_urn") or "").strip()
         if not urn:
-            formatted_applicants = [self._format_applicant(a) for a in (task.get("applicant_list") or [])]
             # 1. Register applicant(s) to obtain URN
             app_status, app_body = self._post(
                 "/appointment/applicants",
-                {
-                    "countryCode": rc["country_code"],
-                    "missionCode": rc["mission_code"],
-                    "centerCode": vac_code,
-                    "visaCategoryCode": cat_code,
-                    "languageCode": rc.get("language_code", "en-US"),
-                    "loginUser": self.account.username,
-                    "applicantList": formatted_applicants,
-                },
+                self._build_applicants_payload(vac_code, cat_code, task.get("applicant_list") or []),
             )
             if app_status == 409:
                 raise AdapterError("PORTAL_SCHEMA_DRIFT", "Applicant registration returned 409 conflict.", retryable=True)
             urn = str(app_body.get("urn") or "").strip()
             if not urn:
-                raise AdapterError("PORTAL_SCHEMA_DRIFT", "VFS /appointment/applicants did not return URN.", retryable=False)
+                err_detail = app_body.get("error") or app_body.get("message") or ""
+                raise AdapterError("PORTAL_SCHEMA_DRIFT", f"VFS /appointment/applicants did not return URN ({err_detail}).", retryable=False)
 
             # 2. Fetch fees
             self._post(
