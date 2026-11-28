@@ -11,10 +11,13 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import socket
+import subprocess
 import sys
 import tempfile
 import threading
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -150,16 +153,73 @@ def discover_routes() -> dict[str, dict[str, Any]]:
     return routes
 
 
+def _is_port_open(host: str, port: int) -> bool:
+    try:
+        with socket.create_connection((host, port), timeout=0.4):
+            return True
+    except OSError:
+        return False
+
+
+def _find_chrome_executable() -> str | None:
+    candidates = [
+        Path(os.environ.get("PROGRAMFILES", r"C:\Program Files")) / "Google" / "Chrome" / "Application" / "chrome.exe",
+        Path(os.environ.get("PROGRAMFILES(X86)", r"C:\Program Files (x86)")) / "Google" / "Chrome" / "Application" / "chrome.exe",
+        Path(os.environ.get("LOCALAPPDATA", "")) / "Google" / "Chrome" / "Application" / "chrome.exe",
+    ]
+    for path in candidates:
+        if path.is_file():
+            return str(path)
+    for name in ("chrome", "google-chrome", "chromium", "msedge"):
+        found = shutil.which(name)
+        if found:
+            return found
+    return None
+
+
+def _ensure_local_chrome_cdp(port: int = 9222) -> str | None:
+    if _is_port_open("127.0.0.1", port):
+        return f"http://127.0.0.1:{port}"
+
+    chrome_exe = _find_chrome_executable()
+    if not chrome_exe:
+        state.log("warning", "Chrome executable not found; falling back to Playwright bundled Chromium.")
+        return None
+
+    profile_dir = REPO_ROOT / "apps" / "execution-engine" / "data" / "chrome-profile"
+    profile_dir.mkdir(parents=True, exist_ok=True)
+    cmd = [
+        chrome_exe,
+        f"--remote-debugging-port={port}",
+        f"--user-data-dir={profile_dir}",
+        "--no-first-run",
+        "--no-default-browser-check",
+    ]
+    popen_kwargs: dict[str, Any] = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    if os.name == "nt":
+        popen_kwargs["creationflags"] = (
+            getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+            | getattr(subprocess, "DETACHED_PROCESS", 0)
+        )
+    state.log("info", f"Chrome CDP :{port} not running — auto-launching Chrome with dedicated Alamia profile...")
+    subprocess.Popen(cmd, **popen_kwargs)
+
+    deadline = time.time() + 10.0
+    while time.time() < deadline:
+        if _is_port_open("127.0.0.1", port):
+            state.log("success", f"Chrome CDP ready on http://127.0.0.1:{port}.")
+            return f"http://127.0.0.1:{port}"
+        time.sleep(0.4)
+
+    state.log("warning", f"Chrome launched but CDP :{port} did not respond in time; falling back to Playwright Chromium.")
+    return None
+
+
 def _resolve_cdp_url(requested: str | None) -> str | None:
     cdp_target = (requested or "").strip() or None
-    if cdp_target:
-        return cdp_target
-    try:
-        with socket.create_connection(("127.0.0.1", 9222), timeout=0.4):
-            state.log("info", "Auto-detected Chrome CDP on http://127.0.0.1:9222.")
-            return "http://127.0.0.1:9222"
-    except OSError:
-        return None
+    if not cdp_target or cdp_target in ("http://127.0.0.1:9222", "http://localhost:9222"):
+        return _ensure_local_chrome_cdp(9222)
+    return cdp_target
 
 
 def _wait_for_hitl_otp(account_id: str) -> str | None:
