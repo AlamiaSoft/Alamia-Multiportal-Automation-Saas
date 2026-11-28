@@ -114,14 +114,21 @@ class ConsoleState:
         self.hitl_otp_value: str | None = None
 
     def log(self, level: str, message: str) -> None:
+        ts = datetime.now(timezone.utc).strftime("%H:%M:%S")
         with self.lock:
             self.logs.append({
-                "timestamp": datetime.now(timezone.utc).strftime("%H:%M:%S"),
+                "timestamp": ts,
                 "level": level,
                 "message": message,
             })
             if len(self.logs) > 120:
                 self.logs = self.logs[-120:]
+        try:
+            log_file = self.store.db_path.parent / "operator-console.log"
+            with log_file.open("a", encoding="utf-8") as fh:
+                fh.write(f"[{ts}] [{level.upper()}] {message}\n")
+        except Exception:
+            pass
 
 
 state = ConsoleState()
