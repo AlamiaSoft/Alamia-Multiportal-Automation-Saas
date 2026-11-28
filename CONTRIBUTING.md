@@ -25,6 +25,7 @@ main
 - **Sanitized test fixtures only** — use placeholder domains (`portal.example.test`) and synthetic IDs (`user@example.test`, `REDACTED`).
 - **Domain isolation** — Core packages (`packages/contracts`, `apps/discovery-studio`, `apps/execution-engine`) must pass domain-neutrality checks (no hardcoded vendor/vertical names).
 - **Contract-first changes** — Update `packages/contracts/schemas/*.schema.json` and fixtures *before* changing TypeScript, Python, or PHP consumers.
+- **Zero guessing, assuming, or inventing** — Never guess or invent portal UI labels, API codes, category/sub-category names, selectors, or fallback defaults. Every portal value in `route.json`, playbooks, adapters, and UI catalogs must come directly from verified live captures, live DOM/API inspection, or explicit user confirmation; if missing or unmatched at runtime, fail cleanly instead of guessing.
 
 ## 3. Code & Documentation Standards
 
