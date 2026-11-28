@@ -160,11 +160,29 @@ class VFSUiBooker:
             return False
         return False
 
-    def _resolve_and_verify_otp(self, page: Any, *, max_attempts: int = 3) -> bool:
-        """Verify VFS OTP with automatic retry & operator re-prompt on incorrect/expired OTP."""
+    def _resolve_and_verify_otp(self, page: Any, *, max_attempts: int = 5) -> bool:
+        """Verify VFS OTP with operator-triggered Regenerate OTP and incorrect/expired retry."""
         for attempt in range(1, max_attempts + 1):
             requested_at = datetime.now(timezone.utc)
             otp_res = self.otp_resolver.resolve(self.account, self.context.otp_policy, requested_at=requested_at)
+
+            if otp_res.code == "__REGENERATE__":
+                self._log(
+                    "info",
+                    "[UI-Booker] Operator requested Regenerate OTP — waiting for Regenerate/Resend button (30s cooldown)...",
+                )
+                clicked = self._wait_and_click_enabled_button(
+                    page,
+                    ["Regenerate OTP", "Resend OTP", "Generate OTP"],
+                    timeout_sec=45,
+                )
+                if clicked:
+                    self._log("success", "[UI-Booker] Clicked Regenerate OTP on VFS. Waiting for new OTP...")
+                else:
+                    self._log("warning", "[UI-Booker] Regenerate OTP button did not become enabled within 45s.")
+                page.wait_for_timeout(1200)
+                continue
+
             self._fill_first_visible(
                 page,
                 ['input[placeholder*="otp" i]', 'input[formcontrolname="otp"]', 'input[name="otp"]'],
@@ -397,15 +415,15 @@ class VFSUiBooker:
                             "message": "OTP required on VFS UI but no OTP resolver configured.",
                             "data": {},
                         }
-                    if not self._resolve_and_verify_otp(page, max_attempts=3):
-                        self._log("error", "[UI-Booker] OTP verification failed after 3 attempts.")
+                    if not self._resolve_and_verify_otp(page, max_attempts=5):
+                        self._log("error", "[UI-Booker] OTP verification failed after max attempts.")
                         return {
                             "status": "FAILED",
                             "provider_code": self.context.provider_code,
                             "route_code": self.context.route_code,
                             "operation": "execute",
                             "error_code": "OTP_VERIFICATION_FAILED",
-                            "message": "VFS rejected OTP (incorrect or expired) across 3 attempts.",
+                            "message": "VFS OTP verification did not succeed across retries/regenerations.",
                             "data": {"current_url": str(page.url or "")},
                         }
 

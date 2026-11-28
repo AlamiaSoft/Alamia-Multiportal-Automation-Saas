@@ -707,6 +707,17 @@ def submit_hitl_otp(body: HitlOtpSubmission) -> dict[str, Any]:
     return {"accepted": True}
 
 
+@app.post("/api/hitl/otp/regenerate")
+def request_regenerate_otp() -> dict[str, Any]:
+    with state.lock:
+        if not state.hitl_otp_needed:
+            raise HTTPException(status_code=409, detail="No active OTP prompt to regenerate.")
+        state.hitl_otp_value = "__REGENERATE__"
+        state.hitl_otp_event.set()
+    state.log("warning", "Operator requested OTP regeneration on VFS portal.")
+    return {"regenerate_requested": True}
+
+
 @app.get("/api/status")
 def get_status() -> dict[str, Any]:
     clients = state.store.list_clients()
