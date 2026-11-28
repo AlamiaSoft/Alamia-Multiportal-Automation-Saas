@@ -38,6 +38,7 @@ for extra_path in (
 from alamia_contracts import validate_contract
 from alamia_automation.alerts.notifier import AlertDispatcher
 from alamia_automation.browser.session_boot import LiveBrowserSession
+from alamia_automation.browser.vfs_ui_booker import VFSUiBooker
 from alamia_automation.cli.client_loader import load_clients
 from alamia_automation.cli.run_portal import load_local_env
 from alamia_automation.context.portal_context import AccountMaterial, PortalContext
@@ -326,6 +327,22 @@ def _execute_portal_operation(
                     }
             action_label = "Reused live session" if session.reused_session else "Authenticated"
             state.log("info", f"{action_label} on {context.route_code} (token_captured={bool(session.auth_token)}). Running {mode}...")
+
+            # Hybrid VFS Execution: use visible Playwright UI Booker for `execute` so VFS's own
+            # Angular app fills/saves client data and parks Chrome directly on the live Payment page.
+            if mode == "execute" and context.adapter_key == "vfs" and session.page is not None and applicant_list:
+                ui_booker = VFSUiBooker(
+                    context,
+                    account,
+                    otp_resolver=resolver,
+                    log_fn=state.log,
+                )
+                res_dict = ui_booker.execute_booking(session.page, applicant_list[0])
+                res_dict["completed_at"] = datetime.now(timezone.utc).isoformat()
+                with state.lock:
+                    state.last_result = res_dict
+                return res_dict
+
             result = executor.run(
                 context,
                 account,

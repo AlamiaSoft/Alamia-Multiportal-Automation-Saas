@@ -46,6 +46,11 @@
     "clientsource": "WEB",
     "vac_codes": ["NKAR"],
     "default_category_code": "Default_Netherlands_Pakistan",
-    "role_name": "Individual"
+    "role_name": "Individual",
+    "ui_labels": {
+      "center_text": "Karachi",
+      "category_text": "Short",
+      "sub_category_text": ""
+    }
   }
 }

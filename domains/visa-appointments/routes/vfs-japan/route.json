@@ -48,6 +48,11 @@
     "clientsource": "WEB",
     "vac_codes": ["JPIA"],
     "default_category_code": "JAPC",
-    "role_name": "Individual"
+    "role_name": "Individual",
+    "ui_labels": {
+      "center_text": "Islamabad",
+      "category_text": "",
+      "sub_category_text": ""
+    }
   }
 }
