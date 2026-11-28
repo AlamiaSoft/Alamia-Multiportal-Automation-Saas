@@ -119,6 +119,42 @@ class VFSUiBooker:
             elapsed_ms += 500
         return False
 
+    def _save_with_dynamic_vfs_timer(self, page: Any, *, max_attempts: int = 4) -> bool:
+        """Click Save, dynamically parse VFS's 'Please wait N seconds' warning if shown, and retry."""
+        for attempt in range(1, max_attempts + 1):
+            if not self._wait_and_click_enabled_button(page, ["Save"], timeout_sec=60):
+                return False
+            page.wait_for_timeout(1800)
+
+            # Check if Continue is already visible (Save succeeded!)
+            cont = page.get_by_role("button", name="Continue").first
+            try:
+                if cont.is_visible(timeout=1200) and cont.is_enabled(timeout=500):
+                    return True
+            except Exception:
+                pass
+
+            # Dynamically read VFS's countdown message (e.g. "Please wait 23 seconds before saving...")
+            try:
+                body_text = page.evaluate("() => document.body ? document.body.innerText : ''") or ""
+            except Exception:
+                body_text = ""
+
+            match = re.search(r"wait\s+(\d+)\s+second", body_text, re.IGNORECASE)
+            if match:
+                wait_secs = int(match.group(1))
+                padded = min(max(wait_secs + 2, 3), 90)
+                self._log(
+                    "info",
+                    f"[UI-Booker] VFS timer requested {wait_secs}s before saving (attempt {attempt}/{max_attempts}) — waiting {padded}s...",
+                )
+                page.wait_for_timeout(padded * 1000)
+                continue
+
+            # No timer message and no Continue button -> genuine validation error
+            return False
+        return False
+
     def _click_button(self, page: Any, labels: list[str], *, timeout: int = 8000) -> bool:
         for label in labels:
             btn = page.get_by_role("button", name=label).first
@@ -245,21 +281,8 @@ class VFSUiBooker:
                 str(client.get("email", "")),
             )
 
-            self._log("info", "[UI-Booker] Filled all applicant fields from SQLite. Waiting for Save button (respecting VFS timer)...")
-            if not self._wait_and_click_enabled_button(page, ["Save"], timeout_sec=90):
-                return {
-                    "status": "FAILED",
-                    "provider_code": self.context.provider_code,
-                    "route_code": self.context.route_code,
-                    "operation": "execute",
-                    "error_code": "UI_ELEMENT_MISSING",
-                    "message": "Save button did not become enabled within 90s on Your Details screen.",
-                    "data": {},
-                }
-            page.wait_for_timeout(2000)
-
-            # Verify Save actually succeeded (Continue button must appear & be enabled)
-            if not self._click_button(page, ["Continue"], timeout=8000):
+            self._log("info", "[UI-Booker] Filled all applicant fields from SQLite. Clicking Save (handling dynamic VFS timer)...")
+            if not self._save_with_dynamic_vfs_timer(page):
                 self._log("error", "[UI-Booker] Save did not advance to Continue (check Your Details form validation in Chrome).")
                 return {
                     "status": "FAILED",
@@ -268,6 +291,19 @@ class VFSUiBooker:
                     "operation": "execute",
                     "error_code": "FORM_VALIDATION_FAILED",
                     "message": "Applicant Save did not advance past Your Details screen; check validation errors in Chrome.",
+                    "data": {"current_url": str(page.url or "")},
+                }
+
+            # Click Continue to advance from Your Details to OTP / Book Appointment
+            if not self._click_button(page, ["Continue"], timeout=8000):
+                self._log("error", "[UI-Booker] Could not click Continue after Save on Your Details screen.")
+                return {
+                    "status": "FAILED",
+                    "provider_code": self.context.provider_code,
+                    "route_code": self.context.route_code,
+                    "operation": "execute",
+                    "error_code": "UI_ELEMENT_MISSING",
+                    "message": "Continue button was not clickable after Save on Your Details screen.",
                     "data": {"current_url": str(page.url or "")},
                 }
             page.wait_for_timeout(1500)
