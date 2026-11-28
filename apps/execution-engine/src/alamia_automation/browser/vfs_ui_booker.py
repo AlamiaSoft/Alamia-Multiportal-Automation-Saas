@@ -120,38 +120,43 @@ class VFSUiBooker:
         return False
 
     def _save_with_dynamic_vfs_timer(self, page: Any, *, max_attempts: int = 4) -> bool:
-        """Click Save, dynamically parse VFS's 'Please wait N seconds' warning if shown, and retry."""
+        """Click Save, dynamically parse VFS's 'Please wait N seconds' warning if shown, and wait for Your Details Summary."""
         for attempt in range(1, max_attempts + 1):
             if not self._wait_and_click_enabled_button(page, ["Save"], timeout_sec=60):
                 return False
-            page.wait_for_timeout(1800)
 
-            # Check if Continue is already visible (Save succeeded!)
-            cont = page.get_by_role("button", name="Continue").first
-            try:
-                if cont.is_visible(timeout=1200) and cont.is_enabled(timeout=500):
-                    return True
-            except Exception:
-                pass
+            # Poll up to 12s after Save: VFS runs /appointment/applicants + /appointment/fees
+            # before rendering "Your Details Summary" with the Continue button.
+            wait_secs_detected: int | None = None
+            for _ in range(24):  # 24 * 500ms = 12s
+                page.wait_for_timeout(500)
+                cont = page.get_by_role("button", name="Continue").first
+                try:
+                    if cont.is_visible(timeout=200) and cont.is_enabled(timeout=200):
+                        return True
+                except Exception:
+                    pass
 
-            # Dynamically read VFS's countdown message (e.g. "Please wait 23 seconds before saving...")
-            try:
-                body_text = page.evaluate("() => document.body ? document.body.innerText : ''") or ""
-            except Exception:
-                body_text = ""
+                try:
+                    body_text = page.evaluate("() => document.body ? document.body.innerText : ''") or ""
+                except Exception:
+                    body_text = ""
 
-            match = re.search(r"wait\s+(\d+)\s+second", body_text, re.IGNORECASE)
-            if match:
-                wait_secs = int(match.group(1))
-                padded = min(max(wait_secs + 2, 3), 90)
+                match = re.search(r"wait\s+(\d+)\s+second", body_text, re.IGNORECASE)
+                if match:
+                    wait_secs_detected = int(match.group(1))
+                    break
+
+            if wait_secs_detected is not None:
+                padded = min(max(wait_secs_detected + 2, 3), 90)
                 self._log(
                     "info",
-                    f"[UI-Booker] VFS timer requested {wait_secs}s before saving (attempt {attempt}/{max_attempts}) — waiting {padded}s...",
+                    f"[UI-Booker] VFS timer requested {wait_secs_detected}s before saving (attempt {attempt}/{max_attempts}) — waiting {padded}s...",
                 )
                 page.wait_for_timeout(padded * 1000)
                 continue
 
-            # No timer message and no Continue button -> genuine validation error
+            # No timer message and Continue never appeared within 12s -> genuine validation error
             return False
         return False
 
@@ -166,8 +171,65 @@ class VFSUiBooker:
                 continue
         return False
 
-    def execute_booking(self, page: Any, client: dict[str, Any]) -> dict[str, Any]:
-        """Execute full visible VFS UI booking flow and stop cleanly at the Payment Gateway."""
+    def _fill_applicant_form(self, page: Any, client: dict[str, Any]) -> None:
+        """Wait for Your Details form and fill all applicant fields from SQLite client record."""
+        first_name_loc = page.locator(
+            'input[placeholder*="first name" i], input[formcontrolname="firstName"], input[name="firstname"]'
+        ).first
+        first_name_loc.wait_for(state="visible", timeout=15000)
+
+        self._fill_first_visible(
+            page,
+            ['input[placeholder*="first name" i]', 'input[formcontrolname="firstName"]', 'input[name="firstname"]'],
+            str(client.get("firstname", "")),
+        )
+        self._fill_first_visible(
+            page,
+            ['input[placeholder*="last name" i]', 'input[formcontrolname="lastName"]', 'input[name="surname"]'],
+            str(client.get("surname", "")),
+        )
+
+        gender_label = "Female" if str(client.get("gender", "M")).strip().upper().startswith("F") else "Male"
+        self._select_dropdown(page, 0, gender_label, exact=True)
+
+        self._fill_first_visible(
+            page,
+            ['input#dateOfBirth', 'input[formcontrolname="dateOfBirth"]', 'input[placeholder*="date of birth" i]', 'input[name="dateofbirth"]'],
+            _to_vfs_date(str(client.get("dateofbirth", ""))),
+        )
+        nat_hint = "PAKISTAN" if str(client.get("nationality", "PK")).upper() in ("PK", "PAK") else str(client.get("nationality", ""))
+        self._select_dropdown(page, 1, nat_hint)
+
+        self._fill_first_visible(
+            page,
+            ['input[placeholder*="passport number" i]', 'input[formcontrolname="passportNumber"]', 'input[name="passportnumber"]'],
+            str(client.get("passportnumber", "")),
+        )
+        self._fill_first_visible(
+            page,
+            ['input#passportExpirtyDate', 'input[formcontrolname="passportExpirtyDate"]', 'input[placeholder*="expiry" i]', 'input[name="passport_expiry"]'],
+            _to_vfs_date(str(client.get("passport_expiry", ""))),
+        )
+        self._fill_first_visible(
+            page,
+            ['input[placeholder="44"]', 'input[formcontrolname="dialCode"]', 'input[placeholder*="code" i]', 'input[name="phone_prefix"]'],
+            str(client.get("phone_prefix", "+92")).lstrip("+"),
+        )
+        self._fill_first_visible(
+            page,
+            ['input[placeholder="012345648382"]', 'input[formcontrolname="contactNumber"]', 'input[placeholder*="contact" i]', 'input[placeholder*="phone" i]', 'input[name="phone_number"]'],
+            str(client.get("phone_number", "")),
+        )
+        self._fill_first_visible(
+            page,
+            ['input[placeholder*="email" i]', 'input[formcontrolname="emailId"]', 'input[type="email"]', 'input[name="email"]'],
+            str(client.get("email", "")),
+        )
+
+    def execute_booking(self, page: Any, client_or_clients: dict[str, Any] | list[dict[str, Any]]) -> dict[str, Any]:
+        """Execute full visible VFS UI booking flow (1 or more applicants) and stop at Payment Gateway."""
+        clients = client_or_clients if isinstance(client_or_clients, list) else [client_or_clients]
+        client = clients[0]
         rc = self.context.route_config
         ui_labels = rc.get("ui_labels") or {}
         captured_ref: dict[str, Any] = {"reference_number": "", "payment_url": ""}
@@ -225,85 +287,50 @@ class VFSUiBooker:
             self._log("info", "[UI-Booker] Slots available on UI — advancing to Your Details form...")
             page.wait_for_timeout(1200)
 
-            # Wait until Angular finishes rendering Your Details form before filling
-            first_name_loc = page.locator(
-                'input[placeholder*="first name" i], input[formcontrolname="firstName"], input[name="firstname"]'
-            ).first
-            first_name_loc.wait_for(state="visible", timeout=15000)
+            # Step 3: Fill & Save 1 or more applicants (supports "Add another applicant" on Your Details Summary)
+            for idx, app_client in enumerate(clients, start=1):
+                if idx > 1:
+                    self._log("info", f"[UI-Booker] Clicking 'Add another applicant' for applicant #{idx}...")
+                    if not self._click_button(page, ["Add another applicant"], timeout=6000):
+                        return {
+                            "status": "FAILED",
+                            "provider_code": self.context.provider_code,
+                            "route_code": self.context.route_code,
+                            "operation": "execute",
+                            "error_code": "UI_ELEMENT_MISSING",
+                            "message": f"Could not click 'Add another applicant' for applicant #{idx}.",
+                            "data": {"current_url": str(page.url or "")},
+                        }
+                    page.wait_for_timeout(1000)
 
-            # Step 3: Fill Applicant Details from SQLite client record (exact live VFS selectors)
-            self._fill_first_visible(
-                page,
-                ['input[placeholder*="first name" i]', 'input[formcontrolname="firstName"]', 'input[name="firstname"]'],
-                str(client.get("firstname", "")),
-            )
-            self._fill_first_visible(
-                page,
-                ['input[placeholder*="last name" i]', 'input[formcontrolname="lastName"]', 'input[name="surname"]'],
-                str(client.get("surname", "")),
-            )
+                self._fill_applicant_form(page, app_client)
+                self._log(
+                    "info",
+                    f"[UI-Booker] Filled applicant #{idx} ({app_client.get('firstname', '')} {app_client.get('surname', '')}). Clicking Save (handling dynamic VFS timer)...",
+                )
+                if not self._save_with_dynamic_vfs_timer(page):
+                    self._log("error", "[UI-Booker] Save did not advance to Your Details Summary / Continue.")
+                    return {
+                        "status": "FAILED",
+                        "provider_code": self.context.provider_code,
+                        "route_code": self.context.route_code,
+                        "operation": "execute",
+                        "error_code": "FORM_VALIDATION_FAILED",
+                        "message": "Applicant Save did not advance to Your Details Summary; check validation errors in Chrome.",
+                        "data": {"current_url": str(page.url or "")},
+                    }
+                self._log("success", f"[UI-Booker] Applicant #{idx} saved — Your Details Summary ready.")
 
-            gender_label = "Female" if str(client.get("gender", "M")).strip().upper().startswith("F") else "Male"
-            # Exact match so "Male" never matches "Female"
-            self._select_dropdown(page, 0, gender_label, exact=True)
-
-            self._fill_first_visible(
-                page,
-                ['input#dateOfBirth', 'input[formcontrolname="dateOfBirth"]', 'input[placeholder*="date of birth" i]', 'input[name="dateofbirth"]'],
-                _to_vfs_date(str(client.get("dateofbirth", ""))),
-            )
-            nat_hint = "PAKISTAN" if str(client.get("nationality", "PK")).upper() in ("PK", "PAK") else str(client.get("nationality", ""))
-            self._select_dropdown(page, 1, nat_hint)
-
-            self._fill_first_visible(
-                page,
-                ['input[placeholder*="passport number" i]', 'input[formcontrolname="passportNumber"]', 'input[name="passportnumber"]'],
-                str(client.get("passportnumber", "")),
-            )
-            self._fill_first_visible(
-                page,
-                ['input#passportExpirtyDate', 'input[formcontrolname="passportExpirtyDate"]', 'input[placeholder*="expiry" i]', 'input[name="passport_expiry"]'],
-                _to_vfs_date(str(client.get("passport_expiry", ""))),
-            )
-            self._fill_first_visible(
-                page,
-                ['input[placeholder="44"]', 'input[formcontrolname="dialCode"]', 'input[placeholder*="code" i]', 'input[name="phone_prefix"]'],
-                str(client.get("phone_prefix", "+92")).lstrip("+"),
-            )
-            self._fill_first_visible(
-                page,
-                ['input[placeholder="012345648382"]', 'input[formcontrolname="contactNumber"]', 'input[placeholder*="contact" i]', 'input[placeholder*="phone" i]', 'input[name="phone_number"]'],
-                str(client.get("phone_number", "")),
-            )
-            self._fill_first_visible(
-                page,
-                ['input[placeholder*="email" i]', 'input[formcontrolname="emailId"]', 'input[type="email"]', 'input[name="email"]'],
-                str(client.get("email", "")),
-            )
-
-            self._log("info", "[UI-Booker] Filled all applicant fields from SQLite. Clicking Save (handling dynamic VFS timer)...")
-            if not self._save_with_dynamic_vfs_timer(page):
-                self._log("error", "[UI-Booker] Save did not advance to Continue (check Your Details form validation in Chrome).")
-                return {
-                    "status": "FAILED",
-                    "provider_code": self.context.provider_code,
-                    "route_code": self.context.route_code,
-                    "operation": "execute",
-                    "error_code": "FORM_VALIDATION_FAILED",
-                    "message": "Applicant Save did not advance past Your Details screen; check validation errors in Chrome.",
-                    "data": {"current_url": str(page.url or "")},
-                }
-
-            # Click Continue to advance from Your Details to OTP / Book Appointment
+            # Click Continue on Your Details Summary to advance to OTP / Book Appointment
             if not self._click_button(page, ["Continue"], timeout=8000):
-                self._log("error", "[UI-Booker] Could not click Continue after Save on Your Details screen.")
+                self._log("error", "[UI-Booker] Could not click Continue on Your Details Summary screen.")
                 return {
                     "status": "FAILED",
                     "provider_code": self.context.provider_code,
                     "route_code": self.context.route_code,
                     "operation": "execute",
                     "error_code": "UI_ELEMENT_MISSING",
-                    "message": "Continue button was not clickable after Save on Your Details screen.",
+                    "message": "Continue button was not clickable on Your Details Summary screen.",
                     "data": {"current_url": str(page.url or "")},
                 }
             page.wait_for_timeout(1500)
