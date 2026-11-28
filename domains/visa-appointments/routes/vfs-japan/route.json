@@ -75,16 +75,21 @@
       "operator_hint": "Check VFS login account email (and spam folder) for 6-digit OTP. Click Regenerate OTP after 30s if not received."
     },
     "catalog": {
-      "synced_at": "",
+      "synced_at": "2026-11-28T12:15:00Z",
       "centers": [
         {
           "code": "JPIA",
           "name": "Japan Visa Application Center, Islamabad",
           "categories": [
             {
-              "code": "JAPC",
-              "name": "Long Stay",
-              "subcategories": []
+              "code": "JAPD",
+              "name": "Long stay",
+              "subcategories": [
+                {
+                  "code": "Long Term Stay with Certificate of Eligibility",
+                  "name": "Long Term Stay with Certificate of Eligibility"
+                }
+              ]
             },
             {
               "code": "SHORT_STAY",
@@ -102,9 +107,14 @@
           "name": "Japan Visa Application Centre, Karachi",
           "categories": [
             {
-              "code": "JAPC",
-              "name": "Long Stay",
-              "subcategories": []
+              "code": "LSSS",
+              "name": "Long stay",
+              "subcategories": [
+                {
+                  "code": "Long Term Stay with Certificate of Eligibility",
+                  "name": "Long Term Stay with Certificate of Eligibility"
+                }
+              ]
             },
             {
               "code": "SHORT_STAY",

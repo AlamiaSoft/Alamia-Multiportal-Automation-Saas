@@ -1,0 +1,551 @@
+{
+  "schema_version": "1.0.0",
+  "workflow_id": "wf_visa_vfsglobal_com_pkg_sess_1795867349469",
+  "version": "1.0.0",
+  "name": "Reconstructed Workflow (visa.vfsglobal.com)",
+  "description": "Draft domain-neutral workflow reconstructed from a sanitized DiscoveryPackage. Requires domain review before execution.",
+  "source_package_ids": [
+    "pkg_sess_1795867349469"
+  ],
+  "capabilities": {
+    "supported_operations": [
+      "availability_monitoring",
+      "search_discovery"
+    ],
+    "unsupported_operations": [
+      "cancellation"
+    ],
+    "requires_human_checkpoints": true
+  },
+  "steps": [
+    {
+      "step_id": "step_01_navigation",
+      "name": "Start New Booking",
+      "kind": "navigation",
+      "execution_mode": "automated_browser",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_001"
+      ],
+      "endpoint": {
+        "method": "GET",
+        "path_template": "/dev/spaces/xxg4p8gt3sg6/environments/master/entries",
+        "expected_status_codes": [
+          200
+        ]
+      }
+    },
+    {
+      "step_id": "step_02_navigation",
+      "name": "Japan Visa Application Centre, Karachi",
+      "kind": "navigation",
+      "execution_mode": "automated_browser",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_002"
+      ],
+      "endpoint": {
+        "method": "GET",
+        "path_template": "/configuration/fields/jpn/pak/JAPB",
+        "expected_status_codes": [
+          200
+        ]
+      }
+    },
+    {
+      "step_id": "step_03_navigation",
+      "name": "Japan Visa Application Center, Islamabad",
+      "kind": "navigation",
+      "execution_mode": "automated_browser",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_003"
+      ],
+      "endpoint": {
+        "method": "GET",
+        "path_template": "/configuration/fields/jpn/pak/JPIA",
+        "expected_status_codes": [
+          200
+        ]
+      }
+    },
+    {
+      "step_id": "step_04_data_extraction",
+      "name": "Long stay",
+      "kind": "data_extraction",
+      "execution_mode": "automated_http",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_004"
+      ],
+      "endpoint": {
+        "method": "GET",
+        "path_template": "/master/subvisacategory/jpn/pak/JPIA/JAPD/en-US",
+        "expected_status_codes": [
+          200
+        ]
+      }
+    },
+    {
+      "step_id": "step_05_navigation",
+      "name": "Continue",
+      "kind": "navigation",
+      "execution_mode": "automated_browser",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_005"
+      ],
+      "endpoint": {
+        "method": "GET",
+        "path_template": "/vas/vasbyvac/jpn/pak/JPIA",
+        "expected_status_codes": [
+          200
+        ]
+      }
+    },
+    {
+      "step_id": "step_06_navigation",
+      "name": "Male",
+      "kind": "navigation",
+      "execution_mode": "automated_browser",
+      "evidence_confidence": 0.6
+    },
+    {
+      "step_id": "step_07_navigation",
+      "name": "Select year",
+      "kind": "navigation",
+      "execution_mode": "automated_browser",
+      "evidence_confidence": 0.6
+    },
+    {
+      "step_id": "step_09_navigation",
+      "name": "Save",
+      "kind": "navigation",
+      "execution_mode": "automated_browser",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_006"
+      ],
+      "endpoint": {
+        "method": "POST",
+        "path_template": "/appointment/applicants",
+        "expected_status_codes": [
+          200
+        ]
+      },
+      "required_inputs": [
+        "applicantList",
+        "centerCode",
+        "countryCode",
+        "feeEntryTypeCode",
+        "feeExemptionDetailsCode",
+        "feeExemptionTypeCode",
+        "isEdit",
+        "isWaitlist",
+        "juridictionCode",
+        "languageCode",
+        "loginUser",
+        "missionCode",
+        "regionCode",
+        "visaCategoryCode"
+      ]
+    },
+    {
+      "step_id": "step_10_navigation",
+      "name": "Continue",
+      "kind": "navigation",
+      "execution_mode": "automated_browser",
+      "evidence_confidence": 0.6
+    },
+    {
+      "step_id": "step_11_otp_verification",
+      "name": "[AUTO] OTP / MFA verification checkpoint detected",
+      "kind": "otp_verification",
+      "execution_mode": "human_in_the_loop",
+      "evidence_confidence": 0.95
+    },
+    {
+      "step_id": "step_12_otp_verification",
+      "name": "Generate OTP",
+      "kind": "otp_verification",
+      "execution_mode": "human_in_the_loop",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_007",
+        "corr_008"
+      ],
+      "endpoint": {
+        "method": "POST",
+        "path_template": "/appointment/applicantotp",
+        "expected_status_codes": [
+          200
+        ]
+      },
+      "required_inputs": [
+        "OTP",
+        "captcha_api_key",
+        "captcha_version",
+        "centerCode",
+        "countryCode",
+        "hcaptcha_api_key",
+        "languageCode",
+        "loginUser",
+        "missionCode",
+        "otpAction",
+        "urn",
+        "userAction"
+      ]
+    },
+    {
+      "step_id": "step_14_navigation",
+      "name": "Continue",
+      "kind": "navigation",
+      "execution_mode": "automated_browser",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_009"
+      ],
+      "endpoint": {
+        "method": "GET",
+        "path_template": "/dev/spaces/xxg4p8gt3sg6/environments/master/entries",
+        "expected_status_codes": [
+          200
+        ]
+      }
+    },
+    {
+      "step_id": "step_15_navigation",
+      "name": "Submit",
+      "kind": "navigation",
+      "execution_mode": "automated_browser",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_010"
+      ],
+      "endpoint": {
+        "method": "POST",
+        "path_template": "/appointment/calendar",
+        "expected_status_codes": [
+          200
+        ]
+      },
+      "required_inputs": [
+        "centerCode",
+        "countryCode",
+        "fromDate",
+        "loginUser",
+        "missionCode",
+        "payCode",
+        "urn",
+        "visaCategoryCode"
+      ]
+    },
+    {
+      "step_id": "step_16_data_extraction",
+      "name": "November 30, 2026",
+      "kind": "data_extraction",
+      "execution_mode": "automated_http",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_011"
+      ],
+      "endpoint": {
+        "method": "POST",
+        "path_template": "/appointment/timeslot",
+        "expected_status_codes": [
+          200
+        ]
+      },
+      "required_inputs": [
+        "centerCode",
+        "countryCode",
+        "loginUser",
+        "missionCode",
+        "slotDate",
+        "urn",
+        "visaCategoryCode"
+      ]
+    },
+    {
+      "step_id": "step_17_navigation",
+      "name": "Load More",
+      "kind": "navigation",
+      "execution_mode": "automated_browser",
+      "evidence_confidence": 0.6
+    },
+    {
+      "step_id": "step_18_navigation",
+      "name": "Continue",
+      "kind": "navigation",
+      "execution_mode": "automated_browser",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_012",
+        "corr_013"
+      ],
+      "endpoint": {
+        "method": "GET",
+        "path_template": "/dev/spaces/xxg4p8gt3sg6/environments/master/entries",
+        "expected_status_codes": [
+          200
+        ]
+      }
+    },
+    {
+      "step_id": "step_20_payment_checkpoint",
+      "name": "Pay Online",
+      "kind": "payment_checkpoint",
+      "execution_mode": "manual_stop",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_014"
+      ],
+      "endpoint": {
+        "method": "POST",
+        "path_template": "/request/v1/consentreceipts",
+        "expected_status_codes": [
+          200
+        ]
+      },
+      "required_inputs": [
+        "dsDataElements",
+        "identifier",
+        "purposes",
+        "requestInformation"
+      ],
+      "confirmation_evidence_rules": [
+        "Manual operator review required before any irreversible payment."
+      ]
+    },
+    {
+      "step_id": "step_21_payment_checkpoint",
+      "name": "[AUTO] Payment checkpoint detected",
+      "kind": "payment_checkpoint",
+      "execution_mode": "manual_stop",
+      "evidence_confidence": 0.95,
+      "confirmation_evidence_rules": [
+        "Manual operator review required before any irreversible payment."
+      ]
+    },
+    {
+      "step_id": "step_22_payment_checkpoint",
+      "name": "Continue",
+      "kind": "payment_checkpoint",
+      "execution_mode": "manual_stop",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_015"
+      ],
+      "endpoint": {
+        "method": "POST",
+        "path_template": "/appointment/schedule",
+        "expected_status_codes": [
+          200
+        ]
+      },
+      "required_inputs": [
+        "CanVFSReachoutToApplicant",
+        "TnCConsentAndAcceptance",
+        "allocationId",
+        "aurn",
+        "centerCode",
+        "countryCode",
+        "loginUser",
+        "missionCode",
+        "notificationType",
+        "paymentdetails",
+        "urn"
+      ],
+      "confirmation_evidence_rules": [
+        "Manual operator review required before any irreversible payment."
+      ]
+    },
+    {
+      "step_id": "step_23_payment_checkpoint",
+      "name": "Payment Checkpoint",
+      "kind": "payment_checkpoint",
+      "execution_mode": "manual_stop",
+      "evidence_confidence": 0.73,
+      "source_correlation_ids": [
+        "corr_016"
+      ],
+      "endpoint": {
+        "method": "POST",
+        "path_template": "/cdn-cgi/challenge-platform/h/g/precursor/b9d4778be3d9/0.8887910211943726:1795865464:oswU9oc4_M8b1PEJ68EnJyy-xpSO8FjorzeMDNflIj8/a6193fa1aa67e89f",
+        "expected_status_codes": [
+          200
+        ]
+      },
+      "confirmation_evidence_rules": [
+        "Manual operator review required before any irreversible payment."
+      ]
+    },
+    {
+      "step_id": "step_24_payment_checkpoint",
+      "name": "[AUTO] Payment checkpoint detected",
+      "kind": "payment_checkpoint",
+      "execution_mode": "manual_stop",
+      "evidence_confidence": 0.83,
+      "source_correlation_ids": [
+        "corr_017"
+      ],
+      "endpoint": {
+        "method": "GET",
+        "path_template": "/iCheckout/(S(REDACTED))/PaymentMethods/Group/10000",
+        "expected_status_codes": [
+          200
+        ]
+      },
+      "confirmation_evidence_rules": [
+        "Manual operator review required before any irreversible payment."
+      ]
+    },
+    {
+      "step_id": "step_25_payment_checkpoint",
+      "name": "Payment Checkpoint",
+      "kind": "payment_checkpoint",
+      "execution_mode": "manual_stop",
+      "evidence_confidence": 0.6,
+      "confirmation_evidence_rules": [
+        "Manual operator review required before any irreversible payment."
+      ]
+    },
+    {
+      "step_id": "step_26_payment_checkpoint",
+      "name": "[AUTO] Payment checkpoint detected",
+      "kind": "payment_checkpoint",
+      "execution_mode": "manual_stop",
+      "evidence_confidence": 0.95,
+      "confirmation_evidence_rules": [
+        "Manual operator review required before any irreversible payment."
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "from_step_id": "step_01_navigation",
+      "to_step_id": "step_02_navigation",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_02_navigation",
+      "to_step_id": "step_03_navigation",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_03_navigation",
+      "to_step_id": "step_04_data_extraction",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_04_data_extraction",
+      "to_step_id": "step_05_navigation",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_05_navigation",
+      "to_step_id": "step_06_navigation",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_06_navigation",
+      "to_step_id": "step_07_navigation",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_07_navigation",
+      "to_step_id": "step_07_navigation",
+      "condition": "retry_or_backtrack_recovery"
+    },
+    {
+      "from_step_id": "step_07_navigation",
+      "to_step_id": "step_09_navigation",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_09_navigation",
+      "to_step_id": "step_10_navigation",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_10_navigation",
+      "to_step_id": "step_11_otp_verification",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_11_otp_verification",
+      "to_step_id": "step_12_otp_verification",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_12_otp_verification",
+      "to_step_id": "step_12_otp_verification",
+      "condition": "retry_or_backtrack_recovery"
+    },
+    {
+      "from_step_id": "step_12_otp_verification",
+      "to_step_id": "step_14_navigation",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_14_navigation",
+      "to_step_id": "step_15_navigation",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_15_navigation",
+      "to_step_id": "step_16_data_extraction",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_16_data_extraction",
+      "to_step_id": "step_17_navigation",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_17_navigation",
+      "to_step_id": "step_18_navigation",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_18_navigation",
+      "to_step_id": "step_18_navigation",
+      "condition": "retry_or_backtrack_recovery"
+    },
+    {
+      "from_step_id": "step_18_navigation",
+      "to_step_id": "step_20_payment_checkpoint",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_20_payment_checkpoint",
+      "to_step_id": "step_21_payment_checkpoint",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_21_payment_checkpoint",
+      "to_step_id": "step_22_payment_checkpoint",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_22_payment_checkpoint",
+      "to_step_id": "step_23_payment_checkpoint",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_23_payment_checkpoint",
+      "to_step_id": "step_24_payment_checkpoint",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_24_payment_checkpoint",
+      "to_step_id": "step_25_payment_checkpoint",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_25_payment_checkpoint",
+      "to_step_id": "step_26_payment_checkpoint",
+      "condition": "previous_step_succeeded"
+    }
+  ]
+}

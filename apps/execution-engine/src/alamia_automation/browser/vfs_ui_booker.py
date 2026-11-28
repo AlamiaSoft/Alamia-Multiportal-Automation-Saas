@@ -426,7 +426,7 @@ class VFSUiBooker:
             f"[UI-Booker] Selected Appointment Details (center='{center_hint}', category='{cat_hint}', sub='{subcat_hint or 'none'}'). Waiting for VFS slot check...",
         )
 
-        # Dynamically poll up to 12s for CheckIsSlotAvailable to either enable Continue OR report no slots
+        # Dynamically poll up to 12s for CheckIsSlotAvailable to enable Continue, report no slots, or show a Step-1 wait timer
         cont_enabled = False
         for _ in range(24):  # 24 * 500ms = 12s
             page.wait_for_timeout(500)
@@ -438,9 +438,14 @@ class VFSUiBooker:
             except Exception:
                 pass
             try:
-                txt = (page.evaluate("() => document.body ? document.body.innerText : ''") or "").lower()
-                if "no appointment slots are currently available" in txt:
+                txt = page.evaluate("() => document.body ? document.body.innerText : ''") or ""
+                if "no appointment slots are currently available" in txt.lower():
                     break
+                timer_match = re.search(r"wait\s+(\d+)\s+second", txt, re.IGNORECASE)
+                if timer_match:
+                    wait_s = min(max(int(timer_match.group(1)) + 2, 3), 90)
+                    self._log("info", f"[UI-Booker] Step-1 VFS timer requested {timer_match.group(1)}s — waiting {wait_s}s...")
+                    page.wait_for_timeout(wait_s * 1000)
             except Exception:
                 pass
 

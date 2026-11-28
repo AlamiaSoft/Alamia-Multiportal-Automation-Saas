@@ -10,8 +10,9 @@
 - **Centers:**
   - `JPIA` — Japan Visa Application Center, Islamabad
   - `JAPB` — Japan Visa Application Centre, Karachi
-- **Appointment Categories & Sub-Categories (Exact VFS Labels):**
-  - **`Long Stay`** (`JAPC`)
+- **Appointment Categories & Sub-Categories (Exact Verbatim VFS Labels — Verified via Discovery Studio `sess_1795867349469`):**
+  - **`Long stay`** (API category code `JAPD` on `JPIA` Islamabad; `LSSS` on `JAPB` Karachi):
+    - `Long Term Stay with Certificate of Eligibility`
   - **`Short Stay`** (`SHORT_STAY`):
     - `Short Stay - Business`
     - `Short Stay - Tourism`
@@ -20,7 +21,7 @@
 
 ## 2. Exact Live-Verified Step Sequence (`workflow_steps`)
 1. **`start_new_booking`:** Click **Start New Booking** on `/dashboard`.
-2. **`select_appointment_details`:** Strictly select client's `location_code` (Center), `category_code` (`Long Stay` vs `Short Stay`), and `sub_category_code` (`Short Stay - Business`, `Short Stay - Tourism`, `Short Stay - Visiting Family and Friends`). Poll up to 12s for `CheckIsSlotAvailable` to enable **Continue** (or report *"no appointment slots are currently available"*).
+2. **`select_appointment_details` (`/application-detail`):** Strictly select client's `location_code` (Center), `category_code` (`Long stay` vs `Short Stay`), and `sub_category_code`. Dynamically watch for either **Continue** enabling (`Earliest available slot...`), VFS's *"no appointment slots are currently available"* banner, or a dynamic Step-1 `"Please wait N seconds"` countdown timer (observed `31s` on Long Stay).
 3. **`fill_and_save_applicants`:** Fill all 10 fields on `/your-details` (`DD/MM/YYYY` dates, exact `^Male$`/`^Female$` match, `#dateOfBirth`, `#passportExpirtyDate`, `placeholder="44"`, `placeholder="012345648382"`). Dynamically parse VFS's `"Please wait N seconds before saving"` warning (~20–30s), wait `N + 2` seconds, and retry **Save** until **Your Details Summary** renders (up to 12s). Repeat via **Add another applicant** for multi-applicant bookings.
 4. **`summary_continue`:** Click **Continue** on **Your Details Summary**.
 5. **`verify_otp`:**
