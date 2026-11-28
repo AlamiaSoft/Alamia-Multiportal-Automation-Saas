@@ -10,7 +10,13 @@
 - **Centers:**
   - `JPIA` — Japan Visa Application Center, Islamabad
   - `JAPB` — Japan Visa Application Centre, Karachi
-- **Appointment Categories:** Includes **Long Term Stay** (`JAPC`) and **Short Term Stay** (plus their exact sub-categories, synced directly from VFS's live `/master/visacategory` & `/master/subvisacategory` endpoints via **Sync Live Catalog** in the Operator Console).
+- **Appointment Categories & Sub-Categories:**
+  - **Long Term Stay** (`JAPC`)
+  - **Short Term Stay** (`SHORT_STAY`):
+    - `Short Stay - Business`
+    - `Short Stay - Tourism`
+    - `Short Stay - Visiting Family and Friends`
+  - *(Worker strictly enforces the client's `category_code` and `sub_category_code` and refuses to guess defaults.)*
 
 ## 2. Exact Executable Step Sequence (`workflow_steps`)
 1. **`start_new_booking`:** Click **Start New Booking** on `/dashboard`.

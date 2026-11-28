@@ -148,6 +148,8 @@ def run_tests() -> int:
         "phone_number": "3007654321",
         "email": "client2@example.test",
         "location_code": "NKAR",
+        "category_code": "Default_Netherlands_Pakistan",
+        "sub_category_code": "Tourism",
     }
 
     try:
@@ -181,6 +183,13 @@ def run_tests() -> int:
             res_mismatch = booker.execute_booking(page, wrong_cat_client)
             assert res_mismatch["status"] == "FAILED" and res_mismatch["error_code"] == "CATALOG_OPTION_NOT_FOUND", res_mismatch
             print("[PASS] VFSUiBooker strictly rejected mismatched category with CATALOG_OPTION_NOT_FOUND")
+
+            # 4. Strict no-guessing: blank sub_category_code when 3rd dropdown exists fails with CLIENT_SUBCATEGORY_REQUIRED
+            blank_sub_client = dict(client, sub_category_code="")
+            page.goto(f"http://127.0.0.1:{port}/dashboard?slots=1", wait_until="domcontentloaded")
+            res_blank_sub = booker.execute_booking(page, blank_sub_client)
+            assert res_blank_sub["status"] == "FAILED" and res_blank_sub["error_code"] == "CLIENT_SUBCATEGORY_REQUIRED", res_blank_sub
+            print("[PASS] VFSUiBooker refused to guess blank sub_category_code (CLIENT_SUBCATEGORY_REQUIRED)")
 
             browser.close()
     finally:

@@ -400,11 +400,11 @@
       const cat = ((center && center.categories) || []).find(x => x.code === catCode);
       const subs = (cat && cat.subcategories) || [];
       const sel = document.getElementById("edit-subcategory");
-      const opts = [`<option value="">(Any / Default)</option>`].concat(
-        subs.map(s => `<option value="${s.code}">${s.name} (${s.code})</option>`)
-      );
+      const opts = subs.length
+        ? subs.map(s => `<option value="${s.code}">${s.name}</option>`)
+        : [`<option value="">(None / Sync Catalog)</option>`];
       if (selectedSub && !subs.some(s => s.code === selectedSub)) {
-        opts.push(`<option value="${selectedSub}">${selectedSub}</option>`);
+        opts.unshift(`<option value="${selectedSub}">${selectedSub}</option>`);
       }
       sel.innerHTML = opts.join("");
       if (selectedSub) sel.value = selectedSub;

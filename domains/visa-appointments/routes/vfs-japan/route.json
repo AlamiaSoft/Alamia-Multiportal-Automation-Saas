@@ -81,7 +81,11 @@
             {
               "code": "SHORT_STAY",
               "name": "Short Term Stay",
-              "subcategories": []
+              "subcategories": [
+                { "code": "Short Stay - Business", "name": "Short Stay - Business" },
+                { "code": "Short Stay - Tourism", "name": "Short Stay - Tourism" },
+                { "code": "Short Stay - Visiting Family and Friends", "name": "Short Stay - Visiting Family and Friends" }
+              ]
             }
           ]
         },
@@ -97,7 +101,11 @@
             {
               "code": "SHORT_STAY",
               "name": "Short Term Stay",
-              "subcategories": []
+              "subcategories": [
+                { "code": "Short Stay - Business", "name": "Short Stay - Business" },
+                { "code": "Short Stay - Tourism", "name": "Short Stay - Tourism" },
+                { "code": "Short Stay - Visiting Family and Friends", "name": "Short Stay - Visiting Family and Friends" }
+              ]
             }
           ]
         }

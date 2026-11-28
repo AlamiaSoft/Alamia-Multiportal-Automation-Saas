@@ -373,28 +373,47 @@ class VFSUiBooker:
         client = clients[0]
         center_hint, cat_hint, subcat_hint = self._resolve_catalog_labels(client)
 
-        strict_center = bool(str(client.get("location_code") or "").strip())
-        strict_cat = bool(str(client.get("category_code") or "").strip())
-        strict_sub = bool(str(client.get("sub_category_code") or "").strip())
+        if not str(client.get("location_code") or "").strip():
+            return self._fail(
+                "CLIENT_CONFIG_INCOMPLETE",
+                "Client record is missing location_code (Visa Center); refusing to guess a default.",
+                page,
+            )
+        if not str(client.get("category_code") or "").strip():
+            return self._fail(
+                "CLIENT_CONFIG_INCOMPLETE",
+                "Client record is missing category_code (Appointment Category); refusing to guess a default.",
+                page,
+            )
 
-        if not self._select_dropdown(page, 0, center_hint, strict=strict_center):
+        if not self._select_dropdown(page, 0, center_hint, strict=True):
             return self._fail(
                 "CATALOG_OPTION_NOT_FOUND",
                 f"Visa Center '{center_hint}' not found in VFS dropdown.",
                 page,
             )
-        if not self._select_dropdown(page, 1, cat_hint, strict=strict_cat):
+        if not self._select_dropdown(page, 1, cat_hint, strict=True):
             return self._fail(
                 "CATALOG_OPTION_NOT_FOUND",
                 f"Appointment Category '{cat_hint}' not found in VFS dropdown.",
                 page,
             )
-        if not self._select_dropdown(page, 2, subcat_hint, strict=strict_sub):
-            return self._fail(
-                "CATALOG_OPTION_NOT_FOUND",
-                f"Sub-Category '{subcat_hint}' not found in VFS dropdown.",
-                page,
-            )
+
+        # If VFS displays a 3rd dropdown (Sub-Category), client record MUST specify it explicitly — never guess!
+        has_third_dropdown = (page.locator("mat-select:visible").count() > 2) or (page.locator("select:visible").count() > 2)
+        if has_third_dropdown:
+            if not str(client.get("sub_category_code") or "").strip():
+                return self._fail(
+                    "CLIENT_SUBCATEGORY_REQUIRED",
+                    "VFS requires a Sub-Category for this Appointment Category, but client record has empty sub_category_code; refusing to guess.",
+                    page,
+                )
+            if not self._select_dropdown(page, 2, subcat_hint, strict=True):
+                return self._fail(
+                    "CATALOG_OPTION_NOT_FOUND",
+                    f"Sub-Category '{subcat_hint}' not found in VFS dropdown.",
+                    page,
+                )
 
         self._log(
             "info",
