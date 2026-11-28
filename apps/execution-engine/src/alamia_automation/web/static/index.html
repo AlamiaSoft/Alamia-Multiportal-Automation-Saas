@@ -166,7 +166,10 @@
       </section>
 
       <section class="card">
-        <h2>5. Activity Log</h2>
+        <div class="card-head">
+          <h2>5. Activity Log</h2>
+          <button id="btn-copy-logs" class="btn-ghost" type="button">Copy Logs</button>
+        </div>
         <div id="log-box" class="log-box"></div>
       </section>
     </div>
@@ -177,6 +180,7 @@
     let selectedClientId = null;
     let lastNotifiedAlertId = 0;
     let alarmTimer = null;
+    let latestLogsCache = [];
 
     function playChime() {
       try {
@@ -410,6 +414,25 @@
       pollStatus();
     });
 
+    document.getElementById("btn-copy-logs").addEventListener("click", async () => {
+      const btn = document.getElementById("btn-copy-logs");
+      const text = latestLogsCache.map(l => `[${l.timestamp}] [${l.level.toUpperCase()}] ${l.message}`).join("\n");
+      try {
+        await navigator.clipboard.writeText(text || "(no logs yet)");
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = "Copy Logs"; }, 1500);
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text || "(no logs yet)";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = "Copy Logs"; }, 1500);
+      }
+    });
+
     async function triggerRun(mode) {
       const route_code = document.getElementById("route-select").value;
       const cdp_url = document.getElementById("cdp-input").value.trim() || null;
@@ -484,8 +507,9 @@
       renderClients(st.clients || []);
       renderPoller(st.poller);
 
+      latestLogsCache = st.logs || [];
       const logBox = document.getElementById("log-box");
-      logBox.innerHTML = (st.logs || []).map(l =>
+      logBox.innerHTML = latestLogsCache.map(l =>
         `<div class="log-${l.level}">[${l.timestamp}] ${l.message}</div>`
       ).join("");
       logBox.scrollTop = logBox.scrollHeight;

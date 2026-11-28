@@ -197,10 +197,7 @@ def _ensure_local_chrome_cdp(port: int = 9222) -> str | None:
     ]
     popen_kwargs: dict[str, Any] = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
     if os.name == "nt":
-        popen_kwargs["creationflags"] = (
-            getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-            | getattr(subprocess, "DETACHED_PROCESS", 0)
-        )
+        popen_kwargs["creationflags"] = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
     state.log("info", f"Chrome CDP :{port} not running — auto-launching Chrome with dedicated Alamia profile...")
     subprocess.Popen(cmd, **popen_kwargs)
 
