@@ -97,6 +97,28 @@ class VFSUiBooker:
                 continue
         return False
 
+    def _wait_and_click_enabled_button(self, page: Any, labels: list[str], *, timeout_sec: int = 90) -> bool:
+        """Wait cleanly for a VFS pacing timer to finish and click the button the instant it enables."""
+        elapsed_ms = 0
+        limit_ms = timeout_sec * 1000
+        logged_wait = False
+        while elapsed_ms <= limit_ms:
+            for label in labels:
+                btn = page.get_by_role("button", name=label).first
+                try:
+                    if btn.is_visible(timeout=300):
+                        if btn.is_enabled(timeout=300):
+                            btn.click()
+                            return True
+                        if not logged_wait:
+                            self._log("info", f"[UI-Booker] VFS countdown timer active — waiting for '{label}' button to enable...")
+                            logged_wait = True
+                except Exception:
+                    continue
+            page.wait_for_timeout(500)
+            elapsed_ms += 500
+        return False
+
     def _click_button(self, page: Any, labels: list[str], *, timeout: int = 8000) -> bool:
         for label in labels:
             btn = page.get_by_role("button", name=label).first
@@ -223,15 +245,15 @@ class VFSUiBooker:
                 str(client.get("email", "")),
             )
 
-            self._log("info", "[UI-Booker] Filled all applicant fields from SQLite. Clicking Save...")
-            if not self._click_button(page, ["Save"], timeout=5000):
+            self._log("info", "[UI-Booker] Filled all applicant fields from SQLite. Waiting for Save button (respecting VFS timer)...")
+            if not self._wait_and_click_enabled_button(page, ["Save"], timeout_sec=90):
                 return {
                     "status": "FAILED",
                     "provider_code": self.context.provider_code,
                     "route_code": self.context.route_code,
                     "operation": "execute",
                     "error_code": "UI_ELEMENT_MISSING",
-                    "message": "Could not find enabled Save button on Your Details screen.",
+                    "message": "Save button did not become enabled within 90s on Your Details screen.",
                     "data": {},
                 }
             page.wait_for_timeout(2000)
