@@ -160,6 +160,54 @@ class VFSUiBooker:
             return False
         return False
 
+    def _resolve_and_verify_otp(self, page: Any, *, max_attempts: int = 3) -> bool:
+        """Verify VFS OTP with automatic retry & operator re-prompt on incorrect/expired OTP."""
+        for attempt in range(1, max_attempts + 1):
+            requested_at = datetime.now(timezone.utc)
+            otp_res = self.otp_resolver.resolve(self.account, self.context.otp_policy, requested_at=requested_at)
+            self._fill_first_visible(
+                page,
+                ['input[placeholder*="otp" i]', 'input[formcontrolname="otp"]', 'input[name="otp"]'],
+                otp_res.code,
+            )
+            self._click_button(page, ["Verify"], timeout=4000)
+
+            # Wait up to 6s for VFS to verify OTP and enable Continue (or show incorrect/expired error)
+            verified = False
+            rejected = False
+            for _ in range(12):  # 12 * 500ms = 6s
+                page.wait_for_timeout(500)
+                cont = page.get_by_role("button", name="Continue").first
+                try:
+                    if cont.is_visible(timeout=200) and cont.is_enabled(timeout=200):
+                        verified = True
+                        break
+                except Exception:
+                    pass
+                if "/your-details" not in str(page.url or ""):
+                    verified = True
+                    break
+                try:
+                    txt = (page.evaluate("() => document.body ? document.body.innerText : ''") or "").lower()
+                    if "incorrect or expired otp" in txt or "invalid otp" in txt:
+                        rejected = True
+                        break
+                except Exception:
+                    pass
+
+            if verified:
+                self._log("success", "[UI-Booker] OTP verified by VFS — clicking Continue to Book Appointment...")
+                self._click_button(page, ["Continue"], timeout=5000)
+                page.wait_for_timeout(1500)
+                return True
+
+            if rejected or attempt < max_attempts:
+                self._log(
+                    "warning",
+                    f"[UI-Booker] VFS rejected OTP (incorrect or expired). Re-prompting operator (attempt {attempt + 1}/{max_attempts})...",
+                )
+        return False
+
     def _click_button(self, page: Any, labels: list[str], *, timeout: int = 8000) -> bool:
         for label in labels:
             btn = page.get_by_role("button", name=label).first
@@ -335,11 +383,10 @@ class VFSUiBooker:
                 }
             page.wait_for_timeout(1500)
 
-            # Step 4: Optional OTP stage (e.g. VFS Japan)
+            # Step 4: Optional OTP stage (e.g. VFS Japan) with incorrect/expired retry + Continue click
             if self.context.otp_policy.enabled:
-                if self._click_button(page, ["Generate OTP", "Send OTP"], timeout=2500):
+                if self._click_button(page, ["Generate OTP", "Send OTP"], timeout=3500):
                     self._log("info", "[UI-Booker] Clicked Generate OTP. Resolving OTP via provider...")
-                    requested_at = datetime.now(timezone.utc)
                     if not self.otp_resolver:
                         return {
                             "status": "ESCALATED_HITL",
@@ -350,14 +397,17 @@ class VFSUiBooker:
                             "message": "OTP required on VFS UI but no OTP resolver configured.",
                             "data": {},
                         }
-                    otp_res = self.otp_resolver.resolve(self.account, self.context.otp_policy, requested_at=requested_at)
-                    self._fill_first_visible(
-                        page,
-                        ['input[formcontrolname="otp"]', 'input[placeholder*="otp" i]', 'input[name="otp"]'],
-                        otp_res.code,
-                    )
-                    self._click_button(page, ["Verify", "Continue"], timeout=4000)
-                    page.wait_for_timeout(1200)
+                    if not self._resolve_and_verify_otp(page, max_attempts=3):
+                        self._log("error", "[UI-Booker] OTP verification failed after 3 attempts.")
+                        return {
+                            "status": "FAILED",
+                            "provider_code": self.context.provider_code,
+                            "route_code": self.context.route_code,
+                            "operation": "execute",
+                            "error_code": "OTP_VERIFICATION_FAILED",
+                            "message": "VFS rejected OTP (incorrect or expired) across 3 attempts.",
+                            "data": {"current_url": str(page.url or "")},
+                        }
 
             # Step 5: Pick Earliest Available Calendar Date & Timeslot
             avail_date = page.locator(
