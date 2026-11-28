@@ -138,6 +138,36 @@ if (!window.__ALAMIA_DISCOVERY_OBSERVER_LOADED__) {
       if (!active || paused) return;
       const targetEl = event.target as Element | null;
       if (!targetEl || targetEl.closest("#__alamia-discovery-banner")) return;
+
+      // Capture verbatim dropdown option labels (allowlist-only, zero PII) when Angular mat-select opens
+      const matSel = targetEl.closest("mat-select");
+      if (matSel) {
+        const selTarget = extractTarget(matSel);
+        window.setTimeout(() => {
+          const opts = Array.from(document.querySelectorAll("mat-option"))
+            .map((o) => (o.textContent || "").trim())
+            .filter((t) => t.length > 0 && t.length <= 120)
+            .slice(0, 40);
+          if (opts.length > 0) {
+            sendAction("annotation", selTarget, {
+              operator_note: `[CATALOG_OPTIONS] ${JSON.stringify(opts)}`
+            });
+          }
+        }, 450);
+      }
+
+      const matOpt = targetEl.closest("mat-option");
+      if (matOpt) {
+        const chosen = (matOpt.textContent || "").trim().slice(0, 120);
+        if (chosen) {
+          sendAction("select", extractTarget(matOpt), {
+            value_redacted: false,
+            value_preview: chosen
+          });
+        }
+        return;
+      }
+
       const interactive = targetEl.closest("button, a, [role='button'], input[type='submit'], input[type='button']");
       if (interactive) {
         sendAction("click", extractTarget(interactive));
@@ -239,6 +269,19 @@ if (!window.__ALAMIA_DISCOVERY_OBSERVER_LOADED__) {
       if (reportedMilestones.has(dedupKey)) continue;
       reportedMilestones.add(dedupKey);
       sendAction(m.type, undefined, { operator_note: m.note });
+    }
+
+    // Detect dynamic countdown timers (e.g. "Please wait 25 seconds before saving") without capturing PII
+    const bodySnippet = (document.body?.innerText || "").slice(0, 2500);
+    const timerMatch = bodySnippet.match(/wait\s+(\d+)\s+second/i);
+    if (timerMatch) {
+      const tKey = `${urlKey}::countdown_timer`;
+      if (!reportedMilestones.has(tKey)) {
+        reportedMilestones.add(tKey);
+        sendAction("annotation", undefined, {
+          operator_note: `[COUNTDOWN_TIMER] observed_seconds=${timerMatch[1]}`
+        });
+      }
     }
   };
 

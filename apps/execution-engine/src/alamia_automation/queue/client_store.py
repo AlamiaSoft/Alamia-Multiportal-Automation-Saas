@@ -86,6 +86,40 @@ class ClientQueueStore:
                 ON clients (passportnumber, route_code)
                 """
             )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS client_fallback_centers (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    client_id INTEGER NOT NULL,
+                    location_code TEXT NOT NULL,
+                    priority INTEGER NOT NULL DEFAULT 10,
+                    allow_booking INTEGER NOT NULL DEFAULT 1,
+                    enabled INTEGER NOT NULL DEFAULT 1,
+                    created_at TEXT NOT NULL,
+                    revoked_at TEXT NOT NULL DEFAULT '',
+                    FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE CASCADE
+                )
+                """
+            )
+            conn.execute(
+                """
+                CREATE UNIQUE INDEX IF NOT EXISTS idx_client_fallback_unique
+                ON client_fallback_centers (client_id, location_code)
+                """
+            )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS fallback_audit_events (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    client_id INTEGER NOT NULL,
+                    route_code TEXT NOT NULL,
+                    location_code TEXT NOT NULL,
+                    decision TEXT NOT NULL,
+                    reason TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL
+                )
+                """
+            )
             conn.commit()
 
     def import_records(self, records: list[dict[str, Any]]) -> dict[str, int]:
@@ -287,9 +321,95 @@ class ClientQueueStore:
 
     def delete_client(self, client_id: int) -> bool:
         with self._lock, self._connect() as conn:
+            conn.execute("DELETE FROM client_fallback_centers WHERE client_id = ?", (client_id,))
             cur = conn.execute("DELETE FROM clients WHERE id = ?", (client_id,))
             conn.commit()
             return cur.rowcount == 1
+
+    # --- Normalized Client Fallback Centers & Audit Trail ---
+
+    def add_fallback_center(
+        self,
+        client_id: int,
+        location_code: str,
+        *,
+        priority: int = 10,
+        allow_booking: bool = True,
+        enabled: bool = True,
+    ) -> dict[str, Any]:
+        loc = location_code.strip()
+        if not loc:
+            raise ValueError("location_code cannot be empty.")
+        now = _utc_now()
+        with self._lock, self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO client_fallback_centers (
+                    client_id, location_code, priority, allow_booking, enabled, created_at, revoked_at
+                ) VALUES (?, ?, ?, ?, ?, ?, '')
+                ON CONFLICT(client_id, location_code) DO UPDATE SET
+                    priority = excluded.priority,
+                    allow_booking = excluded.allow_booking,
+                    enabled = excluded.enabled,
+                    revoked_at = CASE WHEN excluded.enabled = 1 THEN '' ELSE ? END
+                """,
+                (client_id, loc, int(priority), 1 if allow_booking else 0, 1 if enabled else 0, now, now),
+            )
+            conn.commit()
+            row = conn.execute(
+                "SELECT * FROM client_fallback_centers WHERE client_id = ? AND location_code = ?",
+                (client_id, loc),
+            ).fetchone()
+        return dict(row)
+
+    def list_fallback_centers(self, client_id: int, *, authorized_for_booking_only: bool = False) -> list[dict[str, Any]]:
+        clause = "AND enabled = 1 AND allow_booking = 1" if authorized_for_booking_only else ""
+        with self._lock, self._connect() as conn:
+            rows = conn.execute(
+                f"SELECT * FROM client_fallback_centers WHERE client_id = ? {clause} ORDER BY priority ASC, id ASC",
+                (client_id,),
+            ).fetchall()
+        return [dict(r) for r in rows]
+
+    def revoke_fallback_center(self, client_id: int, location_code: str) -> bool:
+        now = _utc_now()
+        with self._lock, self._connect() as conn:
+            cur = conn.execute(
+                "UPDATE client_fallback_centers SET enabled = 0, allow_booking = 0, revoked_at = ? WHERE client_id = ? AND location_code = ?",
+                (now, client_id, location_code.strip()),
+            )
+            conn.commit()
+            return cur.rowcount == 1
+
+    def record_fallback_audit(
+        self,
+        client_id: int,
+        route_code: str,
+        location_code: str,
+        decision: str,
+        reason: str = "",
+    ) -> None:
+        now = _utc_now()
+        with self._lock, self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO fallback_audit_events (client_id, route_code, location_code, decision, reason, created_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (client_id, route_code, location_code, decision, reason, now),
+            )
+            conn.commit()
+
+    def list_fallback_audits(self, client_id: int | None = None) -> list[dict[str, Any]]:
+        with self._lock, self._connect() as conn:
+            if client_id is not None:
+                rows = conn.execute(
+                    "SELECT * FROM fallback_audit_events WHERE client_id = ? ORDER BY id ASC",
+                    (client_id,),
+                ).fetchall()
+            else:
+                rows = conn.execute("SELECT * FROM fallback_audit_events ORDER BY id ASC").fetchall()
+        return [dict(r) for r in rows]
 
     def get_deduplicated_poll_targets(self, routes_meta: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
         """Group all QUEUED clients by unique (route_code, location_code, category_code, sub_category_code).

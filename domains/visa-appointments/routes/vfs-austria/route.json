@@ -47,16 +47,34 @@
     "vac_codes": ["AUTVACLHE", "AVACISB"],
     "default_category_code": "Default_Austria_Pakistan",
     "role_name": "Individual",
+    "workflow_version": "1.0.0",
+    "capture_provenance": {
+      "captured_at": "2026-11-27T00:00:00Z",
+      "source_package_id": "vfs-austria-discovery",
+      "locator_confidence": 0.9
+    },
     "workflow_steps": [
       "start_new_booking",
       "select_appointment_details",
       "fill_and_save_applicants",
       "summary_continue",
+      "human_verification",
       "verify_otp",
       "select_date_and_slot",
       "skip_services",
       "review_and_pay_online"
     ],
+    "human_verification_checkpoints": [
+      {
+        "type": "human_verification",
+        "verification_type": "captcha",
+        "position": "before_otp",
+        "required": true,
+        "resume_condition": "verified",
+        "timeout_seconds": 180
+      }
+    ],
+    "extra_fields": [],
     "verification_policy": {
       "channels": ["email_otp"],
       "recipient_target": "portal_account_email",

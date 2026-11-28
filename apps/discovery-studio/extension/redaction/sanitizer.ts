@@ -31,7 +31,8 @@ const SENSITIVE_FIELD_PATTERNS: Array<{ pattern: RegExp; rule: string; token: st
 const LEAK_DETECTION_PATTERNS: Array<{ name: string; pattern: RegExp }> = [
   { name: "jwt_token", pattern: /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/ },
   { name: "bearer_header", pattern: /\bBearer\s+[A-Za-z0-9._~+/=-]{12,}/i },
-  { name: "payment_card", pattern: /\b(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|3[47][0-9]{13})\b/ }
+  { name: "payment_card", pattern: /\b(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|3[47][0-9]{13})\b/ },
+  { name: "real_email_address", pattern: /\b[A-Za-z0-9._%+-]+@(?!example\.test\b|portal\.example\.test\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/ }
 ];
 
 export interface SanitizationResult<T> {

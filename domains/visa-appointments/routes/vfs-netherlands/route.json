@@ -47,6 +47,12 @@
     "vac_codes": ["NKAR"],
     "default_category_code": "Default_Netherlands_Pakistan",
     "role_name": "Individual",
+    "workflow_version": "1.0.0",
+    "capture_provenance": {
+      "captured_at": "2026-11-27T12:08:00Z",
+      "source_package_id": "pkg_sess_1795781102130",
+      "locator_confidence": 0.94
+    },
     "workflow_steps": [
       "start_new_booking",
       "select_appointment_details",
@@ -56,6 +62,8 @@
       "skip_services",
       "review_and_pay_online"
     ],
+    "human_verification_checkpoints": [],
+    "extra_fields": [],
     "verification_policy": {
       "channels": ["none"],
       "recipient_target": "none",

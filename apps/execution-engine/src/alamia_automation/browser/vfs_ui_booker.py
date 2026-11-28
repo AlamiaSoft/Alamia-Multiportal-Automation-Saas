@@ -457,6 +457,86 @@ class VFSUiBooker:
         page.wait_for_timeout(1200)
         return None
 
+    def _fill_extra_fields(self, page: Any, client: dict[str, Any]) -> dict[str, Any] | None:
+        """Fill declarative `route_config.extra_fields` without country-specific branches."""
+        extra_specs = self.context.route_config.get("extra_fields") or []
+        for spec in extra_specs:
+            if not isinstance(spec, dict):
+                continue
+            name = str(spec.get("name") or "")
+            value_source = str(spec.get("value_source") or "")
+            client_key = value_source.split(".", 1)[1] if value_source.startswith("client.") else name
+            raw_val = str(client.get(client_key) or "").strip()
+            if not raw_val:
+                if spec.get("required"):
+                    return self._fail(
+                        "CLIENT_CONFIG_INCOMPLETE",
+                        f"Required extra field '{name}' ({value_source}) is missing from client record.",
+                        page,
+                    )
+                continue
+
+            if spec.get("input_type") == "date":
+                raw_val = _to_vfs_date(raw_val)
+
+            loc_spec = spec.get("locator") or {}
+            loc_type = str(loc_spec.get("type") or "css").lower()
+            loc_val = str(loc_spec.get("value") or "")
+            if loc_type == "id":
+                css = f"#{loc_val}"
+            elif loc_type == "name":
+                css = f'[name="{loc_val}"]'
+            elif loc_type == "placeholder":
+                css = f'[placeholder*="{loc_val}" i]'
+            else:
+                css = loc_val
+
+            if spec.get("input_type") == "select":
+                el = page.locator(css).first
+                if el.is_visible(timeout=2000):
+                    el.select_option(label=raw_val)
+            else:
+                filled = self._fill_first_visible(page, [css], raw_val)
+                if not filled and spec.get("required"):
+                    return self._fail("UI_ELEMENT_MISSING", f"Required extra field '{name}' ({css}) not visible.", page)
+        return None
+
+    def _step_human_verification(self, page: Any, clients: list[dict[str, Any]], state: dict[str, Any]) -> dict[str, Any] | None:
+        """Generic human verification checkpoint (CAPTCHA / Turnstile / liveness — never bypasses)."""
+        checkpoints = self.context.route_config.get("human_verification_checkpoints") or []
+        if not checkpoints:
+            return None
+        cp = checkpoints[0]
+        vtype = str(cp.get("verification_type") or "captcha")
+        timeout_sec = int(cp.get("timeout_seconds") or 180)
+        self._log(
+            "warning",
+            f"[UI-Booker] Human verification checkpoint ({vtype}) reached. Waiting up to {timeout_sec}s for operator in Chrome...",
+        )
+        # Wait until resulting portal state confirms verification (target action button enabled or URL advances)
+        start_url = str(page.url or "")
+        elapsed_ms = 0
+        while elapsed_ms <= timeout_sec * 1000:
+            if str(page.url or "") != start_url:
+                self._log("success", f"[UI-Booker] Human verification ({vtype}) confirmed via portal transition.")
+                return None
+            for btn_name in ("Generate OTP", "Send OTP", "Continue", "Verify"):
+                btn = page.get_by_role("button", name=btn_name).first
+                try:
+                    if btn.is_visible(timeout=200) and btn.is_enabled(timeout=200):
+                        self._log("success", f"[UI-Booker] Human verification ({vtype}) confirmed ('{btn_name}' enabled).")
+                        return None
+                except Exception:
+                    pass
+            page.wait_for_timeout(1000)
+            elapsed_ms += 1000
+        return self._fail(
+            "HUMAN_VERIFICATION_TIMEOUT",
+            f"Human verification checkpoint ({vtype}) timed out after {timeout_sec}s.",
+            page,
+            status="ESCALATED_HITL",
+        )
+
     def _step_fill_and_save_applicants(self, page: Any, clients: list[dict[str, Any]], state: dict[str, Any]) -> dict[str, Any] | None:
         for idx, app_client in enumerate(clients, start=1):
             if idx > 1:
@@ -470,6 +550,9 @@ class VFSUiBooker:
                 page.wait_for_timeout(1000)
 
             self._fill_applicant_form(page, app_client)
+            extra_err = self._fill_extra_fields(page, app_client)
+            if extra_err is not None:
+                return extra_err
             self._log(
                 "info",
                 f"[UI-Booker] Filled applicant #{idx} ({app_client.get('firstname', '')} {app_client.get('surname', '')}). Clicking Save...",
@@ -641,6 +724,7 @@ class VFSUiBooker:
             "select_appointment_details": self._step_select_appointment_details,
             "fill_and_save_applicants": self._step_fill_and_save_applicants,
             "summary_continue": self._step_summary_continue,
+            "human_verification": self._step_human_verification,
             "verify_otp": self._step_verify_otp,
             "select_date_and_slot": self._step_select_date_and_slot,
             "skip_services": self._step_skip_services,
