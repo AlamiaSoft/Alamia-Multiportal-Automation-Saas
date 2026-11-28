@@ -113,7 +113,15 @@ class VFSAdapter(AutomationAdapter):
             body = res.json()
         except Exception:
             body = {}
-        return status, body if isinstance(body, dict) else {"_root": body}
+        body_dict = body if isinstance(body, dict) else {"_root": body}
+        body_str = str(body_dict).lower()
+        if "429001" in body_str or "access restricted for user id" in body_str:
+            raise AdapterError(
+                "ACCOUNT_RESTRICTED_429001",
+                f"VFS User ID restricted (429001) on {path}. Quarantining account for 24h.",
+                retryable=False,
+            )
+        return status, body_dict
 
     def authenticate(self) -> bool:
         if self._authorize_token:

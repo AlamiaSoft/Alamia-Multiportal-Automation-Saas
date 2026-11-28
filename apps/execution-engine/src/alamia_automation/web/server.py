@@ -40,9 +40,11 @@ from alamia_automation.alerts.notifier import AlertDispatcher
 from alamia_automation.browser.catalog_sync import sync_vfs_route_catalog
 from alamia_automation.browser.session_boot import LiveBrowserSession
 from alamia_automation.browser.vfs_ui_booker import VFSUiBooker
+from alamia_automation.capabilities.models import AdapterError
 from alamia_automation.cli.client_loader import load_clients
 from alamia_automation.cli.run_portal import load_local_env
 from alamia_automation.context.portal_context import AccountMaterial, PortalContext
+from alamia_automation.queue.account_store import AccountPoolStore, VALID_ROLES
 from alamia_automation.queue.client_store import ClientQueueStore, VALID_STATUSES
 from alamia_automation.registry.adapter_registry import AdapterRegistry
 from alamia_automation.runtime.executor import TaskExecutor
@@ -139,6 +141,25 @@ class SyncCatalogRequest(BaseModel):
     cdp_url: str | None = None
 
 
+class AccountCreateRequest(BaseModel):
+    label: str
+    route_code: str
+    role: str = "monitor"  # monitor | booker
+    username: str
+    password: str
+    proxy_string: str = ""
+
+
+class AccountUpdateRequest(BaseModel):
+    label: str | None = None
+    route_code: str | None = None
+    role: str | None = None
+    username: str | None = None
+    password: str | None = None
+    proxy_string: str | None = None
+    status: str | None = None
+
+
 class HitlOtpSubmission(BaseModel):
     otp_code: str
 
@@ -148,6 +169,7 @@ class ConsoleState:
         self.lock = threading.RLock()
         self.browser_lock = threading.Lock()
         self.store = ClientQueueStore(db_path)
+        self.accounts = AccountPoolStore(db_path)
         self.alerts = AlertDispatcher()
         self.route_sessions: dict[str, dict[str, Any]] = {}
         self.running: bool = False
@@ -312,13 +334,28 @@ def _execute_portal_operation(
     registry = AdapterRegistry()
     register_visa_domain_adapters(registry)
 
-    account = AccountMaterial(
-        account_id=os.getenv("VFS_PORTAL_ACCOUNT_ID", "agency-acct-1"),
-        username=os.getenv("VFS_PORTAL_USERNAME", ""),
-        password=os.getenv("VFS_PORTAL_PASSWORD", ""),
-        proxy_string=os.getenv("VFS_PROXY_STRING") or None,
-        otp_auto_retrieval_consented=os.getenv("VFS_OTP_AUTO_RETRIEVAL_CONSENTED", "true").lower() in ("true", "1", "yes"),
-    )
+    pool_role = "booker" if mode == "execute" else "monitor"
+    picked = state.accounts.pick_account(context.route_code, role=pool_role)
+    picked_id: int | None = None
+    if picked:
+        picked_id = int(picked["id"])
+        if picked.get("fallback_from_monitor"):
+            state.log("warning", f"No dedicated BOOKER account for {context.route_code}; using monitor '{picked['label']}'.")
+        account = AccountMaterial(
+            account_id=f"pool-{picked_id}-{picked['label']}",
+            username=picked["username"],
+            password=picked["password"],
+            proxy_string=picked.get("proxy_string") or os.getenv("VFS_PROXY_STRING") or None,
+            otp_auto_retrieval_consented=os.getenv("VFS_OTP_AUTO_RETRIEVAL_CONSENTED", "true").lower() in ("true", "1", "yes"),
+        )
+    else:
+        account = AccountMaterial(
+            account_id=os.getenv("VFS_PORTAL_ACCOUNT_ID", "agency-acct-1"),
+            username=os.getenv("VFS_PORTAL_USERNAME", ""),
+            password=os.getenv("VFS_PORTAL_PASSWORD", ""),
+            proxy_string=os.getenv("VFS_PROXY_STRING") or None,
+            otp_auto_retrieval_consented=os.getenv("VFS_OTP_AUTO_RETRIEVAL_CONSENTED", "true").lower() in ("true", "1", "yes"),
+        )
 
     providers = []
     webhook_url = os.getenv("OTP_WEBHOOK_POLL_URL")
@@ -358,58 +395,84 @@ def _execute_portal_operation(
         else:
             state.log("info", f"Opening {context.base_url}/login in browser for {context.route_code}...")
 
-        with LiveBrowserSession(
-            context,
-            account,
-            headless=headless,
-            cdp_url=cdp_target,
-            keep_tab_open=True,
-            cached_auth_token=cached.get("auth_token"),
-            cached_headers=cached.get("observed_headers"),
-        ) as session:
-            if session.auth_token:
-                with state.lock:
-                    state.route_sessions[context.route_code] = {
-                        "auth_token": session.auth_token,
-                        "observed_headers": dict(session.observed_headers),
-                    }
-            action_label = "Reused live session" if session.reused_session else "Authenticated"
-            state.log("info", f"{action_label} on {context.route_code} (token_captured={bool(session.auth_token)}). Running {mode}...")
+        try:
+            with LiveBrowserSession(
+                context,
+                account,
+                headless=headless,
+                cdp_url=cdp_target,
+                keep_tab_open=True,
+                cached_auth_token=cached.get("auth_token"),
+                cached_headers=cached.get("observed_headers"),
+            ) as session:
+                if session.auth_token:
+                    with state.lock:
+                        state.route_sessions[context.route_code] = {
+                            "auth_token": session.auth_token,
+                            "observed_headers": dict(session.observed_headers),
+                        }
+                if not session.reused_session and picked_id is not None:
+                    state.accounts.record_login(picked_id)
+                action_label = "Reused live session" if session.reused_session else "Authenticated"
+                state.log("info", f"{action_label} on {context.route_code} (token_captured={bool(session.auth_token)}). Running {mode}...")
 
-            # Hybrid VFS Execution: use visible Playwright UI Booker for `execute` so VFS's own
-            # Angular app fills/saves client data and parks Chrome directly on the live Payment page.
-            if mode == "execute" and context.adapter_key == "vfs" and session.page is not None and applicant_list:
-                ui_booker = VFSUiBooker(
+                # Hybrid VFS Execution: use visible Playwright UI Booker for `execute`
+                if mode == "execute" and context.adapter_key == "vfs" and session.page is not None and applicant_list:
+                    ui_booker = VFSUiBooker(
+                        context,
+                        account,
+                        otp_resolver=resolver,
+                        log_fn=state.log,
+                    )
+                    res_dict = ui_booker.execute_booking(session.page, applicant_list[0])
+                    res_dict["completed_at"] = datetime.now(timezone.utc).isoformat()
+                    with state.lock:
+                        state.last_result = res_dict
+                    return res_dict
+
+                result = executor.run(
                     context,
                     account,
-                    otp_resolver=resolver,
-                    log_fn=state.log,
+                    task,
+                    adapter_kwargs={
+                        "http_client": session.http_client,
+                        "pre_auth_token": session.auth_token,
+                        "pre_auth_cookies": session.cookies,
+                    },
                 )
-                res_dict = ui_booker.execute_booking(session.page, applicant_list[0])
-                res_dict["completed_at"] = datetime.now(timezone.utc).isoformat()
+                if result.status == "STOPPED_BEFORE_PAYMENT":
+                    pay_url = (result.data or {}).get("payment_url")
+                    state.log("success", f"Bringing Chrome tab to front for Payment Handoff ({pay_url or 'live tab'})...")
+                    session.open_payment_handoff(pay_url)
+        except AdapterError as exc:
+            if exc.error_code == "ACCOUNT_RESTRICTED_429001":
+                with state.lock:
+                    state.route_sessions.pop(context.route_code, None)
+                if picked_id is not None:
+                    state.accounts.quarantine_account(picked_id, hours=24, reason=str(exc))
+                no_healthy = not state.accounts.has_healthy_account(context.route_code, role=pool_role)
+                res_dict = {
+                    "status": "FAILED",
+                    "provider_code": context.provider_code,
+                    "route_code": context.route_code,
+                    "operation": mode,
+                    "error_code": "ACCOUNT_RESTRICTED_429001",
+                    "message": str(exc),
+                    "no_healthy_accounts": no_healthy,
+                    "data": {},
+                    "completed_at": datetime.now(timezone.utc).isoformat(),
+                }
                 with state.lock:
                     state.last_result = res_dict
                 return res_dict
+            raise
 
-            result = executor.run(
-                context,
-                account,
-                task,
-                adapter_kwargs={
-                    "http_client": session.http_client,
-                    "pre_auth_token": session.auth_token,
-                    "pre_auth_cookies": session.cookies,
-                },
-            )
-            if result.status == "STOPPED_BEFORE_PAYMENT":
-                pay_url = (result.data or {}).get("payment_url")
-                state.log("success", f"Bringing Chrome tab to front for Payment Handoff ({pay_url or 'live tab'})...")
-                session.open_payment_handoff(pay_url)
-
-        # Invalidate cached token immediately if portal returned 401 ACCOUNT_INVALID
-        if result.error_code == "ACCOUNT_INVALID":
+        # Invalidate cached token immediately if portal returned 401 or 429001
+        if result.error_code in ("ACCOUNT_INVALID", "ACCOUNT_RESTRICTED_429001"):
             with state.lock:
                 state.route_sessions.pop(context.route_code, None)
+        if result.error_code == "ACCOUNT_RESTRICTED_429001" and picked_id is not None:
+            state.accounts.quarantine_account(picked_id, hours=24, reason=result.message or "429001")
 
     res_dict = {
         "status": result.status,
@@ -714,6 +777,60 @@ def sync_route_catalog(route_code: str, req: SyncCatalogRequest) -> dict[str, An
     return {"synced": True, "route_code": route_code, "catalog": catalog}
 
 
+@app.get("/api/accounts")
+def list_portal_accounts(route_code: str | None = None) -> dict[str, Any]:
+    accounts = state.accounts.list_accounts(route_code=route_code)
+    return {"count": len(accounts), "accounts": accounts}
+
+
+@app.post("/api/accounts")
+def create_portal_account(body: AccountCreateRequest) -> dict[str, Any]:
+    if body.role.strip().lower() not in VALID_ROLES:
+        raise HTTPException(status_code=400, detail="role must be 'monitor' or 'booker'.")
+    try:
+        acct = state.accounts.create_account(
+            label=body.label,
+            route_code=body.route_code,
+            role=body.role,
+            username=body.username,
+            password=body.password,
+            proxy_string=body.proxy_string,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    state.log("success", f"Added {acct['role'].upper()} account '{acct['label']}' for {acct['route_code']}.")
+    return {"account": acct}
+
+
+@app.put("/api/accounts/{account_id}")
+def update_portal_account(account_id: int, body: AccountUpdateRequest) -> dict[str, Any]:
+    try:
+        acct = state.accounts.update_account(account_id, body.model_dump(exclude_none=True))
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if not acct:
+        raise HTTPException(status_code=404, detail=f"Account #{account_id} not found.")
+    state.log("info", f"Updated portal account #{account_id} ({acct['label']}).")
+    return {"account": acct}
+
+
+@app.post("/api/accounts/{account_id}/release")
+def release_portal_account(account_id: int) -> dict[str, Any]:
+    acct = state.accounts.release_account(account_id)
+    if not acct:
+        raise HTTPException(status_code=404, detail=f"Account #{account_id} not found.")
+    state.log("info", f"Released portal account #{account_id} ({acct['label']}) from cooldown.")
+    return {"account": acct}
+
+
+@app.delete("/api/accounts/{account_id}")
+def delete_portal_account(account_id: int) -> dict[str, Any]:
+    if not state.accounts.delete_account(account_id):
+        raise HTTPException(status_code=404, detail=f"Account #{account_id} not found.")
+    state.log("info", f"Removed portal account #{account_id}.")
+    return {"deleted": True, "id": account_id}
+
+
 @app.post("/api/poller/start")
 def start_poller(req: PollerStartRequest) -> dict[str, Any]:
     return poller.start(
@@ -833,6 +950,7 @@ def get_status() -> dict[str, Any]:
             "verification_hint": vp.get("operator_hint", ""),
             "clients_count": len(clients),
             "clients": clients,
+            "accounts": state.accounts.list_accounts(),
             "poller": poller.status(),
             "alerts": alerts,
             "unacknowledged_alerts_count": len(unack),

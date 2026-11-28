@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from alamia_automation.capabilities.models import AdapterError
 from alamia_automation.context.portal_context import AccountMaterial, PortalContext
 
 
@@ -134,17 +135,34 @@ class LiveBrowserSession:
             browser_ctx = self._browser.contexts[0] if self._browser.contexts else self._browser.new_context()
             self._close_browser = False
 
-            # Fast path: reuse an already-authenticated tab for this exact route if token is cached
-            if self._cached_auth_token:
-                for existing_page in browser_ctx.pages:
-                    try:
-                        p_url = str(existing_page.url or "")
-                    except Exception:
-                        continue
-                    if p_url.startswith(base_prefix) and "/login" not in p_url:
-                        print(f"[browser-boot] Reusing live authenticated tab: {p_url}", flush=True)
+            # Fast path: reuse an already-authenticated tab for this exact route (even across restarts via sessionStorage JWT!)
+            for existing_page in browser_ctx.pages:
+                try:
+                    p_url = str(existing_page.url or "")
+                except Exception:
+                    continue
+                if p_url.startswith(base_prefix) and "/login" not in p_url:
+                    tok = self._cached_auth_token
+                    if not tok:
+                        try:
+                            tok = existing_page.evaluate(
+                                """() => {
+                                    for (let i = 0; i < sessionStorage.length; i++) {
+                                        const k = sessionStorage.key(i);
+                                        if (k && (k.toLowerCase().includes("jwt") || k.toLowerCase().includes("token"))) {
+                                            const v = (sessionStorage.getItem(k) || "").replace(/^"|"$/g, "");
+                                            if (v.length > 20) return v;
+                                        }
+                                    }
+                                    return "";
+                                }"""
+                            ) or None
+                        except Exception:
+                            tok = None
+                    if tok:
+                        print(f"[browser-boot] Reusing live authenticated tab (zero-login recovery): {p_url}", flush=True)
                         self.page = existing_page
-                        self.auth_token = self._cached_auth_token
+                        self.auth_token = str(tok)
                         self.observed_headers = dict(self._cached_headers)
                         self.cookies = browser_ctx.cookies()
                         self.http_client = PlaywrightFetchHttpClient(self.page, default_headers=self.observed_headers)
@@ -214,6 +232,20 @@ class LiveBrowserSession:
         elapsed = 0
         auto_clicked_at: int | None = None
         while self.auth_token is None and elapsed < deadline_ms:
+            # Immediately abort & quarantine if VFS displays 429001 Access Restricted for User ID
+            try:
+                page_txt = (self.page.evaluate("() => document.body ? document.body.innerText : ''") or "").lower()
+                if "429001" in page_txt or "access restricted for user id" in page_txt:
+                    raise AdapterError(
+                        "ACCOUNT_RESTRICTED_429001",
+                        "VFS restricted this User ID (429001). Quarantining account for 24h.",
+                        retryable=False,
+                    )
+            except AdapterError:
+                raise
+            except Exception:
+                pass
+
             # Automatically click Sign In as soon as Cloudflare Turnstile enables the button
             if auto_clicked_at is None or (elapsed - auto_clicked_at) >= 12000:
                 try:

@@ -136,6 +136,26 @@ class SmartPoller:
             err_code = str(poll_res.get("error_code") or "")
             status = str(poll_res.get("status") or "")
 
+            if err_code == "ACCOUNT_RESTRICTED_429001":
+                self._log("error", f"VFS 429001 User ID restriction on {route_code}. Account quarantined for 24h.")
+                self.alerts.emit(
+                    "ACCOUNT_RESTRICTED_429001",
+                    f"VFS 429001 Account Restricted: {route_code.upper()}",
+                    str(poll_res.get("message") or f"User ID restricted (429001) on {route_code}. Account placed in 24h cooldown."),
+                    severity="critical",
+                    route_code=route_code,
+                    audible=True,
+                )
+                if poll_res.get("no_healthy_accounts"):
+                    with self._lock:
+                        self.route_states[route_code] = {
+                            "state": "PAUSED_SESSION_EXPIRED",
+                            "message": "All accounts in 429001 cooldown. Add another account or wait 24h.",
+                            "backoff_factor": 1,
+                            "updated_at": datetime.now(timezone.utc).isoformat(),
+                        }
+                continue
+
             if err_code == "ACCOUNT_INVALID":
                 with self._lock:
                     self.route_states[route_code] = {
