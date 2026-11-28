@@ -117,6 +117,11 @@ def run_tests() -> int:
         assert len(alerts.list_alerts(unacknowledged_only=True)) == 0
         print("[PASS] 401 isolated pause + SESSION_EXPIRED / AWAITING_PAYMENT alerts + acknowledge_all verified")
 
+        # 7. Verify opportunistic URN pre-warming stores prewarmed_urn (ARMED) when no slots are open yet
+        reopened.set_prewarmed_urn(first_id, "URN-PREWARM-999")
+        assert reopened.get_client(first_id)["prewarmed_urn"] == "URN-PREWARM-999"
+        print("[PASS] SQLite prewarmed_urn persistence (ARMED state) verified")
+
     print("\nALL P3.5 QUEUE, ALERT & SMART POLLER TESTS PASSED (100%).")
     return 0
 

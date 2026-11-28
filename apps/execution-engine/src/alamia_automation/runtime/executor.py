@@ -55,6 +55,18 @@ class TaskExecutor:
                     if operation in ("monitor", "discover"):
                         return adapter.discover(task)
 
+                    if operation == "prewarm":
+                        prewarm_fn = getattr(adapter, "prewarm", None)
+                        if not callable(prewarm_fn):
+                            return OperationResult(
+                                status="COMPLETED",
+                                provider_code=context.provider_code,
+                                route_code=context.route_code,
+                                operation="prewarm",
+                                data={"armed": False, "reason": "prewarm_not_supported"},
+                            )
+                        return prewarm_fn(task)
+
                     if operation == "execute":
                         result = adapter.execute(task)
                         if result.status == "COMPLETED" and not adapter.verify(task, result):
@@ -71,12 +83,17 @@ class TaskExecutor:
                     raise UnsupportedCapabilityError(context.adapter_key, operation)
 
                 except PaymentCheckpointStopError as stop_exc:
+                    stop_data: dict[str, Any] = {"reference_number": stop_exc.reference_number}
+                    if stop_exc.payment_url:
+                        stop_data["payment_url"] = stop_exc.payment_url
+                    if stop_exc.payment_payload:
+                        stop_data["payment_payload"] = stop_exc.payment_payload
                     return OperationResult(
                         status="STOPPED_BEFORE_PAYMENT",
                         provider_code=context.provider_code,
                         route_code=context.route_code,
                         operation=operation,
-                        data={"reference_number": stop_exc.reference_number},
+                        data=stop_data,
                         error_code=stop_exc.error_code,
                         message=str(stop_exc),
                     )

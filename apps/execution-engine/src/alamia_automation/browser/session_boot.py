@@ -206,13 +206,26 @@ class LiveBrowserSession:
             if email_loc.is_visible(timeout=3000):
                 email_loc.fill(self.account.username)
             pwd_loc.fill(self.account.password)
-            print("[browser-boot] Credentials pre-filled. Complete Turnstile & click Sign In...", flush=True)
+            print("[browser-boot] Credentials pre-filled. Watching Sign In button to auto-submit once Turnstile passes...", flush=True)
         except Exception:
             print("[browser-boot] Login form took longer than expected; waiting for manual Sign In...", flush=True)
 
         deadline_ms = self.login_timeout_seconds * 1000
         elapsed = 0
+        auto_clicked_at: int | None = None
         while self.auth_token is None and elapsed < deadline_ms:
+            # Automatically click Sign In as soon as Cloudflare Turnstile enables the button
+            if auto_clicked_at is None or (elapsed - auto_clicked_at) >= 12000:
+                try:
+                    sign_in_btn = self.page.locator(
+                        'button:has-text("Sign In"), button[type="submit"]'
+                    ).first
+                    if sign_in_btn.is_visible(timeout=200) and sign_in_btn.is_enabled(timeout=200):
+                        sign_in_btn.click()
+                        auto_clicked_at = elapsed
+                        print("[browser-boot] Sign In button enabled — auto-clicked Sign In.", flush=True)
+                except Exception:
+                    pass
             self.page.wait_for_timeout(500)
             elapsed += 500
 
@@ -223,6 +236,17 @@ class LiveBrowserSession:
         self.cookies = browser_ctx.cookies()
         self.http_client = PlaywrightFetchHttpClient(self.page, default_headers=self.observed_headers)
         return self
+
+    def open_payment_handoff(self, payment_url: str | None = None) -> None:
+        """Bring the live Chrome tab to front and navigate to the payment gateway URL if provided."""
+        if not self.page:
+            return
+        try:
+            self.page.bring_to_front()
+            if payment_url:
+                self.page.goto(payment_url, wait_until="domcontentloaded", timeout=30000)
+        except Exception:
+            pass
 
     def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
         try:

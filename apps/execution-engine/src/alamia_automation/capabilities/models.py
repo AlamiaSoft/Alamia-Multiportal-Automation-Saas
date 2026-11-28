@@ -42,10 +42,18 @@ class OtpRetrievalTimeoutError(AdapterError):
 class PaymentCheckpointStopError(AdapterError):
     """Raised intentionally when workflow reaches an irreversible payment checkpoint."""
 
-    def __init__(self, reference_number: str | None = None) -> None:
+    def __init__(
+        self,
+        reference_number: str | None = None,
+        *,
+        payment_url: str | None = None,
+        payment_payload: dict[str, Any] | None = None,
+    ) -> None:
         msg = f"Stopped cleanly before payment checkpoint (ref={reference_number or 'pending'})."
         super().__init__("HITL_REQUIRED", msg, retryable=False)
         self.reference_number = reference_number
+        self.payment_url = payment_url
+        self.payment_payload = dict(payment_payload or {})
 
 
 @dataclass(frozen=True)

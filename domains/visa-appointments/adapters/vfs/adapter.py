@@ -175,13 +175,34 @@ class VFSAdapter(AutomationAdapter):
             evidence={"checked_targets": len(findings), "route_code": self.context.route_code},
         )
 
-    def execute(self, task: dict[str, Any]) -> OperationResult:
+    @staticmethod
+    def _format_applicant(raw: dict[str, Any]) -> dict[str, Any]:
+        """Map normalized CSV/SQLite client record to VFS Lift API applicantList payload."""
+        if "firstName" in raw and "passportNumber" in raw:
+            return dict(raw)
+        gender_map = {"M": 1, "MALE": 1, "F": 2, "FEMALE": 2}
+        raw_gender = str(raw.get("gender", "M")).strip().upper()
+        return {
+            "firstName": str(raw.get("firstname", "")).strip(),
+            "lastName": str(raw.get("surname", "")).strip(),
+            "gender": gender_map.get(raw_gender, 1),
+            "dateOfBirth": str(raw.get("dateofbirth", "")).strip(),
+            "nationalityCode": str(raw.get("nationality", "PK")).strip().upper(),
+            "passportNumber": str(raw.get("passportnumber", "")).strip(),
+            "passportExpirtyDate": str(raw.get("passport_expiry", "")).strip(),
+            "emailId": str(raw.get("email", "")).strip(),
+            "dialCode": str(raw.get("phone_prefix", "+92")).strip().lstrip("+"),
+            "contactNumber": str(raw.get("phone_number", "")).strip(),
+        }
+
+    def prewarm(self, task: dict[str, Any]) -> OperationResult:
+        """Opportunistically pre-register applicant URN + fees before a slot drops."""
         rc = self.context.route_config
         target = (task.get("service_targets") or [{}])[0]
         vac_code = target.get("location_code") or (rc.get("vac_codes") or [""])[0]
         cat_code = target.get("category_code") or rc.get("default_category_code", "")
+        formatted_applicants = [self._format_applicant(a) for a in (task.get("applicant_list") or [])]
 
-        # 1. Register applicant(s) to obtain URN
         app_status, app_body = self._post(
             "/appointment/applicants",
             {
@@ -191,16 +212,18 @@ class VFSAdapter(AutomationAdapter):
                 "visaCategoryCode": cat_code,
                 "languageCode": rc.get("language_code", "en-US"),
                 "loginUser": self.account.username,
-                "applicantList": task.get("applicant_list") or [],
+                "applicantList": formatted_applicants,
             },
         )
-        if app_status == 409:
-            raise AdapterError("PORTAL_SCHEMA_DRIFT", "Applicant registration returned 409 conflict.", retryable=True)
-        urn = app_body.get("urn")
-        if not urn:
-            raise AdapterError("PORTAL_SCHEMA_DRIFT", "VFS /appointment/applicants did not return URN.", retryable=False)
-
-        # 2. Fetch fees
+        if app_status == 409 or not app_body.get("urn"):
+            return OperationResult(
+                status="COMPLETED",
+                provider_code=self.context.provider_code,
+                route_code=self.context.route_code,
+                operation="prewarm",
+                data={"armed": False, "reason": f"http_{app_status}_or_no_urn"},
+            )
+        urn = str(app_body["urn"])
         self._post(
             "/appointment/fees",
             {
@@ -212,6 +235,54 @@ class VFSAdapter(AutomationAdapter):
                 "urn": urn,
             },
         )
+        return OperationResult(
+            status="COMPLETED",
+            provider_code=self.context.provider_code,
+            route_code=self.context.route_code,
+            operation="prewarm",
+            data={"armed": True, "urn": urn},
+        )
+
+    def execute(self, task: dict[str, Any]) -> OperationResult:
+        rc = self.context.route_config
+        target = (task.get("service_targets") or [{}])[0]
+        vac_code = target.get("location_code") or (rc.get("vac_codes") or [""])[0]
+        cat_code = target.get("category_code") or rc.get("default_category_code", "")
+
+        urn = str(task.get("prewarmed_urn") or "").strip()
+        if not urn:
+            formatted_applicants = [self._format_applicant(a) for a in (task.get("applicant_list") or [])]
+            # 1. Register applicant(s) to obtain URN
+            app_status, app_body = self._post(
+                "/appointment/applicants",
+                {
+                    "countryCode": rc["country_code"],
+                    "missionCode": rc["mission_code"],
+                    "centerCode": vac_code,
+                    "visaCategoryCode": cat_code,
+                    "languageCode": rc.get("language_code", "en-US"),
+                    "loginUser": self.account.username,
+                    "applicantList": formatted_applicants,
+                },
+            )
+            if app_status == 409:
+                raise AdapterError("PORTAL_SCHEMA_DRIFT", "Applicant registration returned 409 conflict.", retryable=True)
+            urn = str(app_body.get("urn") or "").strip()
+            if not urn:
+                raise AdapterError("PORTAL_SCHEMA_DRIFT", "VFS /appointment/applicants did not return URN.", retryable=False)
+
+            # 2. Fetch fees
+            self._post(
+                "/appointment/fees",
+                {
+                    "countryCode": rc["country_code"],
+                    "missionCode": rc["mission_code"],
+                    "centerCode": vac_code,
+                    "languageCode": rc.get("language_code", "en-US"),
+                    "loginUser": self.account.username,
+                    "urn": urn,
+                },
+            )
 
         # 3-5. Optional OTP stage (enabled on Japan/Austria; skipped on Netherlands where otp_policy.enabled=False)
         otp_source = "not_required"
@@ -292,8 +363,20 @@ class VFSAdapter(AutomationAdapter):
             },
         )
         ref_no = sched_body.get("RequestRefNo")
+        payment_url = sched_body.get("paymentUrl") or sched_body.get("PaymentUrl") or sched_body.get("redirectUrl")
+        if not payment_url and sched_body.get("IsPaymentRequired") and sched_body.get("DigitalSignature"):
+            payment_url = f"{self.context.base_url.rstrip('/')}/payment"
         if task.get("stop_before_payment", True) or sched_body.get("IsPaymentRequired"):
-            raise PaymentCheckpointStopError(reference_number=ref_no)
+            raise PaymentCheckpointStopError(
+                reference_number=ref_no,
+                payment_url=payment_url,
+                payment_payload={
+                    "RequestRefNo": ref_no,
+                    "DigitalSignature": sched_body.get("DigitalSignature"),
+                    "IsPG2Enabled": sched_body.get("IsPG2Enabled"),
+                    "TokenExpiryDate": sched_body.get("TokenExpiryDate"),
+                },
+            )
 
         return OperationResult(
             status="COMPLETED",

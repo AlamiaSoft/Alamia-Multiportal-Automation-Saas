@@ -65,6 +65,7 @@ class ClientQueueStore:
                     date_to TEXT NOT NULL DEFAULT '',
                     priority INTEGER NOT NULL DEFAULT 100,
                     status TEXT NOT NULL DEFAULT 'QUEUED',
+                    prewarmed_urn TEXT NOT NULL DEFAULT '',
                     reference_number TEXT NOT NULL DEFAULT '',
                     last_error TEXT NOT NULL DEFAULT '',
                     created_at TEXT NOT NULL,
@@ -72,6 +73,10 @@ class ClientQueueStore:
                 )
                 """
             )
+            # Safe schema upgrade for existing local SQLite databases
+            cols = {row["name"] for row in conn.execute("PRAGMA table_info(clients)").fetchall()}
+            if "prewarmed_urn" not in cols:
+                conn.execute("ALTER TABLE clients ADD COLUMN prewarmed_urn TEXT NOT NULL DEFAULT ''")
             conn.execute(
                 """
                 CREATE UNIQUE INDEX IF NOT EXISTS idx_clients_passport_route
@@ -210,6 +215,16 @@ class ClientQueueStore:
             conn.commit()
             row = conn.execute("SELECT * FROM clients WHERE id = ?", (client_id,)).fetchone()
         return dict(row) if row else None
+
+    def set_prewarmed_urn(self, client_id: int, urn: str) -> None:
+        """Persist a pre-registered VFS URN so slot-drop booking skips /applicants and /fees."""
+        now = _utc_now()
+        with self._lock, self._connect() as conn:
+            conn.execute(
+                "UPDATE clients SET prewarmed_urn = ?, updated_at = ? WHERE id = ?",
+                (urn.strip(), now, client_id),
+            )
+            conn.commit()
 
     def lock_client_for_booking(self, client_id: int) -> bool:
         """Atomically transition a QUEUED client to BOOKING to prevent duplicate bookings."""

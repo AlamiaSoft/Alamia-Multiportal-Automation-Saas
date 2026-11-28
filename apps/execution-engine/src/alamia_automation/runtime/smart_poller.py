@@ -24,13 +24,16 @@ class SmartPoller:
         poll_fn: Callable[[dict[str, Any], list[dict[str, Any]], str | None], dict[str, Any]],
         book_fn: Callable[[dict[str, Any], dict[str, Any], str | None], dict[str, Any]],
         log_fn: Callable[[str, str], None],
+        prewarm_fn: Callable[[dict[str, Any], dict[str, Any], str | None], dict[str, Any]] | None = None,
     ) -> None:
         self.store = store
         self.alerts = alerts
         self._routes_provider = routes_provider
         self._poll_fn = poll_fn
         self._book_fn = book_fn
+        self._prewarm_fn = prewarm_fn
         self._log = log_fn
+        self._prewarm_attempted_clients: set[int] = set()
 
         self._lock = threading.RLock()
         self._stop_event = threading.Event()
@@ -174,12 +177,19 @@ class SmartPoller:
 
             findings = (poll_res.get("data") or {}).get("findings") or []
             for f in findings:
-                if not f.get("available"):
-                    continue
-                slots_found += 1
                 vac_code = str(f.get("vac_code") or f.get("vac_id") or "")
                 cat_code = str(f.get("category_code") or f.get("app_type") or "")
                 earliest = str(f.get("earliest_date") or "")
+                if not f.get("available"):
+                    sc = f.get("status_code")
+                    sc_txt = f" (HTTP {sc})" if sc else ""
+                    self._log("info", f"{route_code} | {vac_code} ({cat_code}): No slots available{sc_txt}.")
+                    continue
+                slots_found += 1
+                self._log(
+                    "success",
+                    f"{route_code} | {vac_code} ({cat_code}): SLOT OPEN! Earliest={earliest or 'available'} (count={f.get('slots_count', 1)})",
+                )
 
                 matched = self.store.find_matching_client(
                     route_code, vac_code, cat_code, earliest_date=earliest or None
@@ -241,6 +251,32 @@ class SmartPoller:
                     err_msg = str(book_res.get("message") or book_res.get("error_code") or "Booking failed")
                     self.store.update_status(matched["id"], "FAILED", last_error=err_msg)
                     self._log("error", f"Booking failed for client #{matched['id']}: {err_msg}")
+
+            # Opportunistic URN pre-warming for top QUEUED client when session is healthy & no slots dropped yet
+            if self._prewarm_fn and status == "COMPLETED" and slots_found == 0:
+                top_client = route_targets[0]["clients"][0] if route_targets and route_targets[0].get("clients") else None
+                if (
+                    top_client
+                    and not top_client.get("prewarmed_urn")
+                    and top_client["id"] not in self._prewarm_attempted_clients
+                ):
+                    self._prewarm_attempted_clients.add(top_client["id"])
+                    try:
+                        pw_res = self._prewarm_fn(route_entry, top_client, self.cdp_url)
+                        pw_data = pw_res.get("data") or {}
+                        if pw_data.get("armed") and pw_data.get("urn"):
+                            self.store.set_prewarmed_urn(top_client["id"], str(pw_data["urn"]))
+                            self._log(
+                                "success",
+                                f"Pre-warmed URN for {top_client['firstname']} {top_client['surname']} on {route_code} (ARMED for <1s strike).",
+                            )
+                        else:
+                            self._log(
+                                "info",
+                                f"Pre-warm deferred on {route_code} ({pw_data.get('reason', 'not_armed')}); will submit applicant JSON on slot drop.",
+                            )
+                    except Exception as exc:
+                        self._log("info", f"Pre-warm skipped on {route_code}: {exc}")
 
         with self._lock:
             self.cycles_completed += 1

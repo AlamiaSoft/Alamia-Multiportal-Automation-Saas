@@ -315,7 +315,10 @@
                   <span class="tag accent">${(c.route_code || "—").toUpperCase()}</span>
                   <div style="font-size:11px;color:#94a3b8;margin-top:2px;">${c.location_code || "Default"} / ${c.category_code || "Default"}</div>
                 </td>
-                <td><span class="tag ${statusTagClass(c.status)}">${c.status}</span></td>
+                <td>
+                  <span class="tag ${statusTagClass(c.status)}">${c.status}</span>
+                  ${c.prewarmed_urn ? '<span class="tag ok" style="margin-left:4px;">ARMED</span>' : ''}
+                </td>
                 <td style="font-size:11px;color:#cbd5e1;">${c.reference_number || "—"}</td>
                 <td>
                   <div style="display:flex;gap:4px;flex-wrap:wrap;">

@@ -287,11 +287,16 @@ def _execute_portal_operation(
     resolver = CompositeOtpResolver(providers)
     executor = TaskExecutor(registry=registry, otp_resolver=resolver)
 
+    prewarmed_urn = ""
+    if applicant_list and isinstance(applicant_list[0], dict):
+        prewarmed_urn = str(applicant_list[0].get("prewarmed_urn") or "").strip()
+
     task = {
         "operation": mode,
         "stop_before_payment": True,
         "service_targets": service_targets,
         "applicant_list": applicant_list,
+        "prewarmed_urn": prewarmed_urn,
     }
 
     cdp_target = _resolve_cdp_url(cdp_url)
@@ -331,6 +336,10 @@ def _execute_portal_operation(
                     "pre_auth_cookies": session.cookies,
                 },
             )
+            if result.status == "STOPPED_BEFORE_PAYMENT":
+                pay_url = (result.data or {}).get("payment_url")
+                state.log("success", f"Bringing Chrome tab to front for Payment Handoff ({pay_url or 'live tab'})...")
+                session.open_payment_handoff(pay_url)
 
         # Invalidate cached token immediately if portal returned 401 ACCOUNT_INVALID
         if result.error_code == "ACCOUNT_INVALID":
@@ -386,12 +395,34 @@ def _poller_book_fn(route_entry: dict[str, Any], client: dict[str, Any], cdp_url
     )
 
 
+def _poller_prewarm_fn(route_entry: dict[str, Any], client: dict[str, Any], cdp_url: str | None) -> dict[str, Any]:
+    rc = route_entry["raw"].get("route_config") or {}
+    default_vac = (rc.get("vac_codes") or [""])[0]
+    default_cat = rc.get("default_category_code", "")
+    loc = client.get("location_code") or default_vac
+    cat = client.get("category_code") or default_cat
+    targets = [{
+        "service_code": f"{loc}:{cat}",
+        "location_code": loc,
+        "category_code": cat,
+    }]
+    return _execute_portal_operation(
+        route_entry,
+        mode="prewarm",
+        service_targets=targets,
+        applicant_list=[client],
+        cdp_url=cdp_url,
+        headless=False,
+    )
+
+
 poller = SmartPoller(
     store=state.store,
     alerts=state.alerts,
     routes_provider=discover_routes,
     poll_fn=_poller_poll_fn,
     book_fn=_poller_book_fn,
+    prewarm_fn=_poller_prewarm_fn,
     log_fn=state.log,
 )
 
