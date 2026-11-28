@@ -89,7 +89,10 @@
       <section class="card">
         <div class="card-head">
           <h2>1. Persistent Client Queue (SQLite)</h2>
-          <a class="btn-link btn-ghost" href="/api/clients/template" download="alamia-clients-template.csv">Download Sample CSV</a>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-ghost" type="button" onclick="openAddModal()">+ Add Client</button>
+            <a class="btn-link btn-ghost" href="/api/clients/template" download="alamia-clients-template.csv">Download Sample CSV</a>
+          </div>
         </div>
         <div>
           <label for="client-file">Import client roster (.csv from Excel or .json — saved locally across restarts)</label>
@@ -131,7 +134,10 @@
 
       <!-- One-Shot Manual Controls -->
       <section class="card">
-        <h2>3. Manual Route Check / Single Run</h2>
+        <div class="card-head">
+          <h2>3. Manual Route Check / Single Run</h2>
+          <button id="btn-sync-catalog" class="btn-ghost" type="button">Sync Live Catalog</button>
+        </div>
         <div class="grid-2">
           <div>
             <label for="route-select">Portal Route</label>
@@ -154,7 +160,7 @@
     <div style="display:flex;flex-direction:column;gap:18px;">
       <section id="hitl-box" class="hitl-box">
         <strong style="color:#fcd34d;font-size:12px;">MANUAL OTP REQUIRED</strong>
-        <p style="font-size:12px;color:#fde68a;">Enter the verification code received by email/SMS, or click Regenerate OTP if not received:</p>
+        <p id="hitl-otp-hint" style="font-size:12px;color:#fde68a;">Enter the verification code received by email/SMS, or click Regenerate OTP if not received:</p>
         <div class="btn-row">
           <input id="hitl-otp-input" type="text" placeholder="6-digit OTP code" />
           <button id="btn-submit-otp" class="btn-warn" type="button" style="flex:0 0 110px;">Submit OTP</button>
@@ -179,11 +185,11 @@
     </div>
   </main>
 
-  <!-- Edit Client Modal -->
+  <!-- Add / Edit Client Modal with Cascading Route -> Center -> Category -> Sub-Category Dropdowns -->
   <div id="edit-modal" class="modal-backdrop">
     <div class="modal-card">
       <div class="card-head">
-        <h2>Edit Client Details</h2>
+        <h2 id="edit-modal-title">Edit Client Details</h2>
         <button class="btn-ghost btn-xs" type="button" onclick="closeEditModal()">Close</button>
       </div>
       <input type="hidden" id="edit-id" />
@@ -198,15 +204,28 @@
         <div><label>Email</label><input id="edit-email" type="text" /></div>
         <div><label>Phone Prefix</label><input id="edit-prefix" type="text" /></div>
         <div><label>Phone Number</label><input id="edit-phone" type="text" /></div>
-        <div><label>Route Code</label><input id="edit-route" type="text" /></div>
-        <div><label>VAC / Location Code</label><input id="edit-location" type="text" /></div>
-        <div><label>Category Code</label><input id="edit-category" type="text" /></div>
-        <div><label>Priority</label><input id="edit-priority" type="number" /></div>
+        <div>
+          <label>Country / Portal Route</label>
+          <select id="edit-route" onchange="populateCenterDropdown()"></select>
+        </div>
+        <div>
+          <label>Visa Center</label>
+          <select id="edit-location" onchange="populateCategoryDropdown()"></select>
+        </div>
+        <div>
+          <label>Appointment Category</label>
+          <select id="edit-category" onchange="populateSubCategoryDropdown()"></select>
+        </div>
+        <div>
+          <label>Sub-Category</label>
+          <select id="edit-subcategory"></select>
+        </div>
         <div><label>Date From (YYYY-MM-DD)</label><input id="edit-date-from" type="text" /></div>
         <div><label>Date To (YYYY-MM-DD)</label><input id="edit-date-to" type="text" /></div>
+        <div><label>Priority (lower = first)</label><input id="edit-priority" type="number" value="100" /></div>
       </div>
       <div class="btn-row">
-        <button class="btn-success" type="button" onclick="saveClientEdits()">Save Changes</button>
+        <button class="btn-success" type="button" onclick="saveClientEdits()">Save Client</button>
         <button class="btn-ghost" type="button" onclick="closeEditModal()">Cancel</button>
       </div>
     </div>
@@ -327,9 +346,94 @@
       return "";
     }
 
+    function populateRouteDropdown(selectedRoute) {
+      const sel = document.getElementById("edit-route");
+      sel.innerHTML = routesCache.map(r =>
+        `<option value="${r.route_code}">${r.route_code.toUpperCase()} (${r.origin_region} -> ${r.destination_region})</option>`
+      ).join("");
+      if (selectedRoute && routesCache.some(r => r.route_code === selectedRoute)) {
+        sel.value = selectedRoute;
+      }
+      populateCenterDropdown();
+    }
+
+    function populateCenterDropdown(selectedLoc, selectedCat, selectedSub) {
+      const routeCode = document.getElementById("edit-route").value;
+      const route = routesCache.find(r => r.route_code === routeCode);
+      const centers = (route && route.catalog && route.catalog.centers) || [];
+      const sel = document.getElementById("edit-location");
+      const opts = centers.map(c => `<option value="${c.code}">${c.name} (${c.code})</option>`);
+      if (selectedLoc && !centers.some(c => c.code === selectedLoc)) {
+        opts.unshift(`<option value="${selectedLoc}">${selectedLoc}</option>`);
+      }
+      if (!opts.length) opts.push(`<option value="">Default</option>`);
+      sel.innerHTML = opts.join("");
+      if (selectedLoc) sel.value = selectedLoc;
+      populateCategoryDropdown(selectedCat, selectedSub);
+    }
+
+    function populateCategoryDropdown(selectedCat, selectedSub) {
+      const routeCode = document.getElementById("edit-route").value;
+      const locCode = document.getElementById("edit-location").value;
+      const route = routesCache.find(r => r.route_code === routeCode);
+      const centers = (route && route.catalog && route.catalog.centers) || [];
+      const center = centers.find(c => c.code === locCode) || centers[0];
+      const cats = (center && center.categories) || [];
+      const sel = document.getElementById("edit-category");
+      const opts = cats.map(c => `<option value="${c.code}">${c.name} (${c.code})</option>`);
+      if (selectedCat && !cats.some(c => c.code === selectedCat)) {
+        opts.unshift(`<option value="${selectedCat}">${selectedCat}</option>`);
+      }
+      if (!opts.length) opts.push(`<option value="">Default</option>`);
+      sel.innerHTML = opts.join("");
+      if (selectedCat) sel.value = selectedCat;
+      populateSubCategoryDropdown(selectedSub);
+    }
+
+    function populateSubCategoryDropdown(selectedSub) {
+      const routeCode = document.getElementById("edit-route").value;
+      const locCode = document.getElementById("edit-location").value;
+      const catCode = document.getElementById("edit-category").value;
+      const route = routesCache.find(r => r.route_code === routeCode);
+      const centers = (route && route.catalog && route.catalog.centers) || [];
+      const center = centers.find(c => c.code === locCode) || centers[0];
+      const cat = ((center && center.categories) || []).find(x => x.code === catCode);
+      const subs = (cat && cat.subcategories) || [];
+      const sel = document.getElementById("edit-subcategory");
+      const opts = [`<option value="">(Any / Default)</option>`].concat(
+        subs.map(s => `<option value="${s.code}">${s.name} (${s.code})</option>`)
+      );
+      if (selectedSub && !subs.some(s => s.code === selectedSub)) {
+        opts.push(`<option value="${selectedSub}">${selectedSub}</option>`);
+      }
+      sel.innerHTML = opts.join("");
+      if (selectedSub) sel.value = selectedSub;
+    }
+
+    function openAddModal() {
+      document.getElementById("edit-modal-title").textContent = "Add New Client";
+      document.getElementById("edit-id").value = "";
+      document.getElementById("edit-firstname").value = "";
+      document.getElementById("edit-surname").value = "";
+      document.getElementById("edit-dob").value = "";
+      document.getElementById("edit-gender").value = "M";
+      document.getElementById("edit-nationality").value = "PK";
+      document.getElementById("edit-passport").value = "";
+      document.getElementById("edit-expiry").value = "";
+      document.getElementById("edit-email").value = "";
+      document.getElementById("edit-prefix").value = "+92";
+      document.getElementById("edit-phone").value = "";
+      document.getElementById("edit-priority").value = "100";
+      document.getElementById("edit-date-from").value = "";
+      document.getElementById("edit-date-to").value = "";
+      populateRouteDropdown(document.getElementById("route-select").value || "vfs-pk-jp");
+      document.getElementById("edit-modal").classList.add("visible");
+    }
+
     function openEditModal(id) {
       const c = clientsCache.find(x => x.id === id);
       if (!c) return;
+      document.getElementById("edit-modal-title").textContent = `Edit Client #${c.id}`;
       document.getElementById("edit-id").value = c.id;
       document.getElementById("edit-firstname").value = c.firstname || "";
       document.getElementById("edit-surname").value = c.surname || "";
@@ -341,12 +445,11 @@
       document.getElementById("edit-email").value = c.email || "";
       document.getElementById("edit-prefix").value = c.phone_prefix || "+92";
       document.getElementById("edit-phone").value = c.phone_number || "";
-      document.getElementById("edit-route").value = c.route_code || "";
-      document.getElementById("edit-location").value = c.location_code || "";
-      document.getElementById("edit-category").value = c.category_code || "";
       document.getElementById("edit-priority").value = c.priority || 100;
       document.getElementById("edit-date-from").value = c.date_from || "";
       document.getElementById("edit-date-to").value = c.date_to || "";
+      populateRouteDropdown(c.route_code || "vfs-pk-jp");
+      populateCenterDropdown(c.location_code || "", c.category_code || "", c.sub_category_code || "");
       document.getElementById("edit-modal").classList.add("visible");
     }
 
@@ -360,28 +463,31 @@
         firstname: document.getElementById("edit-firstname").value.trim(),
         surname: document.getElementById("edit-surname").value.trim(),
         dateofbirth: document.getElementById("edit-dob").value.trim(),
-        gender: document.getElementById("edit-gender").value.trim(),
-        nationality: document.getElementById("edit-nationality").value.trim(),
+        gender: document.getElementById("edit-gender").value.trim() || "M",
+        nationality: document.getElementById("edit-nationality").value.trim() || "PK",
         passportnumber: document.getElementById("edit-passport").value.trim(),
         passport_expiry: document.getElementById("edit-expiry").value.trim(),
         email: document.getElementById("edit-email").value.trim(),
-        phone_prefix: document.getElementById("edit-prefix").value.trim(),
+        phone_prefix: document.getElementById("edit-prefix").value.trim() || "+92",
         phone_number: document.getElementById("edit-phone").value.trim(),
-        route_code: document.getElementById("edit-route").value.trim(),
-        location_code: document.getElementById("edit-location").value.trim(),
-        category_code: document.getElementById("edit-category").value.trim(),
+        route_code: document.getElementById("edit-route").value,
+        location_code: document.getElementById("edit-location").value,
+        category_code: document.getElementById("edit-category").value,
+        sub_category_code: document.getElementById("edit-subcategory").value,
         priority: Number(document.getElementById("edit-priority").value) || 100,
         date_from: document.getElementById("edit-date-from").value.trim(),
         date_to: document.getElementById("edit-date-to").value.trim()
       };
-      const res = await fetch(`/api/clients/${id}`, {
-        method: "PUT",
+      const url = id ? `/api/clients/${id}` : "/api/clients";
+      const method = id ? "PUT" : "POST";
+      const res = await fetch(url, {
+        method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
       if (!res.ok) {
         const d = await res.json();
-        alert(d.detail || "Failed to save client edits");
+        alert(d.detail || "Failed to save client");
         return;
       }
       closeEditModal();
@@ -413,7 +519,7 @@
                 </td>
                 <td>
                   <span class="tag accent">${(c.route_code || "—").toUpperCase()}</span>
-                  <div style="font-size:11px;color:#94a3b8;margin-top:2px;">${c.location_code || "Default"} / ${c.category_code || "Default"}</div>
+                  <div style="font-size:11px;color:#94a3b8;margin-top:2px;">${c.location_code || "Default"} / ${c.category_code || "Default"}${c.sub_category_code ? " / " + c.sub_category_code : ""}</div>
                 </td>
                 <td>
                   <span class="tag ${statusTagClass(c.status)}">${c.status}</span>
@@ -550,6 +656,32 @@
       pollStatus();
     }
 
+    document.getElementById("btn-sync-catalog").addEventListener("click", async () => {
+      const btn = document.getElementById("btn-sync-catalog");
+      const route_code = document.getElementById("route-select").value;
+      const cdp_url = document.getElementById("cdp-input").value.trim() || null;
+      btn.disabled = true;
+      btn.textContent = "Syncing...";
+      try {
+        const res = await fetch(`/api/routes/${encodeURIComponent(route_code)}/sync-catalog`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cdp_url })
+        });
+        const d = await res.json();
+        if (!res.ok) {
+          alert(d.detail || "Catalog sync failed");
+        } else {
+          await loadRoutes();
+          alert(`Synced ${(d.catalog.centers || []).length} center(s) for ${route_code.toUpperCase()}!`);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sync Live Catalog";
+      }
+      pollStatus();
+    });
+
     document.getElementById("btn-monitor").addEventListener("click", () => triggerRun("monitor"));
     document.getElementById("btn-execute").addEventListener("click", () => triggerRun("execute"));
     document.getElementById("btn-cancel").addEventListener("click", async () => {
@@ -598,6 +730,9 @@
       document.getElementById("btn-execute").disabled = st.running;
       document.getElementById("btn-cancel").style.display = st.running ? "inline-flex" : "none";
       document.getElementById("hitl-box").classList.toggle("visible", Boolean(st.hitl_otp_needed));
+      if (st.verification_hint) {
+        document.getElementById("hitl-otp-hint").textContent = st.verification_hint;
+      }
 
       // Handle unacknowledged audible alerts
       const unack = (st.alerts || []).filter(a => !a.acknowledged);

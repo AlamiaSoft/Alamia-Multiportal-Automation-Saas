@@ -1,10 +1,12 @@
-"""Visible Playwright UI Booking Engine for VFS Global Angular Material portals.
+"""Playbook-Driven, Country-Agnostic Playwright UI Booking Engine for VFS Global portals.
 
-Hybrid Architecture:
-- Monitoring (`monitor`) runs via 1-second in-browser API (`CheckIsSlotAvailable`).
-- Execution (`execute`) drives the actual live VFS Angular UI inside the authenticated
-  Chrome tab (`Start New Booking` -> dropdowns -> fill client details -> Save -> OTP ->
-  pick earliest slot -> Pay Online -> STOP directly on the live Payment Gateway screen).
+Architecture:
+- ONE shared `VFSUiBooker` serves all VFS countries (Japan, Netherlands, Austria, etc.).
+- Step sequence is read dynamically from `route_config.workflow_steps` (the executable
+  counterpart to `domains/visa-appointments/docs/country-workflows/*.md`).
+- Dropdown selections (Center -> Appointment Category -> Sub-Category) are strictly driven
+  by the client record + `route_config.catalog` (failing cleanly with CATALOG_OPTION_NOT_FOUND
+  if an explicitly requested category/sub-category is missing).
 """
 
 from __future__ import annotations
@@ -14,6 +16,17 @@ from datetime import datetime, timezone
 from typing import Any, Callable
 
 from alamia_automation.context.portal_context import AccountMaterial, PortalContext
+
+DEFAULT_VFS_WORKFLOW_STEPS = [
+    "start_new_booking",
+    "select_appointment_details",
+    "fill_and_save_applicants",
+    "summary_continue",
+    "verify_otp",
+    "select_date_and_slot",
+    "skip_services",
+    "review_and_pay_online",
+]
 
 
 def _to_vfs_date(raw_date: str) -> str:
@@ -25,7 +38,7 @@ def _to_vfs_date(raw_date: str) -> str:
 
 
 class VFSUiBooker:
-    """Drives VFS Global's live Angular Material booking wizard up to the Payment Gateway."""
+    """Country-agnostic Playwright VFS wizard runner driven by route.json playbooks."""
 
     def __init__(
         self,
@@ -40,8 +53,58 @@ class VFSUiBooker:
         self.otp_resolver = otp_resolver
         self._log = log_fn or (lambda _lvl, _msg: None)
 
-    def _select_dropdown(self, page: Any, index: int, preferred_text: str = "", *, exact: bool = False) -> bool:
+    def _resolve_catalog_labels(self, client: dict[str, Any]) -> tuple[str, str, str]:
+        """Resolve client (location_code, category_code, sub_category_code) to dropdown labels via route catalog."""
+        rc = self.context.route_config
+        catalog = rc.get("catalog") or {}
+        centers = catalog.get("centers") or []
+        ui_labels = rc.get("ui_labels") or {}
+
+        loc_code = str(client.get("location_code") or "").strip()
+        cat_code = str(client.get("category_code") or "").strip()
+        sub_code = str(client.get("sub_category_code") or "").strip()
+
+        center_label = loc_code or str(ui_labels.get("center_text") or "")
+        cat_label = cat_code or str(ui_labels.get("category_text") or "")
+        sub_label = sub_code or str(ui_labels.get("sub_category_text") or "")
+
+        for c in centers:
+            if loc_code and (c.get("code", "").lower() == loc_code.lower() or loc_code.lower() in c.get("name", "").lower()):
+                center_label = str(c.get("name") or center_label)
+                for cat in c.get("categories") or []:
+                    if cat_code and (
+                        cat.get("code", "").lower() == cat_code.lower()
+                        or cat_code.lower() in cat.get("name", "").lower()
+                    ):
+                        cat_label = str(cat.get("name") or cat_label)
+                        for sub in cat.get("subcategories") or []:
+                            if sub_code and (
+                                sub.get("code", "").lower() == sub_code.lower()
+                                or sub_code.lower() in sub.get("name", "").lower()
+                            ):
+                                sub_label = str(sub.get("name") or sub_label)
+                                break
+                        break
+                break
+
+        return center_label, cat_label, sub_label
+
+    @staticmethod
+    def _norm_label(text: str) -> str:
+        return re.sub(r"[\s,\-_/]+", " ", str(text or "").strip().lower()).strip()
+
+    def _select_dropdown(
+        self,
+        page: Any,
+        index: int,
+        preferred_text: str = "",
+        *,
+        exact: bool = False,
+        strict: bool = False,
+    ) -> bool:
         """Select an option from visible VFS Angular Material `mat-select` or standard `<select>`."""
+        norm_pref = self._norm_label(preferred_text)
+
         mat_selects = page.locator("mat-select:visible")
         if mat_selects.count() > index:
             sel = mat_selects.nth(index)
@@ -51,17 +114,21 @@ class VFSUiBooker:
             options = page.locator("mat-option:visible")
             options.first.wait_for(state="visible", timeout=8000)
             if preferred_text:
-                matcher = re.compile(rf"^\s*{re.escape(preferred_text)}\s*$", re.I) if exact else preferred_text
-                matched = options.filter(has_text=matcher)
-                if matched.count() > 0:
-                    matched.first.click()
-                    page.wait_for_timeout(500)
-                    return True
+                count = options.count()
+                for i in range(count):
+                    opt = options.nth(i)
+                    opt_norm = self._norm_label(opt.inner_text())
+                    if (exact and opt_norm == norm_pref) or (not exact and norm_pref in opt_norm):
+                        opt.click()
+                        page.wait_for_timeout(500)
+                        return True
+                if strict:
+                    page.keyboard.press("Escape")
+                    return False
             options.first.click()
             page.wait_for_timeout(500)
             return True
 
-        # Standard HTML <select> fallback (visible elements only)
         native_selects = page.locator("select:visible")
         if native_selects.count() > index:
             sel = native_selects.nth(index)
@@ -69,12 +136,13 @@ class VFSUiBooker:
             if preferred_text:
                 opts = sel.locator("option").all_inner_texts()
                 for opt in opts:
-                    if (exact and opt.strip().lower() == preferred_text.lower()) or (
-                        not exact and preferred_text.lower() in opt.lower()
-                    ):
+                    opt_norm = self._norm_label(opt)
+                    if (exact and opt_norm == norm_pref) or (not exact and norm_pref in opt_norm):
                         sel.select_option(label=opt)
                         page.wait_for_timeout(300)
                         return True
+                if strict:
+                    return False
             val = sel.evaluate(
                 "el => { const o = Array.from(el.options).find(x => x.value); return o ? o.value : ''; }"
             )
@@ -98,7 +166,6 @@ class VFSUiBooker:
         return False
 
     def _wait_and_click_enabled_button(self, page: Any, labels: list[str], *, timeout_sec: int = 90) -> bool:
-        """Wait cleanly for a VFS pacing timer to finish and click the button the instant it enables."""
         elapsed_ms = 0
         limit_ms = timeout_sec * 1000
         logged_wait = False
@@ -111,7 +178,7 @@ class VFSUiBooker:
                             btn.click()
                             return True
                         if not logged_wait:
-                            self._log("info", f"[UI-Booker] VFS countdown timer active — waiting for '{label}' button to enable...")
+                            self._log("info", f"[UI-Booker] Waiting for '{label}' button to enable...")
                             logged_wait = True
                 except Exception:
                     continue
@@ -120,15 +187,12 @@ class VFSUiBooker:
         return False
 
     def _save_with_dynamic_vfs_timer(self, page: Any, *, max_attempts: int = 4) -> bool:
-        """Click Save, dynamically parse VFS's 'Please wait N seconds' warning if shown, and wait for Your Details Summary."""
         for attempt in range(1, max_attempts + 1):
             if not self._wait_and_click_enabled_button(page, ["Save"], timeout_sec=60):
                 return False
 
-            # Poll up to 12s after Save: VFS runs /appointment/applicants + /appointment/fees
-            # before rendering "Your Details Summary" with the Continue button.
             wait_secs_detected: int | None = None
-            for _ in range(24):  # 24 * 500ms = 12s
+            for _ in range(24):  # up to 12s for /appointment/applicants + /fees -> Your Details Summary
                 page.wait_for_timeout(500)
                 cont = page.get_by_role("button", name="Continue").first
                 try:
@@ -136,12 +200,10 @@ class VFSUiBooker:
                         return True
                 except Exception:
                     pass
-
                 try:
                     body_text = page.evaluate("() => document.body ? document.body.innerText : ''") or ""
                 except Exception:
                     body_text = ""
-
                 match = re.search(r"wait\s+(\d+)\s+second", body_text, re.IGNORECASE)
                 if match:
                     wait_secs_detected = int(match.group(1))
@@ -155,13 +217,12 @@ class VFSUiBooker:
                 )
                 page.wait_for_timeout(padded * 1000)
                 continue
-
-            # No timer message and Continue never appeared within 12s -> genuine validation error
             return False
         return False
 
     def _resolve_and_verify_otp(self, page: Any, *, max_attempts: int = 5) -> bool:
-        """Verify VFS OTP with operator-triggered Regenerate OTP and incorrect/expired retry."""
+        vp = self.context.route_config.get("verification_policy") or {}
+        cooldown_wait = max(int(vp.get("regenerate_cooldown_seconds", 30)) + 15, 45)
         for attempt in range(1, max_attempts + 1):
             requested_at = datetime.now(timezone.utc)
             otp_res = self.otp_resolver.resolve(self.account, self.context.otp_policy, requested_at=requested_at)
@@ -169,17 +230,17 @@ class VFSUiBooker:
             if otp_res.code == "__REGENERATE__":
                 self._log(
                     "info",
-                    "[UI-Booker] Operator requested Regenerate OTP — waiting for Regenerate/Resend button (30s cooldown)...",
+                    f"[UI-Booker] Operator requested Regenerate OTP — waiting for Regenerate/Resend button (cooldown)...",
                 )
                 clicked = self._wait_and_click_enabled_button(
                     page,
                     ["Regenerate OTP", "Resend OTP", "Generate OTP"],
-                    timeout_sec=45,
+                    timeout_sec=cooldown_wait,
                 )
                 if clicked:
                     self._log("success", "[UI-Booker] Clicked Regenerate OTP on VFS. Waiting for new OTP...")
                 else:
-                    self._log("warning", "[UI-Booker] Regenerate OTP button did not become enabled within 45s.")
+                    self._log("warning", "[UI-Booker] Regenerate OTP button did not become enabled in time.")
                 page.wait_for_timeout(1200)
                 continue
 
@@ -190,10 +251,9 @@ class VFSUiBooker:
             )
             self._click_button(page, ["Verify"], timeout=4000)
 
-            # Wait up to 6s for VFS to verify OTP and enable Continue (or show incorrect/expired error)
             verified = False
             rejected = False
-            for _ in range(12):  # 12 * 500ms = 6s
+            for _ in range(12):
                 page.wait_for_timeout(500)
                 cont = page.get_by_role("button", name="Continue").first
                 try:
@@ -238,7 +298,6 @@ class VFSUiBooker:
         return False
 
     def _fill_applicant_form(self, page: Any, client: dict[str, Any]) -> None:
-        """Wait for Your Details form and fill all applicant fields from SQLite client record."""
         first_name_loc = page.locator(
             'input[placeholder*="first name" i], input[formcontrolname="firstName"], input[name="firstname"]'
         ).first
@@ -254,7 +313,6 @@ class VFSUiBooker:
             ['input[placeholder*="last name" i]', 'input[formcontrolname="lastName"]', 'input[name="surname"]'],
             str(client.get("surname", "")),
         )
-
         gender_label = "Female" if str(client.get("gender", "M")).strip().upper().startswith("F") else "Male"
         self._select_dropdown(page, 0, gender_label, exact=True)
 
@@ -292,13 +350,194 @@ class VFSUiBooker:
             str(client.get("email", "")),
         )
 
-    def execute_booking(self, page: Any, client_or_clients: dict[str, Any] | list[dict[str, Any]]) -> dict[str, Any]:
-        """Execute full visible VFS UI booking flow (1 or more applicants) and stop at Payment Gateway."""
-        clients = client_or_clients if isinstance(client_or_clients, list) else [client_or_clients]
+    def _fail(self, error_code: str, message: str, page: Any, *, status: str = "FAILED") -> dict[str, Any]:
+        return {
+            "status": status,
+            "provider_code": self.context.provider_code,
+            "route_code": self.context.route_code,
+            "operation": "execute",
+            "error_code": error_code,
+            "message": message,
+            "data": {"current_url": str(getattr(page, "url", "") or "")},
+        }
+
+    # --- Playbook Step Handlers ---
+
+    def _step_start_new_booking(self, page: Any, clients: list[dict[str, Any]], state: dict[str, Any]) -> dict[str, Any] | None:
+        if self._click_button(page, ["Start New Booking"], timeout=6000):
+            self._log("info", "[UI-Booker] Clicked 'Start New Booking'.")
+            page.wait_for_timeout(1200)
+        return None
+
+    def _step_select_appointment_details(self, page: Any, clients: list[dict[str, Any]], state: dict[str, Any]) -> dict[str, Any] | None:
         client = clients[0]
-        rc = self.context.route_config
-        ui_labels = rc.get("ui_labels") or {}
+        center_hint, cat_hint, subcat_hint = self._resolve_catalog_labels(client)
+
+        strict_center = bool(str(client.get("location_code") or "").strip())
+        strict_cat = bool(str(client.get("category_code") or "").strip())
+        strict_sub = bool(str(client.get("sub_category_code") or "").strip())
+
+        if not self._select_dropdown(page, 0, center_hint, strict=strict_center):
+            return self._fail(
+                "CATALOG_OPTION_NOT_FOUND",
+                f"Visa Center '{center_hint}' not found in VFS dropdown.",
+                page,
+            )
+        if not self._select_dropdown(page, 1, cat_hint, strict=strict_cat):
+            return self._fail(
+                "CATALOG_OPTION_NOT_FOUND",
+                f"Appointment Category '{cat_hint}' not found in VFS dropdown.",
+                page,
+            )
+        if not self._select_dropdown(page, 2, subcat_hint, strict=strict_sub):
+            return self._fail(
+                "CATALOG_OPTION_NOT_FOUND",
+                f"Sub-Category '{subcat_hint}' not found in VFS dropdown.",
+                page,
+            )
+
+        self._log(
+            "info",
+            f"[UI-Booker] Selected Appointment Details (center='{center_hint or 'default'}', category='{cat_hint or 'default'}', sub='{subcat_hint or 'default'}').",
+        )
+        page.wait_for_timeout(1500)
+
+        cont_btn = page.get_by_role("button", name="Continue").first
+        if not cont_btn.is_visible(timeout=4000) or not cont_btn.is_enabled(timeout=2000):
+            self._log("warning", "[UI-Booker] VFS UI reports no appointment slots available (Continue button disabled).")
+            return self._fail(
+                "NO_SLOTS_AVAILABLE",
+                "VFS UI reports no appointment slots currently available on Step 1.",
+                page,
+            )
+        cont_btn.click()
+        self._log("info", "[UI-Booker] Slots available on UI — advancing to Your Details form...")
+        page.wait_for_timeout(1200)
+        return None
+
+    def _step_fill_and_save_applicants(self, page: Any, clients: list[dict[str, Any]], state: dict[str, Any]) -> dict[str, Any] | None:
+        for idx, app_client in enumerate(clients, start=1):
+            if idx > 1:
+                self._log("info", f"[UI-Booker] Clicking 'Add another applicant' for applicant #{idx}...")
+                if not self._click_button(page, ["Add another applicant"], timeout=6000):
+                    return self._fail(
+                        "UI_ELEMENT_MISSING",
+                        f"Could not click 'Add another applicant' for applicant #{idx}.",
+                        page,
+                    )
+                page.wait_for_timeout(1000)
+
+            self._fill_applicant_form(page, app_client)
+            self._log(
+                "info",
+                f"[UI-Booker] Filled applicant #{idx} ({app_client.get('firstname', '')} {app_client.get('surname', '')}). Clicking Save...",
+            )
+            if not self._save_with_dynamic_vfs_timer(page):
+                self._log("error", "[UI-Booker] Save did not advance to Your Details Summary / Continue.")
+                return self._fail(
+                    "FORM_VALIDATION_FAILED",
+                    "Applicant Save did not advance to Your Details Summary; check validation errors in Chrome.",
+                    page,
+                )
+            self._log("success", f"[UI-Booker] Applicant #{idx} saved — Your Details Summary ready.")
+        return None
+
+    def _step_summary_continue(self, page: Any, clients: list[dict[str, Any]], state: dict[str, Any]) -> dict[str, Any] | None:
+        if not self._click_button(page, ["Continue"], timeout=8000):
+            self._log("error", "[UI-Booker] Could not click Continue on Your Details Summary screen.")
+            return self._fail(
+                "UI_ELEMENT_MISSING",
+                "Continue button was not clickable on Your Details Summary screen.",
+                page,
+            )
+        page.wait_for_timeout(1500)
+        return None
+
+    def _step_verify_otp(self, page: Any, clients: list[dict[str, Any]], state: dict[str, Any]) -> dict[str, Any] | None:
+        if not self.context.otp_policy.enabled:
+            return None
+        if self._click_button(page, ["Generate OTP", "Send OTP"], timeout=3500):
+            self._log("info", "[UI-Booker] Clicked Generate OTP. Resolving OTP via provider...")
+            if not self.otp_resolver:
+                return self._fail(
+                    "HITL_REQUIRED",
+                    "OTP required on VFS UI but no OTP resolver configured.",
+                    page,
+                    status="ESCALATED_HITL",
+                )
+            if not self._resolve_and_verify_otp(page, max_attempts=5):
+                self._log("error", "[UI-Booker] OTP verification failed after max attempts.")
+                return self._fail(
+                    "OTP_VERIFICATION_FAILED",
+                    "VFS OTP verification did not succeed across retries/regenerations.",
+                    page,
+                )
+        return None
+
+    def _step_select_date_and_slot(self, page: Any, clients: list[dict[str, Any]], state: dict[str, Any]) -> dict[str, Any] | None:
+        avail_date = page.locator(
+            ".fc-daygrid-day.date-availiable, .date-availiable, td.available, button[data-slot-available='true']"
+        ).first
+        try:
+            if avail_date.is_visible(timeout=5000):
+                avail_date.click()
+                self._log("info", "[UI-Booker] Selected earliest available appointment date.")
+                page.wait_for_timeout(1000)
+        except Exception:
+            pass
+
+        slot_choice = page.locator(
+            "input[type='radio'][name*='slot' i], button[data-timeslot], .slot-btn, input[type='radio']"
+        ).first
+        try:
+            if slot_choice.is_visible(timeout=5000):
+                slot_choice.click()
+                self._log("info", "[UI-Booker] Selected earliest available timeslot.")
+                page.wait_for_timeout(600)
+        except Exception:
+            pass
+
+        self._click_button(page, ["Continue"], timeout=5000)
+        page.wait_for_timeout(1000)
+        return None
+
+    def _step_skip_services(self, page: Any, clients: list[dict[str, Any]], state: dict[str, Any]) -> dict[str, Any] | None:
+        self._click_button(page, ["Continue"], timeout=2500)
+        page.wait_for_timeout(800)
+        return None
+
+    def _step_review_and_pay_online(self, page: Any, clients: list[dict[str, Any]], state: dict[str, Any]) -> dict[str, Any] | None:
+        checkboxes = page.locator("mat-checkbox input[type='checkbox'], input[type='checkbox']")
+        for idx in range(checkboxes.count()):
+            cb = checkboxes.nth(idx)
+            try:
+                if cb.is_visible(timeout=400) and not cb.is_checked():
+                    cb.check(force=True)
+            except Exception:
+                pass
+
+        self._log("info", "[UI-Booker] Clicking 'Pay Online' to reach live Payment Gateway...")
+        self._click_button(page, ["Pay Online", "Continue to Payment", "Continue"], timeout=5000)
+        page.wait_for_timeout(2000)
+        return None
+
+    def execute_booking(self, page: Any, client_or_clients: dict[str, Any] | list[dict[str, Any]]) -> dict[str, Any]:
+        """Execute the ordered playbook steps from `route_config.workflow_steps` and stop at Payment Gateway."""
+        clients = client_or_clients if isinstance(client_or_clients, list) else [client_or_clients]
         captured_ref: dict[str, Any] = {"reference_number": "", "payment_url": ""}
+
+        step_handlers: dict[str, Callable[[Any, list[dict[str, Any]], dict[str, Any]], dict[str, Any] | None]] = {
+            "start_new_booking": self._step_start_new_booking,
+            "select_appointment_details": self._step_select_appointment_details,
+            "fill_and_save_applicants": self._step_fill_and_save_applicants,
+            "summary_continue": self._step_summary_continue,
+            "verify_otp": self._step_verify_otp,
+            "select_date_and_slot": self._step_select_date_and_slot,
+            "skip_services": self._step_skip_services,
+            "review_and_pay_online": self._step_review_and_pay_online,
+        }
+
+        workflow_steps = list(self.context.route_config.get("workflow_steps") or DEFAULT_VFS_WORKFLOW_STEPS)
 
         def _on_response(response: Any) -> None:
             url = str(getattr(response, "url", ""))
@@ -317,159 +556,19 @@ class VFSUiBooker:
         page.on("response", _on_response)
         try:
             page.bring_to_front()
-            self._log("info", f"[UI-Booker] Starting visible VFS booking for {client.get('firstname', '')} {client.get('surname', '')}...")
+            self._log(
+                "info",
+                f"[UI-Booker] Executing playbook for {self.context.route_code} ({len(workflow_steps)} steps) for {clients[0].get('firstname', '')} {clients[0].get('surname', '')}...",
+            )
 
-            # Step 1: Click 'Start New Booking' from Dashboard
-            if self._click_button(page, ["Start New Booking"], timeout=6000):
-                self._log("info", "[UI-Booker] Clicked 'Start New Booking'.")
-                page.wait_for_timeout(1200)
-
-            # Step 2: Select Center, Category, Sub-Category dropdowns
-            center_hint = str(ui_labels.get("center_text") or client.get("location_code") or "")
-            cat_hint = str(ui_labels.get("category_text") or "")
-            subcat_hint = str(ui_labels.get("sub_category_text") or "")
-
-            self._select_dropdown(page, 0, center_hint)
-            self._select_dropdown(page, 1, cat_hint)
-            self._select_dropdown(page, 2, subcat_hint)
-            self._log("info", f"[UI-Booker] Selected Appointment Details (center='{center_hint or 'default'}'). Waiting for slot check...")
-            page.wait_for_timeout(1500)
-
-            # Verify Continue is enabled (VFS disables Continue when 0 slots are available)
-            cont_btn = page.get_by_role("button", name="Continue").first
-            if not cont_btn.is_visible(timeout=4000) or not cont_btn.is_enabled(timeout=2000):
-                self._log("warning", "[UI-Booker] VFS UI reports no appointment slots available (Continue button disabled).")
-                return {
-                    "status": "FAILED",
-                    "provider_code": self.context.provider_code,
-                    "route_code": self.context.route_code,
-                    "operation": "execute",
-                    "error_code": "NO_SLOTS_AVAILABLE",
-                    "message": "VFS UI reports no appointment slots currently available on Step 1.",
-                    "data": {},
-                }
-
-            cont_btn.click()
-            self._log("info", "[UI-Booker] Slots available on UI — advancing to Your Details form...")
-            page.wait_for_timeout(1200)
-
-            # Step 3: Fill & Save 1 or more applicants (supports "Add another applicant" on Your Details Summary)
-            for idx, app_client in enumerate(clients, start=1):
-                if idx > 1:
-                    self._log("info", f"[UI-Booker] Clicking 'Add another applicant' for applicant #{idx}...")
-                    if not self._click_button(page, ["Add another applicant"], timeout=6000):
-                        return {
-                            "status": "FAILED",
-                            "provider_code": self.context.provider_code,
-                            "route_code": self.context.route_code,
-                            "operation": "execute",
-                            "error_code": "UI_ELEMENT_MISSING",
-                            "message": f"Could not click 'Add another applicant' for applicant #{idx}.",
-                            "data": {"current_url": str(page.url or "")},
-                        }
-                    page.wait_for_timeout(1000)
-
-                self._fill_applicant_form(page, app_client)
-                self._log(
-                    "info",
-                    f"[UI-Booker] Filled applicant #{idx} ({app_client.get('firstname', '')} {app_client.get('surname', '')}). Clicking Save (handling dynamic VFS timer)...",
-                )
-                if not self._save_with_dynamic_vfs_timer(page):
-                    self._log("error", "[UI-Booker] Save did not advance to Your Details Summary / Continue.")
-                    return {
-                        "status": "FAILED",
-                        "provider_code": self.context.provider_code,
-                        "route_code": self.context.route_code,
-                        "operation": "execute",
-                        "error_code": "FORM_VALIDATION_FAILED",
-                        "message": "Applicant Save did not advance to Your Details Summary; check validation errors in Chrome.",
-                        "data": {"current_url": str(page.url or "")},
-                    }
-                self._log("success", f"[UI-Booker] Applicant #{idx} saved — Your Details Summary ready.")
-
-            # Click Continue on Your Details Summary to advance to OTP / Book Appointment
-            if not self._click_button(page, ["Continue"], timeout=8000):
-                self._log("error", "[UI-Booker] Could not click Continue on Your Details Summary screen.")
-                return {
-                    "status": "FAILED",
-                    "provider_code": self.context.provider_code,
-                    "route_code": self.context.route_code,
-                    "operation": "execute",
-                    "error_code": "UI_ELEMENT_MISSING",
-                    "message": "Continue button was not clickable on Your Details Summary screen.",
-                    "data": {"current_url": str(page.url or "")},
-                }
-            page.wait_for_timeout(1500)
-
-            # Step 4: Optional OTP stage (e.g. VFS Japan) with incorrect/expired retry + Continue click
-            if self.context.otp_policy.enabled:
-                if self._click_button(page, ["Generate OTP", "Send OTP"], timeout=3500):
-                    self._log("info", "[UI-Booker] Clicked Generate OTP. Resolving OTP via provider...")
-                    if not self.otp_resolver:
-                        return {
-                            "status": "ESCALATED_HITL",
-                            "provider_code": self.context.provider_code,
-                            "route_code": self.context.route_code,
-                            "operation": "execute",
-                            "error_code": "HITL_REQUIRED",
-                            "message": "OTP required on VFS UI but no OTP resolver configured.",
-                            "data": {},
-                        }
-                    if not self._resolve_and_verify_otp(page, max_attempts=5):
-                        self._log("error", "[UI-Booker] OTP verification failed after max attempts.")
-                        return {
-                            "status": "FAILED",
-                            "provider_code": self.context.provider_code,
-                            "route_code": self.context.route_code,
-                            "operation": "execute",
-                            "error_code": "OTP_VERIFICATION_FAILED",
-                            "message": "VFS OTP verification did not succeed across retries/regenerations.",
-                            "data": {"current_url": str(page.url or "")},
-                        }
-
-            # Step 5: Pick Earliest Available Calendar Date & Timeslot
-            avail_date = page.locator(
-                ".fc-daygrid-day.date-availiable, .date-availiable, td.available, button[data-slot-available='true']"
-            ).first
-            try:
-                if avail_date.is_visible(timeout=5000):
-                    avail_date.click()
-                    self._log("info", "[UI-Booker] Selected earliest available appointment date.")
-                    page.wait_for_timeout(1000)
-            except Exception:
-                pass
-
-            slot_choice = page.locator(
-                "input[type='radio'][name*='slot' i], button[data-timeslot], .slot-btn, input[type='radio']"
-            ).first
-            try:
-                if slot_choice.is_visible(timeout=5000):
-                    slot_choice.click()
-                    self._log("info", "[UI-Booker] Selected earliest available timeslot.")
-                    page.wait_for_timeout(600)
-            except Exception:
-                pass
-
-            self._click_button(page, ["Continue"], timeout=5000)
-            page.wait_for_timeout(1000)
-
-            # Skip optional Services (VAS) page if present
-            self._click_button(page, ["Continue"], timeout=2500)
-            page.wait_for_timeout(800)
-
-            # Step 6: Review & Terms -> Click Pay Online -> STOP AT PAYMENT CHECKPOINT
-            checkboxes = page.locator("mat-checkbox input[type='checkbox'], input[type='checkbox']")
-            for idx in range(checkboxes.count()):
-                cb = checkboxes.nth(idx)
-                try:
-                    if cb.is_visible(timeout=400) and not cb.is_checked():
-                        cb.check(force=True)
-                except Exception:
-                    pass
-
-            self._log("info", "[UI-Booker] Clicking 'Pay Online' to reach live Payment Gateway...")
-            self._click_button(page, ["Pay Online", "Continue to Payment", "Continue"], timeout=5000)
-            page.wait_for_timeout(2000)
+            for step_name in workflow_steps:
+                handler = step_handlers.get(step_name)
+                if not handler:
+                    self._log("warning", f"[UI-Booker] Unknown playbook step '{step_name}' skipped.")
+                    continue
+                step_err = handler(page, clients, captured_ref)
+                if step_err is not None:
+                    return step_err
 
             current_url = str(page.url or "")
             ref_no = captured_ref["reference_number"]
@@ -479,18 +578,13 @@ class VFSUiBooker:
             )
             if not is_payment_page:
                 self._log("error", f"[UI-Booker] Booking did not reach Payment Gateway (stopped at {current_url}).")
-                return {
-                    "status": "FAILED",
-                    "provider_code": self.context.provider_code,
-                    "route_code": self.context.route_code,
-                    "operation": "execute",
-                    "error_code": "PAYMENT_PAGE_NOT_REACHED",
-                    "message": f"Booking did not reach Payment Gateway (current page: {current_url}).",
-                    "data": {"current_url": current_url},
-                }
+                return self._fail(
+                    "PAYMENT_PAGE_NOT_REACHED",
+                    f"Booking did not reach Payment Gateway (current page: {current_url}).",
+                    page,
+                )
 
             self._log("success", f"[UI-Booker] Parked Chrome on Payment Checkpoint (url={current_url}, ref={ref_no or 'live-page'}).")
-
             return {
                 "status": "STOPPED_BEFORE_PAYMENT",
                 "provider_code": self.context.provider_code,

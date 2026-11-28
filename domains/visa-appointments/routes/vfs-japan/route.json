@@ -46,9 +46,63 @@
     "language_code": "en-US",
     "route_header": "pak/en/jpn",
     "clientsource": "WEB",
-    "vac_codes": ["JPIA"],
+    "vac_codes": ["JPIA", "JAPB"],
     "default_category_code": "JAPC",
     "role_name": "Individual",
+    "workflow_steps": [
+      "start_new_booking",
+      "select_appointment_details",
+      "fill_and_save_applicants",
+      "summary_continue",
+      "verify_otp",
+      "select_date_and_slot",
+      "skip_services",
+      "review_and_pay_online"
+    ],
+    "verification_policy": {
+      "channels": ["email_otp"],
+      "recipient_target": "portal_account_email",
+      "regenerate_cooldown_seconds": 30,
+      "save_timer_present": true,
+      "operator_hint": "Check VFS login account email (and spam folder) for 6-digit OTP. Click Regenerate OTP after 30s if not received."
+    },
+    "catalog": {
+      "synced_at": "",
+      "centers": [
+        {
+          "code": "JPIA",
+          "name": "Japan Visa Application Center, Islamabad",
+          "categories": [
+            {
+              "code": "JAPC",
+              "name": "Long Term Stay",
+              "subcategories": []
+            },
+            {
+              "code": "SHORT_STAY",
+              "name": "Short Term Stay",
+              "subcategories": []
+            }
+          ]
+        },
+        {
+          "code": "JAPB",
+          "name": "Japan Visa Application Centre, Karachi",
+          "categories": [
+            {
+              "code": "JAPC",
+              "name": "Long Term Stay",
+              "subcategories": []
+            },
+            {
+              "code": "SHORT_STAY",
+              "name": "Short Term Stay",
+              "subcategories": []
+            }
+          ]
+        }
+      ]
+    },
     "ui_labels": {
       "center_text": "Islamabad",
       "category_text": "",

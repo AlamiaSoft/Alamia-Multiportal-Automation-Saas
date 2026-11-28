@@ -46,6 +46,50 @@
     "clientsource": "WEB",
     "vac_codes": ["AUTVACLHE", "AVACISB"],
     "default_category_code": "Default_Austria_Pakistan",
-    "role_name": "Individual"
+    "role_name": "Individual",
+    "workflow_steps": [
+      "start_new_booking",
+      "select_appointment_details",
+      "fill_and_save_applicants",
+      "summary_continue",
+      "verify_otp",
+      "select_date_and_slot",
+      "skip_services",
+      "review_and_pay_online"
+    ],
+    "verification_policy": {
+      "channels": ["email_otp"],
+      "recipient_target": "portal_account_email",
+      "regenerate_cooldown_seconds": 30,
+      "save_timer_present": true,
+      "operator_hint": "VFS Austria requires pre-OTP CAPTCHA and 6-digit email OTP."
+    },
+    "catalog": {
+      "synced_at": "",
+      "centers": [
+        {
+          "code": "AUTVACLHE",
+          "name": "Austria Visa Application Center, Lahore",
+          "categories": [
+            {
+              "code": "Default_Austria_Pakistan",
+              "name": "Short Stay / Schengen",
+              "subcategories": []
+            }
+          ]
+        },
+        {
+          "code": "AVACISB",
+          "name": "Austria Visa Application Center, Islamabad",
+          "categories": [
+            {
+              "code": "Default_Austria_Pakistan",
+              "name": "Short Stay / Schengen",
+              "subcategories": []
+            }
+          ]
+        }
+      ]
+    }
   }
 }

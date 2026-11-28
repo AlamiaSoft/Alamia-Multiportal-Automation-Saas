@@ -47,6 +47,38 @@
     "vac_codes": ["NKAR"],
     "default_category_code": "Default_Netherlands_Pakistan",
     "role_name": "Individual",
+    "workflow_steps": [
+      "start_new_booking",
+      "select_appointment_details",
+      "fill_and_save_applicants",
+      "summary_continue",
+      "select_date_and_slot",
+      "skip_services",
+      "review_and_pay_online"
+    ],
+    "verification_policy": {
+      "channels": ["none"],
+      "recipient_target": "none",
+      "regenerate_cooldown_seconds": 0,
+      "save_timer_present": true,
+      "operator_hint": "VFS Netherlands does not require applicant OTP."
+    },
+    "catalog": {
+      "synced_at": "",
+      "centers": [
+        {
+          "code": "NKAR",
+          "name": "Netherlands Visa Application Center, Karachi",
+          "categories": [
+            {
+              "code": "Default_Netherlands_Pakistan",
+              "name": "Short Stay",
+              "subcategories": []
+            }
+          ]
+        }
+      ]
+    },
     "ui_labels": {
       "center_text": "Karachi",
       "category_text": "Short",

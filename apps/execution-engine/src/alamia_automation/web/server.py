@@ -37,6 +37,7 @@ for extra_path in (
 
 from alamia_contracts import validate_contract
 from alamia_automation.alerts.notifier import AlertDispatcher
+from alamia_automation.browser.catalog_sync import sync_vfs_route_catalog
 from alamia_automation.browser.session_boot import LiveBrowserSession
 from alamia_automation.browser.vfs_ui_booker import VFSUiBooker
 from alamia_automation.cli.client_loader import load_clients
@@ -63,11 +64,11 @@ DEFAULT_DB_PATH = Path(
 
 SAMPLE_CSV_TEMPLATE = (
     "firstname,surname,dateofbirth,gender,nationality,passportnumber,passport_expiry,"
-    "email,phone_prefix,phone_number,route_code,location_code,category_code,date_from,date_to,priority\n"
+    "email,phone_prefix,phone_number,route_code,location_code,category_code,sub_category_code,date_from,date_to,priority\n"
     "ALI,KHAN,1992-05-14,M,PK,AB1234567,2032-05-14,client1@example.test,+92,3001234567,"
-    "vfs-pk-jp,JPIA,JAPC,2026-12-01,2026-12-15,10\n"
+    "vfs-pk-jp,JPIA,JAPC,,2026-12-01,2026-12-15,10\n"
     "SARA,AHMED,1995-08-22,F,PK,CD7654321,2033-08-22,client2@example.test,+92,3007654321,"
-    "vfs-pk-nl,NKAR,Default_Netherlands_Pakistan,2026-12-01,2026-12-15,20\n"
+    "vfs-pk-nl,NKAR,Default_Netherlands_Pakistan,,2026-12-01,2026-12-15,20\n"
 )
 
 app = FastAPI(title="Alamia Operator Console", version="0.2.0")
@@ -108,9 +109,34 @@ class ClientFieldsUpdate(BaseModel):
     route_code: str | None = None
     location_code: str | None = None
     category_code: str | None = None
+    sub_category_code: str | None = None
     date_from: str | None = None
     date_to: str | None = None
     priority: int | None = None
+
+
+class ClientCreateRequest(BaseModel):
+    firstname: str
+    surname: str
+    dateofbirth: str
+    gender: str = "M"
+    nationality: str = "PK"
+    passportnumber: str
+    passport_expiry: str
+    email: str
+    phone_prefix: str = "+92"
+    phone_number: str
+    route_code: str = ""
+    location_code: str = ""
+    category_code: str = ""
+    sub_category_code: str = ""
+    date_from: str = ""
+    date_to: str = ""
+    priority: int = 100
+
+
+class SyncCatalogRequest(BaseModel):
+    cdp_url: str | None = None
 
 
 class HitlOtpSubmission(BaseModel):
@@ -175,6 +201,9 @@ def discover_routes() -> dict[str, dict[str, Any]]:
                     "requires_pre_otp_captcha": bool((raw.get("otp_policy") or {}).get("requires_pre_otp_captcha", False)),
                     "vac_codes": (raw.get("route_config") or {}).get("vac_codes") or (raw.get("route_config") or {}).get("vac_ids") or [],
                     "default_category_code": (raw.get("route_config") or {}).get("default_category_code") or (raw.get("route_config") or {}).get("default_appointment_type") or "",
+                    "catalog": (raw.get("route_config") or {}).get("catalog") or {"centers": []},
+                    "workflow_steps": (raw.get("route_config") or {}).get("workflow_steps") or [],
+                    "verification_policy": (raw.get("route_config") or {}).get("verification_policy") or {},
                 },
             }
         except Exception:
@@ -589,6 +618,13 @@ async def upload_clients(file: UploadFile = File(...)) -> dict[str, Any]:
     return {"count": len(persisted), "import_summary": summary, "clients": persisted}
 
 
+@app.post("/api/clients")
+def create_client(body: ClientCreateRequest) -> dict[str, Any]:
+    created = state.store.create_client(body.model_dump())
+    state.log("success", f"Added client #{created['id']} ({created['firstname']} {created['surname']}) to SQLite queue.")
+    return {"client": created}
+
+
 @app.put("/api/clients/{client_id}")
 def edit_client(client_id: int, body: ClientFieldsUpdate) -> dict[str, Any]:
     updated = state.store.update_client(client_id, body.model_dump(exclude_none=True))
@@ -615,6 +651,61 @@ def delete_client(client_id: int) -> dict[str, Any]:
         raise HTTPException(status_code=404, detail=f"Client #{client_id} not found.")
     state.log("info", f"Removed client #{client_id} from queue.")
     return {"deleted": True, "id": client_id}
+
+
+@app.post("/api/routes/{route_code}/sync-catalog")
+def sync_route_catalog(route_code: str, req: SyncCatalogRequest) -> dict[str, Any]:
+    routes = discover_routes()
+    if route_code not in routes:
+        raise HTTPException(status_code=404, detail=f"Unknown route_code '{route_code}'.")
+    route_entry = routes[route_code]
+    load_local_env(REPO_ROOT / "apps" / "execution-engine" / ".env")
+    context = PortalContext.from_dict(route_entry["raw"])
+    if context.adapter_key != "vfs":
+        raise HTTPException(status_code=400, detail="Live catalog sync is currently supported for VFS routes.")
+
+    account = AccountMaterial(
+        account_id=os.getenv("VFS_PORTAL_ACCOUNT_ID", "agency-acct-1"),
+        username=os.getenv("VFS_PORTAL_USERNAME", ""),
+        password=os.getenv("VFS_PORTAL_PASSWORD", ""),
+        proxy_string=os.getenv("VFS_PROXY_STRING") or None,
+    )
+    cdp_target = _resolve_cdp_url(req.cdp_url)
+    with state.lock:
+        cached = dict(state.route_sessions.get(context.route_code) or {})
+
+    with state.browser_lock:
+        state.log("info", f"Syncing live VFS catalog (Centers -> Categories -> Sub-Categories) for {route_code}...")
+        with LiveBrowserSession(
+            context,
+            account,
+            headless=False,
+            cdp_url=cdp_target,
+            keep_tab_open=True,
+            cached_auth_token=cached.get("auth_token"),
+            cached_headers=cached.get("observed_headers"),
+        ) as session:
+            if session.auth_token:
+                with state.lock:
+                    state.route_sessions[context.route_code] = {
+                        "auth_token": session.auth_token,
+                        "observed_headers": dict(session.observed_headers),
+                    }
+            try:
+                catalog = sync_vfs_route_catalog(
+                    session.page,
+                    context,
+                    Path(route_entry["path"]),
+                    auth_token=session.auth_token,
+                    observed_headers=session.observed_headers,
+                )
+            except Exception as exc:
+                state.log("error", f"Catalog sync failed for {route_code}: {exc}")
+                raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    centers_count = len(catalog.get("centers") or [])
+    state.log("success", f"Synced live VFS catalog for {route_code}: {centers_count} center(s) saved to route.json.")
+    return {"synced": True, "route_code": route_code, "catalog": catalog}
 
 
 @app.post("/api/poller/start")
@@ -723,12 +814,17 @@ def get_status() -> dict[str, Any]:
     clients = state.store.list_clients()
     alerts = state.alerts.list_alerts()[:15]
     unack = [a for a in alerts if not a["acknowledged"]]
+    routes = discover_routes()
     with state.lock:
+        vp = {}
+        if state.active_route and state.active_route in routes:
+            vp = routes[state.active_route]["summary"].get("verification_policy") or {}
         return {
             "running": state.running,
             "active_route": state.active_route,
             "active_mode": state.active_mode,
             "hitl_otp_needed": state.hitl_otp_needed,
+            "verification_hint": vp.get("operator_hint", ""),
             "clients_count": len(clients),
             "clients": clients,
             "poller": poller.status(),

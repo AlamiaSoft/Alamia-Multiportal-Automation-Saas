@@ -61,6 +61,7 @@ class ClientQueueStore:
                     route_code TEXT NOT NULL DEFAULT '',
                     location_code TEXT NOT NULL DEFAULT '',
                     category_code TEXT NOT NULL DEFAULT '',
+                    sub_category_code TEXT NOT NULL DEFAULT '',
                     date_from TEXT NOT NULL DEFAULT '',
                     date_to TEXT NOT NULL DEFAULT '',
                     priority INTEGER NOT NULL DEFAULT 100,
@@ -73,10 +74,12 @@ class ClientQueueStore:
                 )
                 """
             )
-            # Safe schema upgrade for existing local SQLite databases
+            # Safe schema upgrades for existing local SQLite databases
             cols = {row["name"] for row in conn.execute("PRAGMA table_info(clients)").fetchall()}
             if "prewarmed_urn" not in cols:
                 conn.execute("ALTER TABLE clients ADD COLUMN prewarmed_urn TEXT NOT NULL DEFAULT ''")
+            if "sub_category_code" not in cols:
+                conn.execute("ALTER TABLE clients ADD COLUMN sub_category_code TEXT NOT NULL DEFAULT ''")
             conn.execute(
                 """
                 CREATE UNIQUE INDEX IF NOT EXISTS idx_clients_passport_route
@@ -109,9 +112,9 @@ class ClientQueueStore:
                         INSERT INTO clients (
                             firstname, surname, dateofbirth, gender, nationality,
                             passportnumber, passport_expiry, email, phone_prefix, phone_number,
-                            route_code, location_code, category_code, date_from, date_to,
+                            route_code, location_code, category_code, sub_category_code, date_from, date_to,
                             priority, status, reference_number, last_error, created_at, updated_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'QUEUED', '', '', ?, ?)
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'QUEUED', '', '', ?, ?)
                         """,
                         (
                             rec["firstname"],
@@ -127,6 +130,7 @@ class ClientQueueStore:
                             route_code,
                             rec.get("location_code", ""),
                             rec.get("category_code", ""),
+                            rec.get("sub_category_code", ""),
                             rec.get("date_from", ""),
                             rec.get("date_to", ""),
                             priority,
@@ -143,7 +147,7 @@ class ClientQueueStore:
                         UPDATE clients SET
                             firstname = ?, surname = ?, dateofbirth = ?, gender = ?, nationality = ?,
                             passport_expiry = ?, email = ?, phone_prefix = ?, phone_number = ?,
-                            location_code = ?, category_code = ?, date_from = ?, date_to = ?,
+                            location_code = ?, category_code = ?, sub_category_code = ?, date_from = ?, date_to = ?,
                             priority = ?, status = 'QUEUED', last_error = '', updated_at = ?
                         WHERE id = ?
                         """,
@@ -159,6 +163,7 @@ class ClientQueueStore:
                             rec["phone_number"],
                             rec.get("location_code", ""),
                             rec.get("category_code", ""),
+                            rec.get("sub_category_code", ""),
                             rec.get("date_from", ""),
                             rec.get("date_to", ""),
                             priority,
@@ -237,12 +242,26 @@ class ClientQueueStore:
             conn.commit()
             return cur.rowcount == 1
 
+    def create_client(self, rec: dict[str, Any]) -> dict[str, Any]:
+        """Insert or upsert a single client from the Operator Console UI and return the saved row."""
+        self.import_records([rec])
+        passport = str(rec["passportnumber"]).strip()
+        route_code = str(rec.get("route_code", "")).strip()
+        with self._lock, self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM clients WHERE passportnumber = ? AND route_code = ?",
+                (passport, route_code),
+            ).fetchone()
+        if not row:
+            raise RuntimeError("Failed to persist client record.")
+        return dict(row)
+
     def update_client(self, client_id: int, fields: dict[str, Any]) -> dict[str, Any] | None:
         """Update editable fields for an existing persisted client record."""
         allowed = (
             "firstname", "surname", "dateofbirth", "gender", "nationality",
             "passportnumber", "passport_expiry", "email", "phone_prefix", "phone_number",
-            "route_code", "location_code", "category_code", "date_from", "date_to", "priority",
+            "route_code", "location_code", "category_code", "sub_category_code", "date_from", "date_to", "priority",
         )
         updates: list[str] = []
         params: list[Any] = []
@@ -273,9 +292,9 @@ class ClientQueueStore:
             return cur.rowcount == 1
 
     def get_deduplicated_poll_targets(self, routes_meta: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
-        """Group all QUEUED clients by unique (route_code, location_code, category_code)."""
+        """Group all QUEUED clients by unique (route_code, location_code, category_code, sub_category_code)."""
         queued = self.list_clients(status="QUEUED")
-        grouped: dict[tuple[str, str, str], dict[str, Any]] = {}
+        grouped: dict[tuple[str, str, str, str], dict[str, Any]] = {}
 
         for client in queued:
             route_code = (client.get("route_code") or "").strip()
@@ -287,13 +306,15 @@ class ClientQueueStore:
 
             loc = (client.get("location_code") or "").strip() or default_vac
             cat = (client.get("category_code") or "").strip() or default_cat
-            key = (route_code, loc, cat)
+            subcat = (client.get("sub_category_code") or "").strip()
+            key = (route_code, loc, cat, subcat)
 
             if key not in grouped:
                 grouped[key] = {
                     "route_code": route_code,
                     "location_code": loc,
                     "category_code": cat,
+                    "sub_category_code": subcat,
                     "client_ids": [],
                     "clients": [],
                 }
@@ -308,21 +329,24 @@ class ClientQueueStore:
         location_code: str,
         category_code: str,
         *,
+        sub_category_code: str | None = None,
         earliest_date: str | None = None,
     ) -> dict[str, Any] | None:
-        """Pick the highest-priority QUEUED client matching route, center, category, and date window."""
+        """Pick the highest-priority QUEUED client matching route, center, category, sub-category, and date window."""
         queued = self.list_clients(status="QUEUED", route_code=route_code)
         for client in queued:
             c_loc = (client.get("location_code") or "").strip()
             c_cat = (client.get("category_code") or "").strip()
+            c_sub = (client.get("sub_category_code") or "").strip()
             if c_loc and location_code and c_loc != location_code:
                 continue
             if c_cat and category_code and c_cat != category_code:
                 continue
+            if c_sub and sub_category_code and c_sub != sub_category_code:
+                continue
             if earliest_date:
                 d_from = (client.get("date_from") or "").strip()
                 d_to = (client.get("date_to") or "").strip()
-                # Normalize YYYY-MM-DD prefix comparison when ISO dates are provided
                 norm_date = str(earliest_date).strip()[:10]
                 if len(norm_date) == 10 and norm_date[4] == "-":
                     if d_from and norm_date < d_from:

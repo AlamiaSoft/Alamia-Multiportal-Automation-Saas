@@ -175,6 +175,13 @@ def run_tests() -> int:
             assert res_closed["status"] == "FAILED" and res_closed["error_code"] == "NO_SLOTS_AVAILABLE", res_closed
             print("[PASS] VFSUiBooker cleanly detected disabled Continue button (NO_SLOTS_AVAILABLE)")
 
+            # 3. Strict catalog matching: requesting a non-existent category fails with CATALOG_OPTION_NOT_FOUND
+            wrong_cat_client = dict(client, category_code="LONG_STAY_WORK_ONLY")
+            page.goto(f"http://127.0.0.1:{port}/dashboard?slots=1", wait_until="domcontentloaded")
+            res_mismatch = booker.execute_booking(page, wrong_cat_client)
+            assert res_mismatch["status"] == "FAILED" and res_mismatch["error_code"] == "CATALOG_OPTION_NOT_FOUND", res_mismatch
+            print("[PASS] VFSUiBooker strictly rejected mismatched category with CATALOG_OPTION_NOT_FOUND")
+
             browser.close()
     finally:
         server.shutdown()

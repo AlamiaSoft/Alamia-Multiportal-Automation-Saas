@@ -142,11 +142,14 @@ class VFSAdapter(AutomationAdapter):
         for target in targets:
             vac_code = target.get("location_code") or (rc.get("vac_codes") or [""])[0]
             cat_code = target.get("category_code") or rc.get("default_category_code", "")
+            sub_code = str(target.get("sub_category_code") or "").strip()
+            # VFS CheckIsSlotAvailable uses sub-category code when present, else category code
+            effective_cat = sub_code or cat_code
             payload = {
                 "countryCode": rc["country_code"],
                 "missionCode": rc["mission_code"],
                 "vacCode": vac_code,
-                "visaCategoryCode": cat_code,
+                "visaCategoryCode": effective_cat,
                 "roleName": rc.get("role_name", "Individual"),
                 "loginUser": self.account.username,
                 "payCode": "",
@@ -154,13 +157,20 @@ class VFSAdapter(AutomationAdapter):
             status, body = self._post("/appointment/CheckIsSlotAvailable", payload)
             # Observed in VFS Japan: HTTP 409 means no slots / conflict state rather than fatal error
             if status == 409:
-                findings.append({"vac_code": vac_code, "category_code": cat_code, "available": False, "status_code": 409})
+                findings.append({
+                    "vac_code": vac_code,
+                    "category_code": cat_code,
+                    "sub_category_code": sub_code,
+                    "available": False,
+                    "status_code": 409,
+                })
                 continue
             earliest = body.get("earliestDate")
             slot_lists = body.get("earliestSlotLists") or []
             findings.append({
                 "vac_code": vac_code,
                 "category_code": cat_code,
+                "sub_category_code": sub_code,
                 "available": bool(earliest or slot_lists),
                 "earliest_date": earliest,
                 "slots_count": len(slot_lists) if isinstance(slot_lists, list) else 0,

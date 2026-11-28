@@ -121,9 +121,10 @@ class SmartPoller:
             route_entry = routes[route_code]
             service_targets = [
                 {
-                    "service_code": f"{t['location_code']}:{t['category_code']}",
+                    "service_code": f"{t['location_code']}:{t['category_code']}:{t.get('sub_category_code', '')}",
                     "location_code": t["location_code"],
                     "category_code": t["category_code"],
+                    "sub_category_code": t.get("sub_category_code", ""),
                 }
                 for t in route_targets
             ]
@@ -179,11 +180,13 @@ class SmartPoller:
             for f in findings:
                 vac_code = str(f.get("vac_code") or f.get("vac_id") or "")
                 cat_code = str(f.get("category_code") or f.get("app_type") or "")
+                sub_code = str(f.get("sub_category_code") or "")
                 earliest = str(f.get("earliest_date") or "")
                 if not f.get("available"):
                     sc = f.get("status_code")
                     sc_txt = f" (HTTP {sc})" if sc else ""
-                    self._log("info", f"{route_code} | {vac_code} ({cat_code}): No slots available{sc_txt}.")
+                    sub_txt = f" / {sub_code}" if sub_code else ""
+                    self._log("info", f"{route_code} | {vac_code} ({cat_code}{sub_txt}): No slots available{sc_txt}.")
                     continue
                 slots_found += 1
                 self._log(
@@ -192,7 +195,11 @@ class SmartPoller:
                 )
 
                 matched = self.store.find_matching_client(
-                    route_code, vac_code, cat_code, earliest_date=earliest or None
+                    route_code,
+                    vac_code,
+                    cat_code,
+                    sub_category_code=sub_code or None,
+                    earliest_date=earliest or None,
                 )
                 if not matched:
                     self._log("info", f"Slot open on {route_code}/{vac_code} ({earliest}), but no QUEUED client matches date window.")
@@ -329,6 +336,7 @@ class SmartPoller:
                         "route_code": t["route_code"],
                         "location_code": t["location_code"],
                         "category_code": t["category_code"],
+                        "sub_category_code": t.get("sub_category_code", ""),
                         "queued_clients": len(t["client_ids"]),
                     }
                     for t in dedup
