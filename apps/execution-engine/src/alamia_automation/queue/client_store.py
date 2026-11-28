@@ -237,6 +237,35 @@ class ClientQueueStore:
             conn.commit()
             return cur.rowcount == 1
 
+    def update_client(self, client_id: int, fields: dict[str, Any]) -> dict[str, Any] | None:
+        """Update editable fields for an existing persisted client record."""
+        allowed = (
+            "firstname", "surname", "dateofbirth", "gender", "nationality",
+            "passportnumber", "passport_expiry", "email", "phone_prefix", "phone_number",
+            "route_code", "location_code", "category_code", "date_from", "date_to", "priority",
+        )
+        updates: list[str] = []
+        params: list[Any] = []
+        for key in allowed:
+            if key in fields and fields[key] is not None:
+                val = int(fields[key]) if key == "priority" else str(fields[key]).strip()
+                updates.append(f"{key} = ?")
+                params.append(val)
+        if not updates:
+            return self.get_client(client_id)
+
+        updates.append("updated_at = ?")
+        params.append(_utc_now())
+        params.append(client_id)
+
+        with self._lock, self._connect() as conn:
+            cur = conn.execute(f"UPDATE clients SET {', '.join(updates)} WHERE id = ?", params)
+            conn.commit()
+            if cur.rowcount == 0:
+                return None
+            row = conn.execute("SELECT * FROM clients WHERE id = ?", (client_id,)).fetchone()
+        return dict(row) if row else None
+
     def delete_client(self, client_id: int) -> bool:
         with self._lock, self._connect() as conn:
             cur = conn.execute("DELETE FROM clients WHERE id = ?", (client_id,))

@@ -94,6 +94,25 @@ class ClientStatusUpdate(BaseModel):
     reference_number: str | None = None
 
 
+class ClientFieldsUpdate(BaseModel):
+    firstname: str | None = None
+    surname: str | None = None
+    dateofbirth: str | None = None
+    gender: str | None = None
+    nationality: str | None = None
+    passportnumber: str | None = None
+    passport_expiry: str | None = None
+    email: str | None = None
+    phone_prefix: str | None = None
+    phone_number: str | None = None
+    route_code: str | None = None
+    location_code: str | None = None
+    category_code: str | None = None
+    date_from: str | None = None
+    date_to: str | None = None
+    priority: int | None = None
+
+
 class HitlOtpSubmission(BaseModel):
     otp_code: str
 
@@ -568,6 +587,15 @@ async def upload_clients(file: UploadFile = File(...)) -> dict[str, Any]:
         f"Imported {file.filename} into SQLite queue: {summary['inserted']} added, {summary['updated']} updated, {summary['skipped_locked']} preserved.",
     )
     return {"count": len(persisted), "import_summary": summary, "clients": persisted}
+
+
+@app.put("/api/clients/{client_id}")
+def edit_client(client_id: int, body: ClientFieldsUpdate) -> dict[str, Any]:
+    updated = state.store.update_client(client_id, body.model_dump(exclude_none=True))
+    if not updated:
+        raise HTTPException(status_code=404, detail=f"Client #{client_id} not found.")
+    state.log("info", f"Updated details for client #{client_id} ({updated['firstname']} {updated['surname']}).")
+    return {"client": updated}
 
 
 @app.patch("/api/clients/{client_id}/status")
