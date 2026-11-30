@@ -39,7 +39,7 @@ from alamia_contracts import validate_contract
 from alamia_automation.alerts.notifier import AlertDispatcher
 from alamia_automation.browser.catalog_sync import sync_vfs_route_catalog
 from alamia_automation.browser.session_boot import LiveBrowserSession
-from alamia_automation.browser.vfs_ui_booker import VFSUiBooker
+from alamia_automation.browser.vfs_ui_booker import VFSUiBooker, resolve_appointment_path
 from alamia_automation.capabilities.models import AdapterError
 from alamia_automation.cli.client_loader import load_clients
 from alamia_automation.cli.run_portal import load_local_env
@@ -240,6 +240,7 @@ def discover_routes() -> dict[str, dict[str, Any]]:
                     "vac_codes": (raw.get("route_config") or {}).get("vac_codes") or (raw.get("route_config") or {}).get("vac_ids") or [],
                     "default_category_code": (raw.get("route_config") or {}).get("default_category_code") or (raw.get("route_config") or {}).get("default_appointment_type") or "",
                     "catalog": (raw.get("route_config") or {}).get("catalog") or {"centers": []},
+                    "appointment_paths": (raw.get("route_config") or {}).get("appointment_paths") or [],
                     "workflow_steps": (raw.get("route_config") or {}).get("workflow_steps") or [],
                     "verification_policy": (raw.get("route_config") or {}).get("verification_policy") or {},
                 },
@@ -719,9 +720,25 @@ def get_routes() -> dict[str, Any]:
     return {"routes": [r["summary"] for r in routes.values()]}
 
 
-def _attach_fallbacks(clients: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def _attach_fallbacks(clients: list[dict[str, Any]], routes: dict[str, dict[str, Any]] | None = None) -> list[dict[str, Any]]:
     fb_map = state.store.list_all_fallback_centers_by_client()
-    return [{**c, "fallback_centers": fb_map.get(int(c["id"]), [])} for c in clients]
+    routes_map = routes if routes is not None else discover_routes()
+    enriched: list[dict[str, Any]] = []
+    for c in clients:
+        rc = ((routes_map.get(c.get("route_code", "")) or {}).get("raw") or {}).get("route_config") or {}
+        path_entry = resolve_appointment_path(
+            rc,
+            str(c.get("location_code") or ""),
+            str(c.get("category_code") or ""),
+            str(c.get("sub_category_code") or ""),
+        )
+        enriched.append({
+            **c,
+            "fallback_centers": fb_map.get(int(c["id"]), []),
+            "path_status": str((path_entry or {}).get("status") or ("UNTRACKED" if rc.get("appointment_paths") else "")),
+            "path_bookable": bool((path_entry or {}).get("bookable", not bool(rc.get("appointment_paths")))),
+        })
+    return enriched
 
 
 @app.get("/api/clients")

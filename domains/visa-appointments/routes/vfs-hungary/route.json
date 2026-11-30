@@ -22,7 +22,7 @@
     ]
   },
   "otp_policy": {
-    "enabled": true,
+    "enabled": false,
     "user_consent_required": true,
     "retrieval_priority": [
       "webhook",
@@ -47,10 +47,10 @@
     "vac_codes": ["ISB", "KHI", "LHE"],
     "default_category_code": "CVI",
     "role_name": "Individual",
-    "workflow_version": "1.1.0",
+    "workflow_version": "1.2.0",
     "capture_provenance": {
-      "captured_at": "2026-11-30T07:02:00Z",
-      "source_package_id": "pkg_sess_1796021953335",
+      "captured_at": "2026-11-30T07:42:00Z",
+      "source_package_id": "pkg_sess_1796023948690",
       "locator_confidence": 0.99
     },
     "workflow_steps": [
@@ -58,22 +58,21 @@
       "select_appointment_details",
       "fill_and_save_applicants",
       "summary_continue",
-      "verify_otp",
       "select_date_and_slot",
-      "skip_services",
       "review_and_pay_online"
     ],
+    "workflow_variants": {},
     "human_verification_checkpoints": [],
     "extra_fields": [],
     "verification_policy": {
-      "channels": ["email_otp"],
-      "recipient_target": "portal_account_email",
-      "regenerate_cooldown_seconds": 30,
+      "channels": ["none"],
+      "recipient_target": "none",
+      "regenerate_cooldown_seconds": 0,
       "save_timer_present": true,
-      "operator_hint": "VFS Hungary has a ~31s Step-1 countdown timer. Post-submission: remind applicant to answer confirmation phone call 4-6 days before appointment date. (Covers Hungary, Estonia & Lithuania.)"
+      "operator_hint": "VFS Hungary skips applicant OTP and /services, and hands off to CCAvenue Payment Gateway. Post-submission: remind applicant to answer confirmation phone call 4-6 days before appointment date. (Covers Hungary, Estonia & Lithuania.)"
     },
     "catalog": {
-      "synced_at": "2026-11-30T07:02:00Z",
+      "synced_at": "2026-11-30T07:42:00Z",
       "centers": [
         {
           "code": "ISB",
@@ -82,6 +81,7 @@
             {
               "code": "CVI",
               "name": "C Visa Short Stay",
+              "sub_type_policy": "required",
               "subcategories": [
                 { "code": "BUS", "name": "Business" },
                 { "code": "CON", "name": "Conference" },
@@ -97,63 +97,26 @@
             {
               "code": "DVI",
               "name": "D Visa Long Stay",
+              "sub_type_policy": "required",
               "subcategories": [
                 { "code": "DCWC", "name": "Digital Nomad/ White Card" },
-                { "code": "Family Reunification Visa", "name": "Family Reunification Visa" },
-                { "code": "Guest self-employment", "name": "Guest self-employment" },
-                { "code": "Intra-corporate Transfer", "name": "Intra-corporate Transfer" },
-                { "code": "Medical Treatment", "name": "Medical Treatment" },
-                { "code": "Research Visa", "name": "Research Visa" },
-                { "code": "Seasonal Employment", "name": "Seasonal Employment" },
-                { "code": "Traineeship Visa", "name": "Traineeship Visa" },
-                { "code": "Training", "name": "Training" }
+                { "code": "FAR", "name": "Family Reunification Visa" },
+                { "code": "GUS", "name": "Guest self-employment" },
+                { "code": "INT", "name": "Intra-corporate Transfer" },
+                { "code": "MET", "name": "Medical Treatment" },
+                { "code": "REV", "name": "Research Visa" },
+                { "code": "SEA", "name": "Seasonal Employment" },
+                { "code": "TRS", "name": "Traineeship Visa" },
+                { "code": "TRI", "name": "Training" }
               ]
             },
             {
               "code": "STP",
               "name": "Student Visa Long Term",
-              "subcategories": []
-            }
-          ]
-        },
-        {
-          "code": "KHI",
-          "name": "Hungary Visa Application Centre, Karachi",
-          "categories": [
-            {
-              "code": "CVI",
-              "name": "C Visa Short Stay",
+              "sub_type_policy": "required",
               "subcategories": [
-                { "code": "BUS", "name": "Business" },
-                { "code": "CON", "name": "Conference" },
-                { "code": "CUL", "name": "Cultural" },
-                { "code": "MED", "name": "Medical" },
-                { "code": "RES", "name": "Research" },
-                { "code": "STU", "name": "Short term Study" },
-                { "code": "SPO", "name": "Sports Competition" },
-                { "code": "TOU", "name": "Tourism" },
-                { "code": "VIA", "name": "Visiting family members or friends" }
+                { "code": "STD", "name": "Study" }
               ]
-            },
-            {
-              "code": "DVI",
-              "name": "D Visa Long Stay",
-              "subcategories": [
-                { "code": "DCWC", "name": "Digital Nomad/ White Card" },
-                { "code": "Family Reunification Visa", "name": "Family Reunification Visa" },
-                { "code": "Guest self-employment", "name": "Guest self-employment" },
-                { "code": "Intra-corporate Transfer", "name": "Intra-corporate Transfer" },
-                { "code": "Medical Treatment", "name": "Medical Treatment" },
-                { "code": "Research Visa", "name": "Research Visa" },
-                { "code": "Seasonal Employment", "name": "Seasonal Employment" },
-                { "code": "Traineeship Visa", "name": "Traineeship Visa" },
-                { "code": "Training", "name": "Training" }
-              ]
-            },
-            {
-              "code": "STP",
-              "name": "Student Visa Long Term",
-              "subcategories": []
             }
           ]
         },
@@ -164,6 +127,7 @@
             {
               "code": "CVI",
               "name": "C Visa Short Stay",
+              "sub_type_policy": "required",
               "subcategories": [
                 { "code": "BUS", "name": "Business" },
                 { "code": "CON", "name": "Conference" },
@@ -179,26 +143,149 @@
             {
               "code": "DVI",
               "name": "D Visa Long Stay",
+              "sub_type_policy": "required",
               "subcategories": [
                 { "code": "DCWC", "name": "Digital Nomad/ White Card" },
-                { "code": "Family Reunification Visa", "name": "Family Reunification Visa" },
-                { "code": "Guest self-employment", "name": "Guest self-employment" },
-                { "code": "Intra-corporate Transfer", "name": "Intra-corporate Transfer" },
-                { "code": "Medical Treatment", "name": "Medical Treatment" },
-                { "code": "Research Visa", "name": "Research Visa" },
-                { "code": "Seasonal Employment", "name": "Seasonal Employment" },
-                { "code": "Traineeship Visa", "name": "Traineeship Visa" },
-                { "code": "Training", "name": "Training" }
+                { "code": "FAR", "name": "Family Reunification Visa" },
+                { "code": "GUS", "name": "Guest self-employment" },
+                { "code": "INT", "name": "Intra-corporate Transfer" },
+                { "code": "MET", "name": "Medical Treatment" },
+                { "code": "REV", "name": "Research Visa" },
+                { "code": "SEA", "name": "Seasonal Employment" },
+                { "code": "TRS", "name": "Traineeship Visa" },
+                { "code": "TRI", "name": "Training" }
               ]
             },
             {
               "code": "STP",
               "name": "Student Visa Long Term",
-              "subcategories": []
+              "sub_type_policy": "required",
+              "subcategories": [
+                { "code": "STD", "name": "Study" }
+              ]
             }
           ]
+        },
+        {
+          "code": "KHI",
+          "name": "Hungary Visa Application Centre, Karachi",
+          "categories": []
         }
       ]
-    }
+    },
+    "appointment_paths": [
+      {
+        "path_id": "vfs-pk-hu::LHE::CVI::STU",
+        "center_code": "LHE",
+        "appointment_type_code": "CVI",
+        "sub_type_code": "STU",
+        "workflow_ref": "default",
+        "status": "E2E_VERIFIED",
+        "bookable": true,
+        "evidence": {
+          "package_id": "pkg_sess_1796023948690",
+          "verified_at": "2026-11-30T07:42:00Z",
+          "notes": "Live-verified end-to-end on Lahore Short term Study (no applicant OTP, no /services) to PG-Component/Payment/CCAvenue -> secure.ccavenue.ae."
+        }
+      },
+      {
+        "path_id": "vfs-pk-hu::ISB::STP::STD",
+        "center_code": "ISB",
+        "appointment_type_code": "STP",
+        "sub_type_code": "STD",
+        "workflow_ref": "default",
+        "status": "WORKFLOW_CAPTURED",
+        "bookable": true,
+        "evidence": {
+          "package_id": "pkg_sess_1796023948690",
+          "verified_at": "2026-11-30T07:42:00Z",
+          "notes": "Captured /application-detail -> /your-details (29s timer, no OTP) -> /book-appointment (NO_SLOTS_AVAILABLE on calendar)."
+        }
+      },
+      {
+        "path_id": "vfs-pk-hu::ISB::CVI::TOU",
+        "center_code": "ISB",
+        "appointment_type_code": "CVI",
+        "sub_type_code": "TOU",
+        "workflow_ref": "default",
+        "status": "SELECTION_VERIFIED",
+        "bookable": false,
+        "evidence": {
+          "package_id": "pkg_sess_1796021953335",
+          "verified_at": "2026-11-30T07:02:00Z",
+          "notes": "Valid path; NO_SLOTS_AVAILABLE at capture time."
+        }
+      },
+      {
+        "path_id": "vfs-pk-hu::ISB::CVI::BUS",
+        "center_code": "ISB",
+        "appointment_type_code": "CVI",
+        "sub_type_code": "BUS",
+        "workflow_ref": "default",
+        "status": "SELECTION_VERIFIED",
+        "bookable": false,
+        "evidence": {
+          "package_id": "pkg_sess_1796019654961",
+          "verified_at": "2026-11-30T06:25:00Z",
+          "notes": "Valid path; NO_SLOTS_AVAILABLE at capture time."
+        }
+      },
+      {
+        "path_id": "vfs-pk-hu::ISB::DVI::DCWC",
+        "center_code": "ISB",
+        "appointment_type_code": "DVI",
+        "sub_type_code": "DCWC",
+        "workflow_ref": "default",
+        "status": "SELECTION_VERIFIED",
+        "bookable": false,
+        "evidence": {
+          "package_id": "pkg_sess_1796019654961",
+          "verified_at": "2026-11-30T06:25:00Z",
+          "notes": "Valid path; NO_SLOTS_AVAILABLE at capture time."
+        }
+      },
+      {
+        "path_id": "vfs-pk-hu::LHE::CVI::TOU",
+        "center_code": "LHE",
+        "appointment_type_code": "CVI",
+        "sub_type_code": "TOU",
+        "workflow_ref": "default",
+        "status": "SELECTION_VERIFIED",
+        "bookable": false,
+        "evidence": {
+          "package_id": "pkg_sess_1796023948690",
+          "verified_at": "2026-11-30T07:42:00Z",
+          "notes": "Valid path on Lahore; NO_SLOTS_AVAILABLE at capture time."
+        }
+      },
+      {
+        "path_id": "vfs-pk-hu::LHE::CVI::VIA",
+        "center_code": "LHE",
+        "appointment_type_code": "CVI",
+        "sub_type_code": "VIA",
+        "workflow_ref": "default",
+        "status": "CATALOG_OBSERVED",
+        "bookable": false,
+        "evidence": {
+          "package_id": "pkg_sess_1796023948690",
+          "verified_at": "2026-11-30T07:42:00Z",
+          "notes": "Observed in /master/subvisacategory on LHE."
+        }
+      },
+      {
+        "path_id": "vfs-pk-hu::KHI::PENDING::null",
+        "center_code": "KHI",
+        "appointment_type_code": "PENDING",
+        "sub_type_code": null,
+        "workflow_ref": "default",
+        "status": "PENDING",
+        "bookable": false,
+        "evidence": {
+          "package_id": "pkg_sess_1796021953335",
+          "verified_at": "2026-11-30T07:02:00Z",
+          "notes": "Karachi center observed in /master/center; categories not yet independently synced."
+        }
+      }
+    ]
   }
 }

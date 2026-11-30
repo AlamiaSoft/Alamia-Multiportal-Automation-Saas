@@ -37,6 +37,58 @@ def _to_vfs_date(raw_date: str) -> str:
     return val
 
 
+def resolve_appointment_path(
+    route_config: dict[str, Any],
+    location_code: str,
+    category_code: str,
+    sub_category_code: str = "",
+) -> dict[str, Any] | None:
+    """Look up an explicit Layer-2 appointment_paths[] entry for (center, category, sub_category)."""
+    paths = route_config.get("appointment_paths") or []
+    if not paths:
+        return None
+    loc = str(location_code or "").strip().lower()
+    cat = str(category_code or "").strip().lower()
+    sub = str(sub_category_code or "").strip().lower()
+    for p in paths:
+        if not isinstance(p, dict):
+            continue
+        p_loc = str(p.get("center_code") or "").strip().lower()
+        p_cat = str(p.get("appointment_type_code") or "").strip().lower()
+        p_sub = str(p.get("sub_type_code") or "").strip().lower()
+        if p_loc == loc and p_cat == cat and p_sub == sub:
+            return p
+    # Check center-level PENDING placeholder if exact path wasn't listed
+    for p in paths:
+        if (
+            isinstance(p, dict)
+            and str(p.get("center_code") or "").strip().lower() == loc
+            and str(p.get("status") or "").upper() == "PENDING"
+        ):
+            return p
+    return None
+
+
+def resolve_sub_type_policy(
+    route_config: dict[str, Any],
+    location_code: str,
+    category_code: str,
+) -> str:
+    """Return 'none', 'optional', 'required', or 'unknown' from Layer-1 catalog."""
+    centers = (route_config.get("catalog") or {}).get("centers") or []
+    loc = str(location_code or "").strip().lower()
+    cat = str(category_code or "").strip().lower()
+    for c in centers:
+        if str(c.get("code") or "").strip().lower() == loc:
+            for item in c.get("categories") or []:
+                if str(item.get("code") or "").strip().lower() == cat:
+                    policy = str(item.get("sub_type_policy") or "").strip().lower()
+                    if policy:
+                        return policy
+                    return "required" if (item.get("subcategories") or []) else "none"
+    return "unknown"
+
+
 class VFSUiBooker:
     """Country-agnostic Playwright VFS wizard runner driven by route.json playbooks."""
 
@@ -412,9 +464,14 @@ class VFSUiBooker:
                 page,
             )
 
-        # If VFS displays a 3rd dropdown (Sub-Category), client record MUST specify it explicitly — never guess!
+        # If VFS displays a 3rd dropdown (Sub-Category) and policy is not 'none', client MUST specify it explicitly!
+        sub_policy = resolve_sub_type_policy(
+            self.context.route_config,
+            str(client.get("location_code") or ""),
+            str(client.get("category_code") or ""),
+        )
         has_third_dropdown = (page.locator("mat-select:visible").count() > 2) or (page.locator("select:visible").count() > 2)
-        if has_third_dropdown:
+        if has_third_dropdown and sub_policy != "none":
             if not str(client.get("sub_category_code") or "").strip():
                 return self._fail(
                     "CLIENT_SUBCATEGORY_REQUIRED",
@@ -721,15 +778,44 @@ class VFSUiBooker:
         # 4. Wait up to 12s for POST /appointment/schedule Ref# or Payment Gateway redirect
         for _ in range(24):
             cur = str(page.url or "").lower()
-            if state.get("reference_number") or any(m in cur for m in ("/pg-component/", "/icheckout/", "/payment")):
+            if state.get("reference_number") or any(m in cur for m in ("/pg-component/", "/icheckout/", "/payment", "ccavenue")):
                 break
             page.wait_for_timeout(500)
         return None
 
-    def execute_booking(self, page: Any, client_or_clients: dict[str, Any] | list[dict[str, Any]]) -> dict[str, Any]:
+    def execute_booking(
+        self,
+        page: Any,
+        client_or_clients: dict[str, Any] | list[dict[str, Any]],
+        *,
+        enforce_verified_path: bool = False,
+    ) -> dict[str, Any]:
         """Execute the ordered playbook steps from `route_config.workflow_steps` and stop at Payment Gateway."""
         clients = client_or_clients if isinstance(client_or_clients, list) else [client_or_clients]
         captured_ref: dict[str, Any] = {"reference_number": "", "payment_url": ""}
+
+        # Layer-2 Appointment Path Guard (blocks UNAVAILABLE always; blocks unverified paths when enforce_verified_path=True)
+        primary_client = clients[0] if clients else {}
+        path_entry = resolve_appointment_path(
+            self.context.route_config,
+            str(primary_client.get("location_code") or ""),
+            str(primary_client.get("category_code") or ""),
+            str(primary_client.get("sub_category_code") or ""),
+        )
+        if path_entry and str(path_entry.get("status") or "").upper() == "UNAVAILABLE":
+            return self._fail(
+                "PATH_UNAVAILABLE",
+                f"Appointment path '{path_entry.get('path_id')}' is marked UNAVAILABLE on portal.",
+                page,
+            )
+        if enforce_verified_path and (self.context.route_config.get("appointment_paths") or []):
+            if not path_entry or not path_entry.get("bookable"):
+                p_status = str((path_entry or {}).get("status") or "UNTRACKED")
+                return self._fail(
+                    "PATH_NOT_VERIFIED",
+                    f"Appointment path is not yet bookable for auto-execution (status={p_status}). Run manually to verify and promote.",
+                    page,
+                )
 
         step_handlers: dict[str, Callable[[Any, list[dict[str, Any]], dict[str, Any]], dict[str, Any] | None]] = {
             "start_new_booking": self._step_start_new_booking,
@@ -743,7 +829,12 @@ class VFSUiBooker:
             "review_and_pay_online": self._step_review_and_pay_online,
         }
 
-        workflow_steps = list(self.context.route_config.get("workflow_steps") or DEFAULT_VFS_WORKFLOW_STEPS)
+        variants = self.context.route_config.get("workflow_variants") or {}
+        wf_ref = str((path_entry or {}).get("workflow_ref") or "default")
+        if wf_ref != "default" and wf_ref in variants:
+            workflow_steps = list(variants[wf_ref])
+        else:
+            workflow_steps = list(self.context.route_config.get("workflow_steps") or DEFAULT_VFS_WORKFLOW_STEPS)
 
         def _on_response(response: Any) -> None:
             url = str(getattr(response, "url", ""))
@@ -780,7 +871,7 @@ class VFSUiBooker:
             ref_no = captured_ref["reference_number"]
             pay_url = captured_ref["payment_url"] or current_url
             is_payment_page = bool(ref_no) or any(
-                marker in current_url.lower() for marker in ("/pg-component/", "/icheckout/", "/payment")
+                marker in current_url.lower() for marker in ("/pg-component/", "/icheckout/", "/payment", "ccavenue")
             )
             if not is_payment_page:
                 self._log("error", f"[UI-Booker] Booking did not reach Payment Gateway (stopped at {current_url}).")

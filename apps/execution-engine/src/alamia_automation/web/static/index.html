@@ -805,6 +805,14 @@
       `;
     }
 
+    function pathStatusTagClass(st) {
+      if (st === "E2E_VERIFIED") return "ok";
+      if (st === "WORKFLOW_CAPTURED") return "accent";
+      if (st === "SELECTION_VERIFIED" || st === "CONDITIONAL") return "warn";
+      if (st === "UNAVAILABLE") return "err";
+      return "";
+    }
+
     function renderClients(clients) {
       clientsCache = clients;
       const wrap = document.getElementById("client-table-wrap");
@@ -829,7 +837,10 @@
                   <div style="font-size:11px;color:#94a3b8;">${c.passportnumber} | ${c.date_from || "Any date"}</div>
                 </td>
                 <td>
-                  <span class="tag accent">${(c.route_code || "—").toUpperCase()}</span>
+                  <div class="badge-row">
+                    <span class="tag accent">${(c.route_code || "—").toUpperCase()}</span>
+                    ${c.path_status ? `<span class="tag ${pathStatusTagClass(c.path_status)}" title="Appointment Path Verification Status">${c.path_status}</span>` : ""}
+                  </div>
                   <div style="font-size:11px;color:#94a3b8;margin-top:2px;">${c.location_code || "Default"} / ${c.category_code || "Default"}${c.sub_category_code ? " / " + c.sub_category_code : ""}</div>
                   ${(c.fallback_centers && c.fallback_centers.length) ? `
                     <div class="badge-row" style="margin-top:4px;">

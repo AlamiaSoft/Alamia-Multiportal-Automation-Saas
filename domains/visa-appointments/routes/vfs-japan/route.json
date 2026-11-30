@@ -49,10 +49,10 @@
     "vac_codes": ["JPIA", "JAPB"],
     "default_category_code": "JAPC",
     "role_name": "Individual",
-    "workflow_version": "1.1.0",
+    "workflow_version": "1.2.0",
     "capture_provenance": {
-      "captured_at": "2026-11-28T11:05:00Z",
-      "source_package_id": "pkg_sess_1795774205768",
+      "captured_at": "2026-11-28T12:15:00Z",
+      "source_package_id": "pkg_sess_1795867349469",
       "locator_confidence": 0.98
     },
     "workflow_steps": [
@@ -65,6 +65,7 @@
       "skip_services",
       "review_and_pay_online"
     ],
+    "workflow_variants": {},
     "human_verification_checkpoints": [],
     "extra_fields": [],
     "verification_policy": {
@@ -84,6 +85,7 @@
             {
               "code": "JAPD",
               "name": "Long stay",
+              "sub_type_policy": "required",
               "subcategories": [
                 {
                   "code": "Long Term Stay with Certificate of Eligibility",
@@ -94,6 +96,7 @@
             {
               "code": "SHORT_STAY",
               "name": "Short Stay",
+              "sub_type_policy": "required",
               "subcategories": [
                 { "code": "Short Stay - Business", "name": "Short Stay - Business" },
                 { "code": "Short Stay - Tourism", "name": "Short Stay - Tourism" },
@@ -109,6 +112,7 @@
             {
               "code": "LSSS",
               "name": "Long stay",
+              "sub_type_policy": "required",
               "subcategories": [
                 {
                   "code": "Long Term Stay with Certificate of Eligibility",
@@ -119,6 +123,7 @@
             {
               "code": "SHORT_STAY",
               "name": "Short Stay",
+              "sub_type_policy": "required",
               "subcategories": [
                 { "code": "Short Stay - Business", "name": "Short Stay - Business" },
                 { "code": "Short Stay - Tourism", "name": "Short Stay - Tourism" },
@@ -129,6 +134,120 @@
         }
       ]
     },
+    "appointment_paths": [
+      {
+        "path_id": "vfs-pk-jp::JPIA::SHORT_STAY::Short Stay - Business",
+        "center_code": "JPIA",
+        "appointment_type_code": "SHORT_STAY",
+        "sub_type_code": "Short Stay - Business",
+        "workflow_ref": "default",
+        "status": "E2E_VERIFIED",
+        "bookable": true,
+        "evidence": {
+          "package_id": "pkg_sess_1795774205768",
+          "verified_at": "2026-11-28T11:05:00Z",
+          "notes": "Live-verified end-to-end to /PG-Component/Payment/PXP (RequestRefNo: 1051202265)."
+        }
+      },
+      {
+        "path_id": "vfs-pk-jp::JPIA::JAPD::Long Term Stay with Certificate of Eligibility",
+        "center_code": "JPIA",
+        "appointment_type_code": "JAPD",
+        "sub_type_code": "Long Term Stay with Certificate of Eligibility",
+        "workflow_ref": "default",
+        "status": "WORKFLOW_CAPTURED",
+        "bookable": true,
+        "evidence": {
+          "package_id": "pkg_sess_1795867349469",
+          "verified_at": "2026-11-28T12:15:00Z",
+          "notes": "Captured full Long Stay workflow including 31s Step-1 and 29s Step-2 countdown timers."
+        }
+      },
+      {
+        "path_id": "vfs-pk-jp::JPIA::SHORT_STAY::Short Stay - Tourism",
+        "center_code": "JPIA",
+        "appointment_type_code": "SHORT_STAY",
+        "sub_type_code": "Short Stay - Tourism",
+        "workflow_ref": "default",
+        "status": "CATALOG_OBSERVED",
+        "bookable": false,
+        "evidence": {
+          "package_id": "pkg_sess_1795774205768",
+          "verified_at": "2026-11-28T11:05:00Z",
+          "notes": "Observed in dropdown; shares Short Stay workflow pending independent E2E run."
+        }
+      },
+      {
+        "path_id": "vfs-pk-jp::JPIA::SHORT_STAY::Short Stay - Visiting Family and Friends",
+        "center_code": "JPIA",
+        "appointment_type_code": "SHORT_STAY",
+        "sub_type_code": "Short Stay - Visiting Family and Friends",
+        "workflow_ref": "default",
+        "status": "CATALOG_OBSERVED",
+        "bookable": false,
+        "evidence": {
+          "package_id": "pkg_sess_1795774205768",
+          "verified_at": "2026-11-28T11:05:00Z",
+          "notes": "Observed in dropdown; shares Short Stay workflow pending independent E2E run."
+        }
+      },
+      {
+        "path_id": "vfs-pk-jp::JAPB::LSSS::Long Term Stay with Certificate of Eligibility",
+        "center_code": "JAPB",
+        "appointment_type_code": "LSSS",
+        "sub_type_code": "Long Term Stay with Certificate of Eligibility",
+        "workflow_ref": "default",
+        "status": "CATALOG_OBSERVED",
+        "bookable": false,
+        "evidence": {
+          "package_id": "pkg_sess_1795867349469",
+          "verified_at": "2026-11-28T12:15:00Z",
+          "notes": "Observed LSSS code on Karachi; pending independent E2E run."
+        }
+      },
+      {
+        "path_id": "vfs-pk-jp::JAPB::SHORT_STAY::Short Stay - Business",
+        "center_code": "JAPB",
+        "appointment_type_code": "SHORT_STAY",
+        "sub_type_code": "Short Stay - Business",
+        "workflow_ref": "default",
+        "status": "CATALOG_OBSERVED",
+        "bookable": false,
+        "evidence": {
+          "package_id": "pkg_sess_1795867349469",
+          "verified_at": "2026-11-28T12:15:00Z",
+          "notes": "Observed on Karachi; pending independent E2E run."
+        }
+      },
+      {
+        "path_id": "vfs-pk-jp::JAPB::SHORT_STAY::Short Stay - Tourism",
+        "center_code": "JAPB",
+        "appointment_type_code": "SHORT_STAY",
+        "sub_type_code": "Short Stay - Tourism",
+        "workflow_ref": "default",
+        "status": "CATALOG_OBSERVED",
+        "bookable": false,
+        "evidence": {
+          "package_id": "pkg_sess_1795867349469",
+          "verified_at": "2026-11-28T12:15:00Z",
+          "notes": "Observed on Karachi; pending independent E2E run."
+        }
+      },
+      {
+        "path_id": "vfs-pk-jp::JAPB::SHORT_STAY::Short Stay - Visiting Family and Friends",
+        "center_code": "JAPB",
+        "appointment_type_code": "SHORT_STAY",
+        "sub_type_code": "Short Stay - Visiting Family and Friends",
+        "workflow_ref": "default",
+        "status": "CATALOG_OBSERVED",
+        "bookable": false,
+        "evidence": {
+          "package_id": "pkg_sess_1795867349469",
+          "verified_at": "2026-11-28T12:15:00Z",
+          "notes": "Observed on Karachi; pending independent E2E run."
+        }
+      }
+    ],
     "ui_labels": {
       "center_text": "Islamabad",
       "category_text": "",

@@ -30,7 +30,7 @@
       "webhook",
       "manual_hitl"
     ],
-    "requires_pre_otp_captcha": true,
+    "requires_pre_otp_captcha": false,
     "timeout_seconds": 120,
     "sender_allowlist": [
       "vfsglobal.com"
@@ -49,7 +49,7 @@
     "vac_codes": ["AVACISB", "AUTVACKHI", "AUTVACLHE"],
     "default_category_code": "Default_Austria_Pakistan",
     "role_name": "Individual",
-    "workflow_version": "1.2.0",
+    "workflow_version": "1.3.0",
     "capture_provenance": {
       "captured_at": "2026-11-30T06:45:00Z",
       "source_package_id": "pkg_sess_1796020900499",
@@ -66,12 +66,14 @@
       "skip_services",
       "review_and_pay_online"
     ],
+    "workflow_variants": {},
     "human_verification_checkpoints": [
       {
         "type": "human_verification",
         "verification_type": "captcha",
         "position": "before_otp",
         "required": false,
+        "conditional": true,
         "resume_condition": "verified",
         "timeout_seconds": 180
       }
@@ -82,7 +84,7 @@
       "recipient_target": "portal_account_email",
       "regenerate_cooldown_seconds": 30,
       "save_timer_present": true,
-      "operator_hint": "VFS Austria has a ~29s Save countdown timer and requires 6-digit email OTP (optional pre-OTP CAPTCHA if triggered)."
+      "operator_hint": "VFS Austria has a ~29s Save countdown timer and requires 6-digit email OTP (pre-OTP CAPTCHA is conditional and pauses only if triggered)."
     },
     "catalog": {
       "synced_at": "2026-11-30T06:45:00Z",
@@ -94,6 +96,7 @@
             {
               "code": "Default_Austria_Pakistan",
               "name": "Austria Visa",
+              "sub_type_policy": "required",
               "subcategories": [
                 { "code": "Visa", "name": "Visa C" },
                 { "code": "LGS", "name": "Visa D" }
@@ -102,6 +105,7 @@
             {
               "code": "AUDL",
               "name": "Austria - Legalization",
+              "sub_type_policy": "none",
               "subcategories": []
             }
           ]
@@ -113,6 +117,7 @@
             {
               "code": "Default_Austria_Pakistan",
               "name": "Austria Visa",
+              "sub_type_policy": "required",
               "subcategories": [
                 { "code": "Visa", "name": "Visa C" },
                 { "code": "LGS", "name": "Visa D" }
@@ -121,6 +126,7 @@
             {
               "code": "AUDL",
               "name": "Austria - Legalization",
+              "sub_type_policy": "none",
               "subcategories": []
             }
           ]
@@ -132,6 +138,7 @@
             {
               "code": "Default_Austria_Pakistan",
               "name": "Austria Visa",
+              "sub_type_policy": "required",
               "subcategories": [
                 { "code": "Visa", "name": "Visa C" },
                 { "code": "LGS", "name": "Visa D" }
@@ -140,11 +147,126 @@
             {
               "code": "AUDL",
               "name": "Austria - Legalization",
+              "sub_type_policy": "none",
               "subcategories": []
             }
           ]
         }
       ]
-    }
+    },
+    "appointment_paths": [
+      {
+        "path_id": "vfs-pk-at::AUTVACKHI::Default_Austria_Pakistan::Visa",
+        "center_code": "AUTVACKHI",
+        "appointment_type_code": "Default_Austria_Pakistan",
+        "sub_type_code": "Visa",
+        "workflow_ref": "default",
+        "status": "E2E_VERIFIED",
+        "bookable": true,
+        "evidence": {
+          "package_id": "pkg_sess_1796018884825",
+          "verified_at": "2026-11-30T06:15:00Z",
+          "notes": "Live-verified end-to-end to /PG-Component/Payment/PXP -> payments.kalixa.com/iCheckout."
+        }
+      },
+      {
+        "path_id": "vfs-pk-at::AVACISB::Default_Austria_Pakistan::Visa",
+        "center_code": "AVACISB",
+        "appointment_type_code": "Default_Austria_Pakistan",
+        "sub_type_code": "Visa",
+        "workflow_ref": "default",
+        "status": "SELECTION_VERIFIED",
+        "bookable": false,
+        "evidence": {
+          "package_id": "pkg_sess_1796020900499",
+          "verified_at": "2026-11-30T06:45:00Z",
+          "notes": "Selected on Islamabad via /master/* capture; pending independent E2E run."
+        }
+      },
+      {
+        "path_id": "vfs-pk-at::AVACISB::Default_Austria_Pakistan::LGS",
+        "center_code": "AVACISB",
+        "appointment_type_code": "Default_Austria_Pakistan",
+        "sub_type_code": "LGS",
+        "workflow_ref": "default",
+        "status": "CATALOG_OBSERVED",
+        "bookable": false,
+        "evidence": {
+          "package_id": "pkg_sess_1796020900499",
+          "verified_at": "2026-11-30T06:45:00Z",
+          "notes": "Observed Visa D (LGS) in /master/subvisacategory on AVACISB."
+        }
+      },
+      {
+        "path_id": "vfs-pk-at::AVACISB::AUDL::null",
+        "center_code": "AVACISB",
+        "appointment_type_code": "AUDL",
+        "sub_type_code": null,
+        "workflow_ref": "default",
+        "status": "CATALOG_OBSERVED",
+        "bookable": false,
+        "evidence": {
+          "package_id": "pkg_sess_1796020900499",
+          "verified_at": "2026-11-30T06:45:00Z",
+          "notes": "Legalization observed in /master/visacategory; distinct execution path not yet demonstrated."
+        }
+      },
+      {
+        "path_id": "vfs-pk-at::AUTVACKHI::Default_Austria_Pakistan::LGS",
+        "center_code": "AUTVACKHI",
+        "appointment_type_code": "Default_Austria_Pakistan",
+        "sub_type_code": "LGS",
+        "workflow_ref": "default",
+        "status": "CATALOG_OBSERVED",
+        "bookable": false,
+        "evidence": {
+          "package_id": "pkg_sess_1796018884825",
+          "verified_at": "2026-11-30T06:15:00Z",
+          "notes": "Observed Visa D in dropdown on AUTVACKHI."
+        }
+      },
+      {
+        "path_id": "vfs-pk-at::AUTVACKHI::AUDL::null",
+        "center_code": "AUTVACKHI",
+        "appointment_type_code": "AUDL",
+        "sub_type_code": null,
+        "workflow_ref": "default",
+        "status": "CATALOG_OBSERVED",
+        "bookable": false,
+        "evidence": {
+          "package_id": "pkg_sess_1796018884825",
+          "verified_at": "2026-11-30T06:15:00Z",
+          "notes": "Observed Legalization in dropdown on AUTVACKHI; execution path not yet demonstrated."
+        }
+      },
+      {
+        "path_id": "vfs-pk-at::AUTVACLHE::Default_Austria_Pakistan::Visa",
+        "center_code": "AUTVACLHE",
+        "appointment_type_code": "Default_Austria_Pakistan",
+        "sub_type_code": "Visa",
+        "workflow_ref": "default",
+        "status": "PENDING",
+        "bookable": false,
+        "evidence": {
+          "package_id": "pkg_sess_1796020900499",
+          "verified_at": "2026-11-30T06:45:00Z",
+          "notes": "Lahore center observed in /master/center; per-center selection not yet independently verified."
+        }
+      },
+      {
+        "path_id": "vfs-pk-at::AUTVACLHE::Default_Austria_Pakistan::LGS",
+        "center_code": "AUTVACLHE",
+        "appointment_type_code": "Default_Austria_Pakistan",
+        "sub_type_code": "LGS",
+        "workflow_ref": "default",
+        "status": "PENDING",
+        "bookable": false,
+        "evidence": {
+          "package_id": "pkg_sess_1796020900499",
+          "verified_at": "2026-11-30T06:45:00Z",
+          "notes": "Lahore center observed in /master/center; per-center selection not yet independently verified."
+        }
+      }
+    ]
   }
 }

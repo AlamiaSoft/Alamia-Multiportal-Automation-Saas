@@ -142,6 +142,7 @@ class PortalSimulator:
 def run_e2e_journeys() -> int:
     sim = PortalSimulator()
     srv._execute_portal_operation = sim.execute_portal_op
+    srv.orchestrator.enforce_verified_path = False  # Synthetic CSV uses legacy JAPC/JAPB test fixtures
 
     config = uvicorn.Config(srv.app, host="127.0.0.1", port=E2E_PORT, log_level="error")
     server = uvicorn.Server(config)

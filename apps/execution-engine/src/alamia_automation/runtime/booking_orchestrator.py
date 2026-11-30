@@ -13,6 +13,7 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from alamia_automation.alerts.notifier import AlertDispatcher
+from alamia_automation.browser.vfs_ui_booker import resolve_appointment_path
 from alamia_automation.queue.client_store import ClientQueueStore
 from alamia_automation.runtime.circuit_breaker import PortalCircuitBreaker
 
@@ -28,12 +29,14 @@ class BookingOrchestrator:
         *,
         check_availability_fn: Callable[[dict[str, Any], str, str, str], dict[str, Any]],
         book_fn: Callable[[dict[str, Any], dict[str, Any], str], dict[str, Any]],
+        enforce_verified_path: bool = True,
     ) -> None:
         self.store = store
         self.circuit_breaker = circuit_breaker
         self.alerts = alerts
         self._check_availability = check_availability_fn
         self._book = book_fn
+        self.enforce_verified_path = enforce_verified_path
 
     def evaluate_and_book_client(
         self,
@@ -126,6 +129,22 @@ class BookingOrchestrator:
     ) -> dict[str, Any]:
         client_id = client["id"]
         route_code = client["route_code"]
+        rc = (route_entry.get("raw") or {}).get("route_config") or {}
+        if rc.get("appointment_paths"):
+            path_entry = resolve_appointment_path(
+                rc,
+                chosen_location,
+                str(client.get("category_code") or ""),
+                str(client.get("sub_category_code") or ""),
+            )
+            if path_entry and str(path_entry.get("status") or "").upper() == "UNAVAILABLE":
+                self.store.record_fallback_audit(client_id, route_code, chosen_location, "SKIPPED_PATH_UNAVAILABLE", "Path marked UNAVAILABLE")
+                return {"status": "FAILED", "error_code": "PATH_UNAVAILABLE", "message": f"Path at {chosen_location} is UNAVAILABLE."}
+            if self.enforce_verified_path and (not path_entry or not path_entry.get("bookable")):
+                p_status = str((path_entry or {}).get("status") or "UNTRACKED")
+                self.store.record_fallback_audit(client_id, route_code, chosen_location, "SKIPPED_PATH_NOT_VERIFIED", f"status={p_status}")
+                return {"status": "FAILED", "error_code": "PATH_NOT_VERIFIED", "message": f"Path at {chosen_location} is not bookable (status={p_status})."}
+
         if not self.store.lock_client_for_booking(client_id):
             self.store.record_fallback_audit(client_id, route_code, chosen_location, "BLOCKED_DUPLICATE_LOCK", "Concurrent lock prevented")
             return {"status": "SKIPPED", "error_code": "ALREADY_LOCKED", "message": "Duplicate booking prevented by atomic lock."}

@@ -192,6 +192,12 @@ def run_tests() -> int:
             assert res_blank_sub["status"] == "FAILED" and res_blank_sub["error_code"] == "CLIENT_SUBCATEGORY_REQUIRED", res_blank_sub
             print("[PASS] VFSUiBooker refused to guess blank sub_category_code (CLIENT_SUBCATEGORY_REQUIRED)")
 
+            # 5. Layer-2 Path Verification Guard: enforce_verified_path=True blocks non-bookable path cleanly
+            page.goto(f"http://127.0.0.1:{port}/dashboard?slots=1", wait_until="domcontentloaded")
+            res_unverified = booker.execute_booking(page, client, enforce_verified_path=True)
+            assert res_unverified["status"] == "FAILED" and res_unverified["error_code"] == "PATH_NOT_VERIFIED", res_unverified
+            print("[PASS] VFSUiBooker enforce_verified_path=True blocked unverified path with PATH_NOT_VERIFIED")
+
             browser.close()
     finally:
         server.shutdown()
