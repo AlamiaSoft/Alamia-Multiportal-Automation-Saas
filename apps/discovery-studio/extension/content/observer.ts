@@ -140,15 +140,19 @@ if (!window.__ALAMIA_DISCOVERY_OBSERVER_LOADED__) {
       const targetEl = event.target as Element | null;
       if (!targetEl || targetEl.closest("#__alamia-discovery-banner")) return;
 
-      // Capture verbatim dropdown option labels (allowlist-only, zero PII) when Angular mat-select opens
+      // Capture verbatim dropdown option codes & labels (allowlist-only, zero PII) when Angular mat-select opens
       const matSel = targetEl.closest("mat-select");
       if (matSel) {
         const selTarget = extractTarget(matSel);
         window.setTimeout(() => {
           const opts = Array.from(document.querySelectorAll("mat-option"))
-            .map((o) => (o.textContent || "").trim())
-            .filter((t) => t.length > 0 && t.length <= 120)
-            .slice(0, 40);
+            .map((o) => {
+              const name = scrubSecretsFromText((o.textContent || "").trim()).value;
+              const code = (o.id || o.getAttribute("data-value") || "").trim();
+              return { code, name };
+            })
+            .filter((item) => item.name.length > 0 && item.name.length <= 140)
+            .slice(0, 60);
           if (opts.length > 0) {
             sendAction("annotation", selTarget, {
               operator_note: `[CATALOG_OPTIONS] ${JSON.stringify(opts)}`
@@ -186,7 +190,23 @@ if (!window.__ALAMIA_DISCOVERY_OBSERVER_LOADED__) {
 
       const target = extractTarget(targetEl);
       if (targetEl.tagName === "SELECT") {
-        sendAction("select", target, { value_redacted: false, value_preview: "[SELECTED_OPTION]" });
+        const selectEl = targetEl as HTMLSelectElement;
+        const opts = Array.from(selectEl.options)
+          .map((o) => ({
+            code: (o.value || "").trim(),
+            name: scrubSecretsFromText((o.textContent || "").trim()).value
+          }))
+          .filter((item) => item.name.length > 0 && item.name.length <= 140)
+          .slice(0, 60);
+        const selectedOpt = selectEl.options[selectEl.selectedIndex];
+        const preview = selectedOpt
+          ? scrubSecretsFromText(`${selectedOpt.value || ""}:${(selectedOpt.textContent || "").trim()}`).value
+          : "[SELECTED_OPTION]";
+        sendAction("select", target, {
+          value_redacted: false,
+          value_preview: preview,
+          ...(opts.length > 0 ? { operator_note: `[CATALOG_OPTIONS] ${JSON.stringify(opts)}` } : {})
+        });
         return;
       }
       if (targetEl.type === "file") {

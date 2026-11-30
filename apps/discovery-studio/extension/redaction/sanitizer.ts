@@ -287,6 +287,47 @@ function normalizeResourceType(resourceType: string): NetworkResourceType {
   return "other";
 }
 
+const PUBLIC_CATALOG_URL_RE = /\/master\/(center|visacategory|subvisacategory)\//i;
+const SAFE_CATALOG_FIELDS = new Set([
+  "code",
+  "isocode",
+  "centercode",
+  "centername",
+  "name",
+  "categorycode",
+  "categoryname",
+  "visacategorycode",
+  "visacategoryname",
+  "subcategorycode",
+  "subcategoryname"
+]);
+
+function extractSafeCatalogItems(url: string, bodyText?: string): Array<Record<string, string>> | undefined {
+  if (!bodyText || !PUBLIC_CATALOG_URL_RE.test(url)) return undefined;
+  try {
+    const parsed = JSON.parse(bodyText);
+    const rows = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.data) ? parsed.data : [];
+    if (!rows.length) return undefined;
+    const out: Array<Record<string, string>> = [];
+    for (const row of rows.slice(0, 80)) {
+      if (!row || typeof row !== "object" || Array.isArray(row)) continue;
+      const item: Record<string, string> = {};
+      for (const [k, v] of Object.entries(row as Record<string, unknown>)) {
+        if (typeof v === "string" && v.trim() && SAFE_CATALOG_FIELDS.has(k.toLowerCase())) {
+          const scrubbed = scrubSecretsFromText(v.trim()).value;
+          if (!scrubbed.includes("[REDACTED:")) {
+            item[k] = scrubbed.slice(0, 140);
+          }
+        }
+      }
+      if (Object.keys(item).length > 0) out.push(item);
+    }
+    return out.length > 0 ? out : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function sanitizeNetworkCapture(
   raw: RawNetworkCapture
 ): SanitizationResult<SanitizedNetworkEvent> {
@@ -295,6 +336,10 @@ export function sanitizeNetworkCapture(
   const resHeaders = redactHeaders(raw.response_headers);
   const reqSchema = inferRedactedSchema(raw.request_body_text);
   const resSchema = inferRedactedSchema(raw.response_body_text);
+  const catalogItems = extractSafeCatalogItems(urlRes.value, raw.response_body_text);
+  if (catalogItems) {
+    resSchema.value = { ...(resSchema.value ?? {}), _catalog_items: catalogItems };
+  }
 
   const rules = new Set<string>([
     "enforce_schema_only_payloads",
