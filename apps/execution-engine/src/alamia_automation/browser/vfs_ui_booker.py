@@ -53,6 +53,22 @@ class VFSUiBooker:
         self.otp_resolver = otp_resolver
         self._log = log_fn or (lambda _lvl, _msg: None)
 
+    @staticmethod
+    def _match_catalog_item(items: list[dict[str, Any]], query: str) -> dict[str, Any] | None:
+        q = query.strip().lower()
+        if not q:
+            return None
+        # Pass 1: exact code or exact name match (prevents short codes like 'TR' matching 'airport transit')
+        for item in items:
+            if str(item.get("code") or "").strip().lower() == q or str(item.get("name") or "").strip().lower() == q:
+                return item
+        # Pass 2: substring match only for descriptive queries (>= 4 chars)
+        if len(q) >= 4:
+            for item in items:
+                if q in str(item.get("name") or "").strip().lower():
+                    return item
+        return None
+
     def _resolve_catalog_labels(self, client: dict[str, Any]) -> tuple[str, str, str]:
         """Resolve client (location_code, category_code, sub_category_code) to dropdown labels via route catalog."""
         rc = self.context.route_config
@@ -68,24 +84,15 @@ class VFSUiBooker:
         cat_label = cat_code or str(ui_labels.get("category_text") or "")
         sub_label = sub_code or str(ui_labels.get("sub_category_text") or "")
 
-        for c in centers:
-            if loc_code and (c.get("code", "").lower() == loc_code.lower() or loc_code.lower() in c.get("name", "").lower()):
-                center_label = str(c.get("name") or center_label)
-                for cat in c.get("categories") or []:
-                    if cat_code and (
-                        cat.get("code", "").lower() == cat_code.lower()
-                        or cat_code.lower() in cat.get("name", "").lower()
-                    ):
-                        cat_label = str(cat.get("name") or cat_label)
-                        for sub in cat.get("subcategories") or []:
-                            if sub_code and (
-                                sub.get("code", "").lower() == sub_code.lower()
-                                or sub_code.lower() in sub.get("name", "").lower()
-                            ):
-                                sub_label = str(sub.get("name") or sub_label)
-                                break
-                        break
-                break
+        matched_center = self._match_catalog_item(centers, loc_code)
+        if matched_center:
+            center_label = str(matched_center.get("name") or center_label)
+            matched_cat = self._match_catalog_item(matched_center.get("categories") or [], cat_code)
+            if matched_cat:
+                cat_label = str(matched_cat.get("name") or cat_label)
+                matched_sub = self._match_catalog_item(matched_cat.get("subcategories") or [], sub_code)
+                if matched_sub:
+                    sub_label = str(matched_sub.get("name") or sub_label)
 
         return center_label, cat_label, sub_label
 
