@@ -752,59 +752,86 @@ class VFSUiBooker:
                 page.wait_for_timeout(500)
         return None
 
-    def _step_review_and_pay_online(self, page: Any, clients: list[dict[str, Any]], state: dict[str, Any]) -> dict[str, Any] | None:
-        # 1. Wait up to 15s for /review-pay to finish loading and render ALL Terms & Conditions checkboxes
-        checkboxes_loc = page.locator("input[type='checkbox']")
-        found_cbs = False
-        for _ in range(30):  # up to 15s
+    def _accept_review_checkboxes(self, page: Any) -> tuple[int, int]:
+        """Check all visible Terms & Conditions checkboxes on /review-pay (Angular mat-checkbox or native input)."""
+        try:
+            page.evaluate("() => window.scrollTo(0, document.body.scrollHeight)")
+        except Exception:
+            pass
+        page.wait_for_timeout(400)
+
+        # Prefer Angular Material mat-checkbox:visible on VFS; fall back to native input[type='checkbox']:visible
+        mat_cbs = page.locator("mat-checkbox:visible")
+        mat_count = mat_cbs.count()
+        checked_count = 0
+        if mat_count > 0:
+            for idx in range(mat_count):
+                wrapper = mat_cbs.nth(idx)
+                inp = wrapper.locator("input[type='checkbox']").first
+                try:
+                    wrapper.scroll_into_view_if_needed(timeout=2000)
+                except Exception:
+                    pass
+                try:
+                    if not inp.is_checked():
+                        wrapper.click(force=True, timeout=3000)
+                        page.wait_for_timeout(200)
+                    if not inp.is_checked():
+                        inp.check(force=True, timeout=3000)
+                    if inp.is_checked():
+                        checked_count += 1
+                except Exception:
+                    pass
+            return checked_count, mat_count
+
+        native_cbs = page.locator("input[type='checkbox']:visible")
+        native_count = native_cbs.count()
+        for idx in range(native_count):
+            cb = native_cbs.nth(idx)
             try:
-                if checkboxes_loc.count() > 0:
-                    found_cbs = True
+                cb.scroll_into_view_if_needed(timeout=2000)
+                if not cb.is_checked():
+                    cb.check(force=True, timeout=3000)
+                if cb.is_checked():
+                    checked_count += 1
+            except Exception:
+                pass
+        return checked_count, native_count
+
+    def _step_review_and_pay_online(self, page: Any, clients: list[dict[str, Any]], state: dict[str, Any]) -> dict[str, Any] | None:
+        # 1. Wait until navigation leaves /services or /book-appointment and reaches /review-pay (prevents touching stale /services checkboxes!)
+        for _ in range(30):  # up to 15s
+            cur_u = str(page.url or "").lower()
+            if "/services" not in cur_u and "/book-appointment" not in cur_u:
+                break
+            page.wait_for_timeout(500)
+
+        # 2. Wait up to 15s for visible Terms & Conditions checkboxes to mount on /review-pay
+        for _ in range(30):
+            try:
+                if page.locator("mat-checkbox:visible").count() > 0 or page.locator("input[type='checkbox']:visible").count() > 0:
                     break
             except Exception:
                 pass
             page.wait_for_timeout(500)
+        page.wait_for_timeout(600)  # allow all Angular Material checkboxes to finish mounting
 
-        if found_cbs:
-            try:
-                page.evaluate("() => window.scrollTo(0, document.body.scrollHeight)")
-            except Exception:
-                pass
-            page.wait_for_timeout(500)
-            checked_count = 0
-            total_cbs = checkboxes_loc.count()
-            for idx in range(total_cbs):
-                cb = checkboxes_loc.nth(idx)
-                try:
-                    cb.scroll_into_view_if_needed(timeout=2000)
-                except Exception:
-                    pass
-                try:
-                    if not cb.is_checked():
-                        cb.check(force=True, timeout=3000)
-                    if not cb.is_checked():
-                        cb.click(force=True, timeout=3000)
-                    if cb.is_checked():
-                        checked_count += 1
-                except Exception:
-                    try:
-                        # Fallback for Angular Material mat-checkbox wrapper
-                        mat_cbs = page.locator("mat-checkbox")
-                        if mat_cbs.count() > idx:
-                            mat_cbs.nth(idx).click(force=True, timeout=3000)
-                            checked_count += 1
-                    except Exception:
-                        pass
-            self._log("info", f"[UI-Booker] Accepted {checked_count}/{total_cbs} Terms & Conditions checkbox(es) on Review page.")
+        checked, total = self._accept_review_checkboxes(page)
+        if total > 0:
+            self._log("info", f"[UI-Booker] Accepted {checked}/{total} Terms & Conditions checkbox(es) on Review page.")
         else:
-            self._log("warning", "[UI-Booker] No Terms checkboxes found on Review page; checking Pay Online button...")
+            self._log("warning", "[UI-Booker] No visible Terms checkboxes found on Review page; checking Pay Online button...")
 
-        page.wait_for_timeout(600)
+        page.wait_for_timeout(500)
 
-        # 2. Click 'Pay Online' once enabled
+        # 3. Click 'Pay Online' once enabled (with one quick checkbox re-check if still disabled)
         self._log("info", "[UI-Booker] Clicking 'Pay Online'...")
-        if not self._wait_and_click_enabled_button(page, ["Pay Online", "Continue to Payment"], timeout_sec=10):
-            return self._fail("UI_ELEMENT_MISSING", "Pay Online button did not become enabled on Review page.", page)
+        if not self._wait_and_click_enabled_button(page, ["Pay Online", "Continue to Payment"], timeout_sec=5):
+            checked2, total2 = self._accept_review_checkboxes(page)
+            if total2 > 0:
+                self._log("info", f"[UI-Booker] Re-verified {checked2}/{total2} Terms checkbox(es) on Review page.")
+            if not self._wait_and_click_enabled_button(page, ["Pay Online", "Continue to Payment"], timeout_sec=8):
+                return self._fail("UI_ELEMENT_MISSING", "Pay Online button did not become enabled on Review page.", page)
 
         # 3. VFS opens a confirmation modal with a 'Continue' button that fires POST /appointment/schedule
         page.wait_for_timeout(1500)
