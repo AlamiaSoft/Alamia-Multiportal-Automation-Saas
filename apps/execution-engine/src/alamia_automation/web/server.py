@@ -47,6 +47,8 @@ from alamia_automation.context.portal_context import AccountMaterial, PortalCont
 from alamia_automation.queue.account_store import AccountPoolStore, VALID_ROLES
 from alamia_automation.queue.client_store import ClientQueueStore, VALID_STATUSES
 from alamia_automation.registry.adapter_registry import AdapterRegistry
+from alamia_automation.runtime.booking_orchestrator import BookingOrchestrator
+from alamia_automation.runtime.circuit_breaker import PortalCircuitBreaker
 from alamia_automation.runtime.executor import TaskExecutor
 from alamia_automation.runtime.smart_poller import SmartPoller
 from alamia_automation.security.otp_provider import (
@@ -164,6 +166,19 @@ class HitlOtpSubmission(BaseModel):
     otp_code: str
 
 
+class FallbackCenterCreateRequest(BaseModel):
+    location_code: str
+    priority: int = 10
+    allow_booking: bool = True
+    enabled: bool = True
+
+
+class FallbackCenterUpdateRequest(BaseModel):
+    priority: int | None = None
+    allow_booking: bool | None = None
+    enabled: bool | None = None
+
+
 class ConsoleState:
     def __init__(self, db_path: Path = DEFAULT_DB_PATH) -> None:
         self.lock = threading.RLock()
@@ -171,6 +186,7 @@ class ConsoleState:
         self.store = ClientQueueStore(db_path)
         self.accounts = AccountPoolStore(db_path)
         self.alerts = AlertDispatcher()
+        self.circuit_breaker = PortalCircuitBreaker()
         self.route_sessions: dict[str, dict[str, Any]] = {}
         self.running: bool = False
         self.active_route: str | None = None
@@ -550,6 +566,58 @@ def _poller_prewarm_fn(route_entry: dict[str, Any], client: dict[str, Any], cdp_
     )
 
 
+def _orchestrator_check_availability(
+    route_entry: dict[str, Any],
+    location_code: str,
+    category_code: str,
+    sub_category_code: str,
+) -> dict[str, Any]:
+    targets = [{
+        "service_code": f"{location_code}:{category_code}:{sub_category_code}",
+        "location_code": location_code,
+        "category_code": category_code,
+        "sub_category_code": sub_category_code,
+    }]
+    res = _execute_portal_operation(
+        route_entry,
+        mode="monitor",
+        service_targets=targets,
+        applicant_list=[],
+        cdp_url=poller.cdp_url,
+        headless=False,
+    )
+    err_code = str(res.get("error_code") or "")
+    if err_code:
+        return {"available": False, "error_code": err_code}
+    findings = (res.get("data") or {}).get("findings") or []
+    for f in findings:
+        vac = str(f.get("vac_code") or f.get("vac_id") or "")
+        if not vac or vac == location_code:
+            return {
+                "available": bool(f.get("available")),
+                "earliest_date": str(f.get("earliest_date") or ""),
+                "error_code": str(f.get("error_code") or ""),
+            }
+    return {"available": False}
+
+
+def _orchestrator_book_fn(
+    route_entry: dict[str, Any],
+    client: dict[str, Any],
+    chosen_location: str,
+) -> dict[str, Any]:
+    effective_client = {**client, "location_code": chosen_location}
+    return _poller_book_fn(route_entry, effective_client, poller.cdp_url)
+
+
+orchestrator = BookingOrchestrator(
+    store=state.store,
+    circuit_breaker=state.circuit_breaker,
+    alerts=state.alerts,
+    check_availability_fn=_orchestrator_check_availability,
+    book_fn=_orchestrator_book_fn,
+)
+
 poller = SmartPoller(
     store=state.store,
     alerts=state.alerts,
@@ -558,6 +626,7 @@ poller = SmartPoller(
     book_fn=_poller_book_fn,
     prewarm_fn=_poller_prewarm_fn,
     log_fn=state.log,
+    orchestrator=orchestrator,
 )
 
 
@@ -647,9 +716,14 @@ def get_routes() -> dict[str, Any]:
     return {"routes": [r["summary"] for r in routes.values()]}
 
 
+def _attach_fallbacks(clients: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    fb_map = state.store.list_all_fallback_centers_by_client()
+    return [{**c, "fallback_centers": fb_map.get(int(c["id"]), [])} for c in clients]
+
+
 @app.get("/api/clients")
 def list_clients(status: str | None = None, route_code: str | None = None) -> dict[str, Any]:
-    clients = state.store.list_clients(status=status, route_code=route_code)
+    clients = _attach_fallbacks(state.store.list_clients(status=status, route_code=route_code))
     return {"count": len(clients), "clients": clients}
 
 
@@ -720,6 +794,102 @@ def delete_client(client_id: int) -> dict[str, Any]:
         raise HTTPException(status_code=404, detail=f"Client #{client_id} not found.")
     state.log("info", f"Removed client #{client_id} from queue.")
     return {"deleted": True, "id": client_id}
+
+
+@app.get("/api/clients/{client_id}/fallbacks")
+def list_client_fallbacks(client_id: int) -> dict[str, Any]:
+    client = state.store.get_client(client_id)
+    if not client:
+        raise HTTPException(status_code=404, detail=f"Client #{client_id} not found.")
+    return {
+        "client_id": client_id,
+        "primary_location": client.get("location_code", ""),
+        "fallbacks": state.store.list_fallback_centers(client_id),
+        "audits": state.store.list_fallback_audits(client_id)[-20:],
+    }
+
+
+@app.post("/api/clients/{client_id}/fallbacks")
+def add_client_fallback(client_id: int, body: FallbackCenterCreateRequest) -> dict[str, Any]:
+    client = state.store.get_client(client_id)
+    if not client:
+        raise HTTPException(status_code=404, detail=f"Client #{client_id} not found.")
+    loc = body.location_code.strip()
+    if not loc:
+        raise HTTPException(status_code=400, detail="location_code cannot be empty.")
+    if loc == (client.get("location_code") or "").strip():
+        raise HTTPException(status_code=400, detail="Fallback center cannot be the same as the client's primary center.")
+    fb = state.store.add_fallback_center(
+        client_id,
+        loc,
+        priority=body.priority,
+        allow_booking=body.allow_booking,
+        enabled=body.enabled,
+    )
+    state.store.record_fallback_audit(
+        client_id,
+        client.get("route_code", ""),
+        loc,
+        "FALLBACK_ADDED",
+        f"priority={body.priority}, allow_booking={body.allow_booking}",
+    )
+    state.log(
+        "success",
+        f"Added fallback center {loc} for client #{client_id} (priority={body.priority}, allow_booking={body.allow_booking}).",
+    )
+    return {"fallback": fb}
+
+
+@app.patch("/api/clients/{client_id}/fallbacks/{location_code}")
+def update_client_fallback(client_id: int, location_code: str, body: FallbackCenterUpdateRequest) -> dict[str, Any]:
+    client = state.store.get_client(client_id)
+    if not client:
+        raise HTTPException(status_code=404, detail=f"Client #{client_id} not found.")
+    fb = state.store.update_fallback_center(
+        client_id,
+        location_code,
+        priority=body.priority,
+        allow_booking=body.allow_booking,
+        enabled=body.enabled,
+    )
+    if not fb:
+        raise HTTPException(status_code=404, detail=f"Fallback center '{location_code}' not found for client #{client_id}.")
+    state.store.record_fallback_audit(
+        client_id,
+        client.get("route_code", ""),
+        location_code.strip(),
+        "FALLBACK_UPDATED",
+        f"enabled={bool(fb['enabled'])}, allow_booking={bool(fb['allow_booking'])}, priority={fb['priority']}",
+    )
+    state.log(
+        "info",
+        f"Updated fallback {location_code} for client #{client_id} (enabled={bool(fb['enabled'])}, allow_booking={bool(fb['allow_booking'])}).",
+    )
+    return {"fallback": fb}
+
+
+@app.post("/api/clients/{client_id}/fallbacks/{location_code}/revoke")
+def revoke_client_fallback(client_id: int, location_code: str) -> dict[str, Any]:
+    client = state.store.get_client(client_id)
+    if not client:
+        raise HTTPException(status_code=404, detail=f"Client #{client_id} not found.")
+    if not state.store.revoke_fallback_center(client_id, location_code):
+        raise HTTPException(status_code=404, detail=f"Fallback center '{location_code}' not found for client #{client_id}.")
+    state.store.record_fallback_audit(
+        client_id,
+        client.get("route_code", ""),
+        location_code.strip(),
+        "FALLBACK_REVOKED",
+        "Revoked by operator",
+    )
+    state.log("warning", f"Revoked fallback center {location_code} consent for client #{client_id}.")
+    return {"revoked": True, "client_id": client_id, "location_code": location_code.strip()}
+
+
+@app.get("/api/fallbacks/audits")
+def list_fallback_audits(client_id: int | None = None) -> dict[str, Any]:
+    audits = state.store.list_fallback_audits(client_id=client_id)
+    return {"count": len(audits), "audits": audits[-50:]}
 
 
 @app.post("/api/routes/{route_code}/sync-catalog")
@@ -848,6 +1018,7 @@ def stop_poller() -> dict[str, Any]:
 
 @app.post("/api/poller/routes/{route_code}/resume")
 def resume_poller_route(route_code: str) -> dict[str, Any]:
+    state.circuit_breaker.reset(route_code)
     poller.resume_route(route_code)
     return {"resumed": True, "route_code": route_code}
 
@@ -934,7 +1105,7 @@ def request_regenerate_otp() -> dict[str, Any]:
 
 @app.get("/api/status")
 def get_status() -> dict[str, Any]:
-    clients = state.store.list_clients()
+    clients = _attach_fallbacks(state.store.list_clients())
     alerts = state.alerts.list_alerts()[:15]
     unack = [a for a in alerts if not a["acknowledged"]]
     routes = discover_routes()
@@ -952,6 +1123,7 @@ def get_status() -> dict[str, Any]:
             "clients": clients,
             "accounts": state.accounts.list_accounts(),
             "poller": poller.status(),
+            "circuit_breaker": state.circuit_breaker.snapshot(),
             "alerts": alerts,
             "unacknowledged_alerts_count": len(unack),
             "last_result": state.last_result,

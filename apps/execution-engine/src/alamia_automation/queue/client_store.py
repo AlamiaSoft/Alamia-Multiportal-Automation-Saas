@@ -371,6 +371,54 @@ class ClientQueueStore:
             ).fetchall()
         return [dict(r) for r in rows]
 
+    def list_all_fallback_centers_by_client(self) -> dict[int, list[dict[str, Any]]]:
+        """Batch-fetch all configured fallback centers grouped by client_id for UI rendering."""
+        grouped: dict[int, list[dict[str, Any]]] = {}
+        with self._lock, self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM client_fallback_centers ORDER BY client_id ASC, priority ASC, id ASC"
+            ).fetchall()
+        for r in rows:
+            d = dict(r)
+            grouped.setdefault(int(d["client_id"]), []).append(d)
+        return grouped
+
+    def update_fallback_center(
+        self,
+        client_id: int,
+        location_code: str,
+        *,
+        priority: int | None = None,
+        allow_booking: bool | None = None,
+        enabled: bool | None = None,
+    ) -> dict[str, Any] | None:
+        loc = location_code.strip()
+        with self._lock, self._connect() as conn:
+            existing = conn.execute(
+                "SELECT * FROM client_fallback_centers WHERE client_id = ? AND location_code = ?",
+                (client_id, loc),
+            ).fetchone()
+            if not existing:
+                return None
+            new_priority = int(priority) if priority is not None else int(existing["priority"])
+            new_allow = (1 if allow_booking else 0) if allow_booking is not None else int(existing["allow_booking"])
+            new_enabled = (1 if enabled else 0) if enabled is not None else int(existing["enabled"])
+            revoked_at = "" if new_enabled == 1 else (existing["revoked_at"] or _utc_now())
+            conn.execute(
+                """
+                UPDATE client_fallback_centers
+                SET priority = ?, allow_booking = ?, enabled = ?, revoked_at = ?
+                WHERE client_id = ? AND location_code = ?
+                """,
+                (new_priority, new_allow, new_enabled, revoked_at, client_id, loc),
+            )
+            conn.commit()
+            row = conn.execute(
+                "SELECT * FROM client_fallback_centers WHERE client_id = ? AND location_code = ?",
+                (client_id, loc),
+            ).fetchone()
+        return dict(row) if row else None
+
     def revoke_fallback_center(self, client_id: int, location_code: str) -> bool:
         now = _utc_now()
         with self._lock, self._connect() as conn:

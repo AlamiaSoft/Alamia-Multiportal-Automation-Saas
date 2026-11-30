@@ -42,6 +42,8 @@ class PortalSimulator:
         self.received_otps: list[str] = []
         self.require_hitl_otp_on_execute: bool = False
         self.nl_returns_401: bool = True
+        self.location_availability: dict[str, bool] = {}
+        self.booked_locations: list[str] = []
 
     def execute_portal_op(
         self,
@@ -88,6 +90,8 @@ class PortalSimulator:
             return res
 
         if mode == "monitor":
+            loc_code = service_targets[0].get("location_code", "JPIA")
+            is_avail = self.location_availability.get(loc_code, True)
             res = {
                 "status": "COMPLETED",
                 "provider_code": "vfs",
@@ -98,11 +102,11 @@ class PortalSimulator:
                 "data": {
                     "findings": [
                         {
-                            "vac_code": service_targets[0].get("location_code", "JPIA"),
+                            "vac_code": loc_code,
                             "category_code": service_targets[0].get("category_code", "JAPC"),
-                            "available": True,
-                            "earliest_date": "2026-12-10",
-                            "slots_count": 2,
+                            "available": is_avail,
+                            "earliest_date": "2026-12-10" if is_avail else "",
+                            "slots_count": 2 if is_avail else 0,
                         }
                     ]
                 },
@@ -118,7 +122,9 @@ class PortalSimulator:
                 return {"status": "FAILED", "error_code": "OTP_TIMEOUT", "message": "No OTP entered", "data": {}}
             self.received_otps.append(otp)
 
-        ref_no = "VFS-JP-E2E-777" if route_code == "vfs-pk-jp" else "VFS-NL-E2E-888"
+        chosen_loc = service_targets[0].get("location_code", "") if service_targets else ""
+        self.booked_locations.append(chosen_loc)
+        ref_no = f"VFS-JP-FB-{chosen_loc}" if chosen_loc == "JAPB" else ("VFS-JP-E2E-777" if route_code == "vfs-pk-jp" else "VFS-NL-E2E-888")
         res = {
             "status": "STOPPED_BEFORE_PAYMENT",
             "provider_code": "vfs",
@@ -240,6 +246,41 @@ def run_e2e_journeys() -> int:
             assert disk_log.exists() and "Reused live session on vfs-pk-jp" in disk_log.read_text(encoding="utf-8")
             print("[PASS] Journey 7: Copy Logs button and persistent operator-console.log verified")
 
+            # --- JOURNEY 8: Multi-Center Fallback Modal (Add -> Toggle -> Revoke -> Re-enable) + SmartPoller Orchestrator Fallback ---
+            sim.require_hitl_otp_on_execute = False
+            bilal_row = page.locator("tr", has_text="BILAL RAZA")
+            bilal_row.get_by_role("button", name="Re-queue").click()
+            page.wait_for_selector("tr:has-text('BILAL RAZA') >> text=QUEUED", timeout=5000)
+
+            bilal_row.get_by_role("button", name="Fallbacks").click()
+            page.wait_for_selector("#fallback-modal.visible", timeout=5000)
+            page.select_option("#fb-location", "JAPB")
+            page.click("#btn-add-fallback")
+            page.wait_for_selector("#fb-list-wrap >> text=ALLOW BOOKING", timeout=5000)
+
+            # Toggle Monitor Only -> Revoke -> Re-enable via modal
+            page.locator("#fb-list-wrap").get_by_role("button", name="Monitor Only").click()
+            page.wait_for_selector("#fb-list-wrap >> text=MONITOR ONLY", timeout=5000)
+            page.locator("#fb-list-wrap").get_by_role("button", name="Revoke").click()
+            page.wait_for_selector("#fb-list-wrap >> text=REVOKED", timeout=5000)
+            page.locator("#fb-list-wrap").get_by_role("button", name="Re-enable").click()
+            page.wait_for_selector("#fb-list-wrap >> text=ALLOW BOOKING", timeout=5000)
+            page.locator("#fallback-modal").get_by_role("button", name="Done").click()
+
+            # Verify fallback badge appears on BILAL RAZA row
+            page.wait_for_selector("tr:has-text('BILAL RAZA') >> text=FB: JAPB", timeout=5000)
+
+            # Primary JPIA = 0 slots, Fallback JAPB = open -> SmartPoller routes through BookingOrchestrator -> books at JAPB!
+            sim.location_availability = {"JPIA": False, "JAPB": True}
+            sim.booked_locations.clear()
+            srv.poller._stop_event.clear()
+            srv.poller.run_single_cycle()
+            page.wait_for_selector("tr:has-text('BILAL RAZA') >> text=VFS-JP-FB-JAPB", timeout=8000)
+            assert "JAPB" in sim.booked_locations, sim.booked_locations
+            audits = srv.state.store.list_fallback_audits()
+            assert any(a["decision"] == "BOOK_AUTHORIZED_FALLBACK" and a["location_code"] == "JAPB" for a in audits), audits
+            print("[PASS] Journey 8: Fallback modal CRUD + SmartPoller -> BookingOrchestrator fallback booking at JAPB verified")
+
             browser.close()
     finally:
         srv.poller.stop()
@@ -247,7 +288,7 @@ def run_e2e_journeys() -> int:
         thread.join(timeout=5)
         _TMP_DIR.cleanup()
 
-    print("\nALL 7 PLAYWRIGHT E2E OPERATOR CONSOLE USER JOURNEYS PASSED (100%).")
+    print("\nALL 8 PLAYWRIGHT E2E OPERATOR CONSOLE USER JOURNEYS PASSED (100%).")
     return 0
 
 

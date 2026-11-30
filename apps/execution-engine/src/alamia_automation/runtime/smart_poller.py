@@ -10,6 +10,7 @@ from typing import Any, Callable
 
 from alamia_automation.alerts.notifier import AlertDispatcher
 from alamia_automation.queue.client_store import ClientQueueStore
+from alamia_automation.runtime.booking_orchestrator import BookingOrchestrator
 
 
 class SmartPoller:
@@ -25,6 +26,7 @@ class SmartPoller:
         book_fn: Callable[[dict[str, Any], dict[str, Any], str | None], dict[str, Any]],
         log_fn: Callable[[str, str], None],
         prewarm_fn: Callable[[dict[str, Any], dict[str, Any], str | None], dict[str, Any]] | None = None,
+        orchestrator: BookingOrchestrator | None = None,
     ) -> None:
         self.store = store
         self.alerts = alerts
@@ -32,6 +34,7 @@ class SmartPoller:
         self._poll_fn = poll_fn
         self._book_fn = book_fn
         self._prewarm_fn = prewarm_fn
+        self._orchestrator = orchestrator
         self._log = log_fn
         self._prewarm_attempted_clients: set[int] = set()
 
@@ -207,6 +210,36 @@ class SmartPoller:
                     sc_txt = f" (HTTP {sc})" if sc else ""
                     sub_txt = f" / {sub_code}" if sub_code else ""
                     self._log("info", f"{route_code} | {vac_code} ({cat_code}{sub_txt}): No slots available{sc_txt}.")
+
+                    # Definitive 0 slots on primary -> hand off to BookingOrchestrator for clients with authorized fallbacks
+                    if self._orchestrator and self.auto_book and not f.get("error_code"):
+                        queued_candidates = self.store.list_clients(status="QUEUED", route_code=route_code)
+                        for cand in queued_candidates:
+                            if (cand.get("location_code") or "").strip() != vac_code:
+                                continue
+                            if cat_code and (cand.get("category_code") or "").strip() != cat_code:
+                                continue
+                            if sub_code and (cand.get("sub_category_code") or "").strip() and (cand.get("sub_category_code") or "").strip() != sub_code:
+                                continue
+                            if not self.store.list_fallback_centers(cand["id"], authorized_for_booking_only=True):
+                                continue
+                            self._log(
+                                "info",
+                                f"Primary {vac_code} has 0 slots; evaluating authorized fallback centers for client #{cand['id']} ({cand['firstname']} {cand['surname']})...",
+                            )
+                            fb_res = self._orchestrator.evaluate_and_book_client(
+                                route_entry,
+                                cand["id"],
+                                primary_result={"available": False},
+                            )
+                            fb_status = str(fb_res.get("status") or "")
+                            if fb_status in ("STOPPED_BEFORE_PAYMENT", "COMPLETED"):
+                                slots_found += 1
+                                chosen_loc = str(fb_res.get("chosen_location") or vac_code)
+                                self._emit_booking_outcome(route_code, chosen_loc, cand, fb_res, is_fallback=True)
+                            elif fb_status == "FAILED" and fb_res.get("error_code") not in ("CIRCUIT_OPEN",):
+                                err_msg = str(fb_res.get("message") or fb_res.get("error_code") or "Fallback booking failed")
+                                self._log("error", f"Fallback booking failed for client #{cand['id']}: {err_msg}")
                     continue
                 slots_found += 1
                 self._log(
@@ -238,46 +271,40 @@ class SmartPoller:
                 if not self.auto_book:
                     continue
 
-                if not self.store.lock_client_for_booking(matched["id"]):
-                    continue
-
-                self._log(
-                    "success",
-                    f"Locked client #{matched['id']} ({matched['firstname']} {matched['surname']}) for auto-booking on {route_code}/{vac_code}...",
-                )
-                book_res = self._book_fn(route_entry, matched, self.cdp_url)
-                b_status = str(book_res.get("status") or "")
-                ref_no = str((book_res.get("data") or {}).get("reference_number") or "")
-
-                if b_status == "STOPPED_BEFORE_PAYMENT":
-                    self.store.update_status(matched["id"], "AWAITING_PAYMENT", reference_number=ref_no, last_error="")
-                    self.alerts.emit(
-                        "AWAITING_PAYMENT",
-                        f"Payment Required: {matched['firstname']} {matched['surname']}",
-                        f"Slot secured on {route_code.upper()} ({vac_code}). Ref: {ref_no or 'see browser'}. Complete payment in Chrome now.",
-                        severity="critical",
-                        route_code=route_code,
-                        client_id=matched["id"],
-                        reference_number=ref_no,
-                        audible=True,
+                if self._orchestrator:
+                    self._log(
+                        "success",
+                        f"Orchestrating auto-booking for client #{matched['id']} ({matched['firstname']} {matched['surname']}) on {route_code}/{vac_code}...",
                     )
-                    self._log("success", f"Client #{matched['id']} reached PAYMENT HANDOFF (Ref: {ref_no}).")
-                elif b_status == "COMPLETED":
-                    self.store.update_status(matched["id"], "BOOKED", reference_number=ref_no, last_error="")
-                    self.alerts.emit(
-                        "BOOKING_CONFIRMED",
-                        f"Booking Confirmed: {matched['firstname']} {matched['surname']}",
-                        f"Appointment confirmed on {route_code.upper()} (Ref: {ref_no}).",
-                        severity="high",
-                        route_code=route_code,
-                        client_id=matched["id"],
-                        reference_number=ref_no,
-                        audible=True,
+                    book_res = self._orchestrator.evaluate_and_book_client(
+                        route_entry,
+                        matched["id"],
+                        primary_result={"available": True},
                     )
+                    if book_res.get("status") == "SKIPPED":
+                        continue
+                    chosen_loc = str(book_res.get("chosen_location") or vac_code)
+                    self._emit_booking_outcome(route_code, chosen_loc, matched, book_res, is_fallback=False)
                 else:
-                    err_msg = str(book_res.get("message") or book_res.get("error_code") or "Booking failed")
-                    self.store.update_status(matched["id"], "FAILED", last_error=err_msg)
-                    self._log("error", f"Booking failed for client #{matched['id']}: {err_msg}")
+                    if not self.store.lock_client_for_booking(matched["id"]):
+                        continue
+
+                    self._log(
+                        "success",
+                        f"Locked client #{matched['id']} ({matched['firstname']} {matched['surname']}) for auto-booking on {route_code}/{vac_code}...",
+                    )
+                    book_res = self._book_fn(route_entry, matched, self.cdp_url)
+                    b_status = str(book_res.get("status") or "")
+                    ref_no = str((book_res.get("data") or {}).get("reference_number") or "")
+
+                    if b_status == "STOPPED_BEFORE_PAYMENT":
+                        self.store.update_status(matched["id"], "AWAITING_PAYMENT", reference_number=ref_no, last_error="")
+                    elif b_status == "COMPLETED":
+                        self.store.update_status(matched["id"], "BOOKED", reference_number=ref_no, last_error="")
+                    else:
+                        err_msg = str(book_res.get("message") or book_res.get("error_code") or "Booking failed")
+                        self.store.update_status(matched["id"], "FAILED", last_error=err_msg)
+                    self._emit_booking_outcome(route_code, vac_code, matched, book_res, is_fallback=False)
 
             # Opportunistic URN pre-warming for top QUEUED client when session is healthy & no slots dropped yet
             if self._prewarm_fn and status == "COMPLETED" and slots_found == 0:
@@ -309,6 +336,47 @@ class SmartPoller:
             self.cycles_completed += 1
             self.last_cycle_at = datetime.now(timezone.utc).isoformat()
         return {"targets_checked": targets_checked, "slots_found": slots_found}
+
+    def _emit_booking_outcome(
+        self,
+        route_code: str,
+        chosen_loc: str,
+        client: dict[str, Any],
+        book_res: dict[str, Any],
+        *,
+        is_fallback: bool,
+    ) -> None:
+        b_status = str(book_res.get("status") or "")
+        ref_no = str((book_res.get("data") or {}).get("reference_number") or "")
+        loc_note = f"{chosen_loc} (FALLBACK)" if is_fallback else chosen_loc
+
+        if b_status == "STOPPED_BEFORE_PAYMENT":
+            self.alerts.emit(
+                "AWAITING_PAYMENT",
+                f"Payment Required: {client['firstname']} {client['surname']}",
+                f"Slot secured on {route_code.upper()} ({loc_note}). Ref: {ref_no or 'see browser'}. Complete payment in Chrome now.",
+                severity="critical",
+                route_code=route_code,
+                client_id=client["id"],
+                reference_number=ref_no,
+                audible=True,
+            )
+            self._log("success", f"Client #{client['id']} reached PAYMENT HANDOFF at {loc_note} (Ref: {ref_no}).")
+        elif b_status == "COMPLETED":
+            self.alerts.emit(
+                "BOOKING_CONFIRMED",
+                f"Booking Confirmed: {client['firstname']} {client['surname']}",
+                f"Appointment confirmed on {route_code.upper()} ({loc_note}, Ref: {ref_no}).",
+                severity="high",
+                route_code=route_code,
+                client_id=client["id"],
+                reference_number=ref_no,
+                audible=True,
+            )
+            self._log("success", f"Client #{client['id']} BOOKED at {loc_note} (Ref: {ref_no}).")
+        else:
+            err_msg = str(book_res.get("message") or book_res.get("error_code") or "Booking failed")
+            self._log("error", f"Booking failed for client #{client['id']} at {loc_note}: {err_msg}")
 
     def _loop(self) -> None:
         try:

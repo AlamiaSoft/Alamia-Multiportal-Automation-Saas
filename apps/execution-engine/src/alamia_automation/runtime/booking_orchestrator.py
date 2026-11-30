@@ -35,7 +35,13 @@ class BookingOrchestrator:
         self._check_availability = check_availability_fn
         self._book = book_fn
 
-    def evaluate_and_book_client(self, route_entry: dict[str, Any], client_id: int) -> dict[str, Any]:
+    def evaluate_and_book_client(
+        self,
+        route_entry: dict[str, Any],
+        client_id: int,
+        *,
+        primary_result: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         client = self.store.get_client(client_id)
         if not client:
             return {"status": "FAILED", "error_code": "CLIENT_NOT_FOUND", "message": f"Client #{client_id} not found."}
@@ -57,8 +63,8 @@ class BookingOrchestrator:
             self.store.record_fallback_audit(client_id, route_code, primary_loc, "BLOCKED_CIRCUIT_OPEN", "Portal circuit breaker open")
             return {"status": "FAILED", "error_code": "CIRCUIT_OPEN", "message": f"Circuit breaker open for {route_code}."}
 
-        # Step 1: Check PRIMARY center first
-        primary_res = self._check_availability(route_entry, primary_loc, cat_code, sub_code)
+        # Step 1: Check PRIMARY center first (or reuse pre-fetched SmartPoller primary finding)
+        primary_res = primary_result if primary_result is not None else self._check_availability(route_entry, primary_loc, cat_code, sub_code)
         p_err = str(primary_res.get("error_code") or "")
 
         if p_err == "ACCOUNT_RESTRICTED_429001":
