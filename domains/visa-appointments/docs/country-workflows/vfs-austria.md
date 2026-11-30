@@ -2,7 +2,7 @@
 
 - **Portal Base URL:** `https://visa.vfsglobal.com/pak/en/aut`
 - **Route Config:** [`domains/visa-appointments/routes/vfs-austria/route.json`](../../routes/vfs-austria/route.json)
-- **Live End-to-End Verification:** `pkg_sess_1796018884825` (2026-11-30, Zero-PII verified all the way to `/PG-Component/Payment/PXP` → `payments.kalixa.com/iCheckout`)
+- **Live End-to-End Verification:** `pkg_sess_1796018884825` (full booking flow to `/PG-Component/Payment/PXP` → `payments.kalixa.com/iCheckout`) & `pkg_sess_1796020900499` (exact `/master/*` API codes, Zero-PII verified, 2026-11-30)
 
 ---
 
@@ -15,9 +15,9 @@
 - **Appointment Categories (Verbatim):**
   - `Default_Austria_Pakistan` — `Austria Visa`
     - Sub-Categories:
-      - `Visa C`
-      - `Visa D`
-  - *(Observed in dropdown: `Austria - Legalization` — API code not yet selected in capture; sync live before enabling.)*
+      - `Visa` — `Visa C`
+      - `LGS` — `Visa D`
+  - `AUDL` — `Austria - Legalization`
 - **Observed Timers:**
   - Step-2 `/your-details`: ~`29s` Save countdown timer (`[COUNTDOWN_TIMER] observed_seconds=29`).
 

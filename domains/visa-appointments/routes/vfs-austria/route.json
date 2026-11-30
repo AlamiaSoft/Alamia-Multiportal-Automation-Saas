@@ -49,11 +49,11 @@
     "vac_codes": ["AVACISB", "AUTVACKHI", "AUTVACLHE"],
     "default_category_code": "Default_Austria_Pakistan",
     "role_name": "Individual",
-    "workflow_version": "1.1.0",
+    "workflow_version": "1.2.0",
     "capture_provenance": {
-      "captured_at": "2026-11-30T06:15:00Z",
-      "source_package_id": "pkg_sess_1796018884825",
-      "locator_confidence": 0.98
+      "captured_at": "2026-11-30T06:45:00Z",
+      "source_package_id": "pkg_sess_1796020900499",
+      "locator_confidence": 0.99
     },
     "workflow_steps": [
       "start_new_booking",
@@ -85,7 +85,7 @@
       "operator_hint": "VFS Austria has a ~29s Save countdown timer and requires 6-digit email OTP (optional pre-OTP CAPTCHA if triggered)."
     },
     "catalog": {
-      "synced_at": "2026-11-30T06:15:00Z",
+      "synced_at": "2026-11-30T06:45:00Z",
       "centers": [
         {
           "code": "AVACISB",
@@ -95,9 +95,14 @@
               "code": "Default_Austria_Pakistan",
               "name": "Austria Visa",
               "subcategories": [
-                { "code": "Visa C", "name": "Visa C" },
-                { "code": "Visa D", "name": "Visa D" }
+                { "code": "Visa", "name": "Visa C" },
+                { "code": "LGS", "name": "Visa D" }
               ]
+            },
+            {
+              "code": "AUDL",
+              "name": "Austria - Legalization",
+              "subcategories": []
             }
           ]
         },
@@ -109,9 +114,14 @@
               "code": "Default_Austria_Pakistan",
               "name": "Austria Visa",
               "subcategories": [
-                { "code": "Visa C", "name": "Visa C" },
-                { "code": "Visa D", "name": "Visa D" }
+                { "code": "Visa", "name": "Visa C" },
+                { "code": "LGS", "name": "Visa D" }
               ]
+            },
+            {
+              "code": "AUDL",
+              "name": "Austria - Legalization",
+              "subcategories": []
             }
           ]
         },
@@ -123,9 +133,14 @@
               "code": "Default_Austria_Pakistan",
               "name": "Austria Visa",
               "subcategories": [
-                { "code": "Visa C", "name": "Visa C" },
-                { "code": "Visa D", "name": "Visa D" }
+                { "code": "Visa", "name": "Visa C" },
+                { "code": "LGS", "name": "Visa D" }
               ]
+            },
+            {
+              "code": "AUDL",
+              "name": "Austria - Legalization",
+              "subcategories": []
             }
           ]
         }
