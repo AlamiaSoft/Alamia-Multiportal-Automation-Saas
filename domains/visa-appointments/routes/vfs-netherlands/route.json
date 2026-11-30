@@ -44,14 +44,14 @@
     "language_code": "en-US",
     "route_header": "pak/en/nld",
     "clientsource": "WEB",
-    "vac_codes": ["NISL", "NKAR"],
+    "vac_codes": ["NISL", "NKAR", "NLAH"],
     "default_category_code": "Default_Netherlands_Pakistan",
     "role_name": "Individual",
-    "workflow_version": "1.1.0",
+    "workflow_version": "1.2.0",
     "capture_provenance": {
-      "captured_at": "2026-11-30T06:15:00Z",
-      "source_package_id": "pkg_sess_1796019292312",
-      "locator_confidence": 0.96
+      "captured_at": "2026-11-30T06:58:00Z",
+      "source_package_id": "pkg_sess_1796021718439",
+      "locator_confidence": 0.99
     },
     "workflow_steps": [
       "start_new_booking",
@@ -72,7 +72,7 @@
       "operator_hint": "VFS Netherlands has a ~33s Step-1 countdown timer and does not require applicant OTP."
     },
     "catalog": {
-      "synced_at": "2026-11-30T06:15:00Z",
+      "synced_at": "2026-11-30T06:58:00Z",
       "centers": [
         {
           "code": "NISL",
@@ -82,10 +82,10 @@
               "code": "Default_Netherlands_Pakistan",
               "name": "Schengen Visa",
               "subcategories": [
-                { "code": "Business", "name": "Business" },
-                { "code": "Family And Friends Visit", "name": "Family And Friends Visit" },
-                { "code": "Other (including medical, airport transit, visa facilitation, official visit, Study, seafarer)", "name": "Other (including medical, airport transit, visa facilitation, official visit, Study, seafarer)" },
-                { "code": "Tourism", "name": "Tourism" }
+                { "code": "BUS", "name": "Business" },
+                { "code": "FF", "name": "Family And Friends Visit" },
+                { "code": "OTV", "name": "Other (including medical, airport transit, visa facilitation, official visit, Study, seafarer)" },
+                { "code": "TR", "name": "Tourist" }
               ]
             }
           ]
@@ -98,10 +98,26 @@
               "code": "Default_Netherlands_Pakistan",
               "name": "Schengen Visa",
               "subcategories": [
-                { "code": "Business", "name": "Business" },
-                { "code": "Family And Friends Visit", "name": "Family And Friends Visit" },
-                { "code": "Other (including medical, airport transit, visa facilitation, official visit, Study, seafarer)", "name": "Other (including medical, airport transit, visa facilitation, official visit, Study, seafarer)" },
-                { "code": "Tourism", "name": "Tourism" }
+                { "code": "BUS", "name": "Business" },
+                { "code": "FF", "name": "Family And Friends Visit" },
+                { "code": "OTV", "name": "Other (including medical, airport transit, visa facilitation, official visit, Study, seafarer)" },
+                { "code": "TR", "name": "Tourism" }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "NLAH",
+          "name": "Netherlands Lahore",
+          "categories": [
+            {
+              "code": "Default_Netherlands_Pakistan",
+              "name": "Schengen Visa",
+              "subcategories": [
+                { "code": "BUS", "name": "Business" },
+                { "code": "FF", "name": "Family And Friends Visit" },
+                { "code": "OTV", "name": "Other (including medical, airport transit, visa facilitation, official visit, Study, seafarer)" },
+                { "code": "TR", "name": "Tourist" }
               ]
             }
           ]

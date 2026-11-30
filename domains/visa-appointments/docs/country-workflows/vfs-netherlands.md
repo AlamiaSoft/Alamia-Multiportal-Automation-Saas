@@ -2,24 +2,24 @@
 
 - **Portal Base URL:** `https://visa.vfsglobal.com/pak/en/nld`
 - **Route Config:** [`domains/visa-appointments/routes/vfs-netherlands/route.json`](../../routes/vfs-netherlands/route.json)
-- **Latest Live Capture:** `pkg_sess_1796019292312` (2026-11-30, Zero-PII verified, no slots available at capture time)
+- **Latest Live Capture:** `pkg_sess_1796021718439` & `pkg_sess_1796019292312` (2026-11-30, Zero-PII verified, exact `/master/*` API codes, no slots available at capture time)
 - **Pass-Through VFS Service Fee:** ~PKR 7,718 (~USD \$27.50, inclusive of VAT; official Schengen visa fee €90 paid at center).
 
 ---
 
 ## 1. Verbatim Visa Centers, Categories & Sub-Categories (`catalog`)
 
-- **Centers Observed in Dropdown:**
+- **Centers (Verbatim):**
   - `NISL` — `Netherlands Islamabad`
   - `NKAR` — `Netherlands Karachi`
-  - *(Observed in dropdown: `Netherlands Lahore` — API code pending live selection / Sync Live Catalog; do not guess.)*
+  - `NLAH` — `Netherlands Lahore`
 - **Appointment Category:**
   - `Default_Netherlands_Pakistan` — `Schengen Visa`
 - **Sub-Categories (Verbatim):**
-  - `Business`
-  - `Family And Friends Visit`
-  - `Other (including medical, airport transit, visa facilitation, official visit, Study, seafarer)`
-  - `Tourism`
+  - `BUS` — `Business`
+  - `FF` — `Family And Friends Visit`
+  - `OTV` — `Other (including medical, airport transit, visa facilitation, official visit, Study, seafarer)`
+  - `TR` — `Tourist` (`NISL`/`NLAH`) / `Tourism` (`NKAR`)
 - **Observed Timers:**
   - Step-1 `/application-detail`: ~`33s` countdown timer (`[COUNTDOWN_TIMER] observed_seconds=33`).
 

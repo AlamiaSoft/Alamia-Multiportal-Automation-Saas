@@ -150,7 +150,7 @@ def run_tests() -> int:
         "email": "client2@example.test",
         "location_code": "NKAR",
         "category_code": "Default_Netherlands_Pakistan",
-        "sub_category_code": "Tourism",
+        "sub_category_code": "TR",
     }
 
     try:
