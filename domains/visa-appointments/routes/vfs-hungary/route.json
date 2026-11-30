@@ -44,14 +44,14 @@
     "language_code": "en-US",
     "route_header": "pak/en/hun",
     "clientsource": "WEB",
-    "vac_codes": ["ISB"],
+    "vac_codes": ["ISB", "KHI", "LHE"],
     "default_category_code": "CVI",
     "role_name": "Individual",
-    "workflow_version": "1.0.0",
+    "workflow_version": "1.1.0",
     "capture_provenance": {
-      "captured_at": "2026-11-30T06:25:00Z",
-      "source_package_id": "pkg_sess_1796019654961",
-      "locator_confidence": 0.96
+      "captured_at": "2026-11-30T07:02:00Z",
+      "source_package_id": "pkg_sess_1796021953335",
+      "locator_confidence": 0.99
     },
     "workflow_steps": [
       "start_new_booking",
@@ -73,7 +73,7 @@
       "operator_hint": "VFS Hungary has a ~31s Step-1 countdown timer. Post-submission: remind applicant to answer confirmation phone call 4-6 days before appointment date. (Covers Hungary, Estonia & Lithuania.)"
     },
     "catalog": {
-      "synced_at": "2026-11-30T06:25:00Z",
+      "synced_at": "2026-11-30T07:02:00Z",
       "centers": [
         {
           "code": "ISB",
@@ -85,13 +85,13 @@
               "subcategories": [
                 { "code": "BUS", "name": "Business" },
                 { "code": "CON", "name": "Conference" },
-                { "code": "Cultural", "name": "Cultural" },
-                { "code": "Medical", "name": "Medical" },
-                { "code": "Research", "name": "Research" },
-                { "code": "Short term Study", "name": "Short term Study" },
-                { "code": "Sports Competition", "name": "Sports Competition" },
-                { "code": "Tourism", "name": "Tourism" },
-                { "code": "Visiting family members or friends", "name": "Visiting family members or friends" }
+                { "code": "CUL", "name": "Cultural" },
+                { "code": "MED", "name": "Medical" },
+                { "code": "RES", "name": "Research" },
+                { "code": "STU", "name": "Short term Study" },
+                { "code": "SPO", "name": "Sports Competition" },
+                { "code": "TOU", "name": "Tourism" },
+                { "code": "VIA", "name": "Visiting family members or friends" }
               ]
             },
             {
@@ -108,6 +108,93 @@
                 { "code": "Traineeship Visa", "name": "Traineeship Visa" },
                 { "code": "Training", "name": "Training" }
               ]
+            },
+            {
+              "code": "STP",
+              "name": "Student Visa Long Term",
+              "subcategories": []
+            }
+          ]
+        },
+        {
+          "code": "KHI",
+          "name": "Hungary Visa Application Centre, Karachi",
+          "categories": [
+            {
+              "code": "CVI",
+              "name": "C Visa Short Stay",
+              "subcategories": [
+                { "code": "BUS", "name": "Business" },
+                { "code": "CON", "name": "Conference" },
+                { "code": "CUL", "name": "Cultural" },
+                { "code": "MED", "name": "Medical" },
+                { "code": "RES", "name": "Research" },
+                { "code": "STU", "name": "Short term Study" },
+                { "code": "SPO", "name": "Sports Competition" },
+                { "code": "TOU", "name": "Tourism" },
+                { "code": "VIA", "name": "Visiting family members or friends" }
+              ]
+            },
+            {
+              "code": "DVI",
+              "name": "D Visa Long Stay",
+              "subcategories": [
+                { "code": "DCWC", "name": "Digital Nomad/ White Card" },
+                { "code": "Family Reunification Visa", "name": "Family Reunification Visa" },
+                { "code": "Guest self-employment", "name": "Guest self-employment" },
+                { "code": "Intra-corporate Transfer", "name": "Intra-corporate Transfer" },
+                { "code": "Medical Treatment", "name": "Medical Treatment" },
+                { "code": "Research Visa", "name": "Research Visa" },
+                { "code": "Seasonal Employment", "name": "Seasonal Employment" },
+                { "code": "Traineeship Visa", "name": "Traineeship Visa" },
+                { "code": "Training", "name": "Training" }
+              ]
+            },
+            {
+              "code": "STP",
+              "name": "Student Visa Long Term",
+              "subcategories": []
+            }
+          ]
+        },
+        {
+          "code": "LHE",
+          "name": "Hungary Visa Application Centre, Lahore",
+          "categories": [
+            {
+              "code": "CVI",
+              "name": "C Visa Short Stay",
+              "subcategories": [
+                { "code": "BUS", "name": "Business" },
+                { "code": "CON", "name": "Conference" },
+                { "code": "CUL", "name": "Cultural" },
+                { "code": "MED", "name": "Medical" },
+                { "code": "RES", "name": "Research" },
+                { "code": "STU", "name": "Short term Study" },
+                { "code": "SPO", "name": "Sports Competition" },
+                { "code": "TOU", "name": "Tourism" },
+                { "code": "VIA", "name": "Visiting family members or friends" }
+              ]
+            },
+            {
+              "code": "DVI",
+              "name": "D Visa Long Stay",
+              "subcategories": [
+                { "code": "DCWC", "name": "Digital Nomad/ White Card" },
+                { "code": "Family Reunification Visa", "name": "Family Reunification Visa" },
+                { "code": "Guest self-employment", "name": "Guest self-employment" },
+                { "code": "Intra-corporate Transfer", "name": "Intra-corporate Transfer" },
+                { "code": "Medical Treatment", "name": "Medical Treatment" },
+                { "code": "Research Visa", "name": "Research Visa" },
+                { "code": "Seasonal Employment", "name": "Seasonal Employment" },
+                { "code": "Traineeship Visa", "name": "Traineeship Visa" },
+                { "code": "Training", "name": "Training" }
+              ]
+            },
+            {
+              "code": "STP",
+              "name": "Student Visa Long Term",
+              "subcategories": []
             }
           ]
         }
