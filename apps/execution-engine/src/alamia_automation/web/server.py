@@ -645,10 +645,13 @@ def _run_worker_job(route_entry: dict[str, Any], req: RunRequest) -> None:
         vac_codes = rc.get("vac_codes") or []
         default_cat = rc.get("default_category_code", "")
         if chosen_client.get("location_code"):
+            subcat = str(chosen_client.get("sub_category_code") or "").strip()
+            cat = str(chosen_client.get("category_code") or default_cat).strip()
             targets = [{
-                "service_code": f"{chosen_client['location_code']}:{chosen_client.get('category_code') or default_cat}",
+                "service_code": f"{chosen_client['location_code']}:{cat}:{subcat}",
                 "location_code": chosen_client["location_code"],
-                "category_code": chosen_client.get("category_code") or default_cat,
+                "category_code": cat,
+                "sub_category_code": subcat,
                 "date_from": chosen_client.get("date_from", ""),
                 "date_to": chosen_client.get("date_to", ""),
             }]

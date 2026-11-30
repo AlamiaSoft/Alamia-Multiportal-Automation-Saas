@@ -325,6 +325,7 @@
     let routesCache = [];
     let clientsCache = [];
     let selectedClientId = null;
+    let isRunActive = false;
     let lastNotifiedAlertId = 0;
     let alarmTimer = null;
     let latestLogsCache = [];
@@ -847,6 +848,8 @@
                 <td style="font-size:11px;color:#cbd5e1;">${c.reference_number || "—"}</td>
                 <td>
                   <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                    <button class="btn-primary btn-xs" style="flex:0 0 auto;" ${isRunActive || !c.route_code ? "disabled" : ""} onclick="triggerClientRun(${c.id}, '${c.route_code}', 'monitor')">Check Slots</button>
+                    <button class="btn-success btn-xs" style="flex:0 0 auto;" ${isRunActive || !c.route_code ? "disabled" : ""} onclick="triggerClientRun(${c.id}, '${c.route_code}', 'execute')">Book Now</button>
                     <button class="btn-ghost btn-xs" onclick="openEditModal(${c.id})">Edit</button>
                     <button class="btn-ghost btn-xs" onclick="openFallbackModal(${c.id})">Fallbacks</button>
                     ${c.status !== "BOOKED" ? `<button class="btn-ghost btn-xs" onclick="setClientStatus(${c.id}, 'BOOKED')">Mark Booked</button>` : ""}
@@ -976,6 +979,20 @@
       pollStatus();
     }
 
+    async function triggerClientRun(clientId, routeCode, mode) {
+      if (!routeCode) { alert("Set a Portal Route on this client first."); return; }
+      selectedClientId = clientId;
+      const cdp_url = document.getElementById("cdp-input").value.trim() || null;
+      const res = await fetch("/api/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ route_code: routeCode, mode, client_id: clientId, cdp_url })
+      });
+      const data = await res.json();
+      if (!res.ok) alert(data.detail || "Could not start run");
+      pollStatus();
+    }
+
     document.getElementById("btn-sync-catalog").addEventListener("click", async () => {
       const btn = document.getElementById("btn-sync-catalog");
       const route_code = document.getElementById("route-select").value;
@@ -1046,6 +1063,7 @@
         pill.className = "pill";
       }
 
+      isRunActive = Boolean(st.running);
       document.getElementById("btn-monitor").disabled = st.running;
       document.getElementById("btn-execute").disabled = st.running;
       document.getElementById("btn-cancel").style.display = st.running ? "inline-flex" : "none";
