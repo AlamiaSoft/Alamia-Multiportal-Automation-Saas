@@ -66,8 +66,9 @@ MOCK_VFS_HTML = """<!DOCTYPE html>
   </div>
 
   <div id="step-4" style="display:none;">
-    <input type="checkbox" id="tnc" /> Accept Terms
-    <button onclick="payOnline()">Pay Online</button>
+    <input type="checkbox" id="tnc1" onchange="checkTnc()" /> Accept Terms
+    <input type="checkbox" id="tnc2" onchange="checkTnc()" /> Accept Privacy Policy
+    <button id="btn-pay" disabled onclick="payOnline()">Pay Online</button>
   </div>
 
   <div id="step-pay" style="display:none;">
@@ -96,6 +97,9 @@ MOCK_VFS_HTML = """<!DOCTYPE html>
         emailId: document.querySelector('[formcontrolname="emailId"]').value,
       };
       document.getElementById("btn-s2-cont").style.display = "inline-block";
+    }
+    function checkTnc() {
+      document.getElementById("btn-pay").disabled = !(document.getElementById("tnc1").checked && document.getElementById("tnc2").checked);
     }
     async function payOnline() {
       await fetch("/appointment/schedule", { method: "POST", body: "{}" });

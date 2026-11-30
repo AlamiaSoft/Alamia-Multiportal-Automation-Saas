@@ -753,15 +753,51 @@ class VFSUiBooker:
         return None
 
     def _step_review_and_pay_online(self, page: Any, clients: list[dict[str, Any]], state: dict[str, Any]) -> dict[str, Any] | None:
-        # 1. Wait up to 15s for /review-pay to finish "Loading, please wait" and render Terms checkbox
-        terms_cb = page.locator("input[type='checkbox']:visible").first
-        try:
-            terms_cb.wait_for(state="visible", timeout=15000)
-            if not terms_cb.is_checked():
-                terms_cb.check(force=True)
-            self._log("info", "[UI-Booker] Accepted mandatory Terms and Conditions on Review page.")
-        except Exception:
-            self._log("warning", "[UI-Booker] Terms checkbox not found on Review page; checking Pay Online button...")
+        # 1. Wait up to 15s for /review-pay to finish loading and render ALL Terms & Conditions checkboxes
+        checkboxes_loc = page.locator("input[type='checkbox']")
+        found_cbs = False
+        for _ in range(30):  # up to 15s
+            try:
+                if checkboxes_loc.count() > 0:
+                    found_cbs = True
+                    break
+            except Exception:
+                pass
+            page.wait_for_timeout(500)
+
+        if found_cbs:
+            try:
+                page.evaluate("() => window.scrollTo(0, document.body.scrollHeight)")
+            except Exception:
+                pass
+            page.wait_for_timeout(500)
+            checked_count = 0
+            total_cbs = checkboxes_loc.count()
+            for idx in range(total_cbs):
+                cb = checkboxes_loc.nth(idx)
+                try:
+                    cb.scroll_into_view_if_needed(timeout=2000)
+                except Exception:
+                    pass
+                try:
+                    if not cb.is_checked():
+                        cb.check(force=True, timeout=3000)
+                    if not cb.is_checked():
+                        cb.click(force=True, timeout=3000)
+                    if cb.is_checked():
+                        checked_count += 1
+                except Exception:
+                    try:
+                        # Fallback for Angular Material mat-checkbox wrapper
+                        mat_cbs = page.locator("mat-checkbox")
+                        if mat_cbs.count() > idx:
+                            mat_cbs.nth(idx).click(force=True, timeout=3000)
+                            checked_count += 1
+                    except Exception:
+                        pass
+            self._log("info", f"[UI-Booker] Accepted {checked_count}/{total_cbs} Terms & Conditions checkbox(es) on Review page.")
+        else:
+            self._log("warning", "[UI-Booker] No Terms checkboxes found on Review page; checking Pay Online button...")
 
         page.wait_for_timeout(600)
 
