@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.0.0",
+  "domain_id": "visa-appointments",
+  "provider_code": "vfs",
+  "adapter_key": "vfs",
+  "route_code": "vfs-pk-hu",
+  "origin_region": "PK",
+  "destination_region": "HU",
+  "base_url": "https://visa.vfsglobal.com/pak/en/hun",
+  "api_base_url": "https://lift-api.vfsglobal.com",
+  "config_version": 1,
+  "capabilities": {
+    "supported_operations": [
+      "availability_monitoring",
+      "search_discovery",
+      "form_preparation",
+      "form_submission",
+      "confirmation_verification"
+    ],
+    "unsupported_operations": [
+      "cancellation"
+    ]
+  },
+  "otp_policy": {
+    "enabled": true,
+    "user_consent_required": true,
+    "retrieval_priority": [
+      "webhook",
+      "manual_hitl"
+    ],
+    "requires_pre_otp_captcha": false,
+    "timeout_seconds": 120,
+    "sender_allowlist": [
+      "vfsglobal.com"
+    ]
+  },
+  "pacing_policy": {
+    "min_delay_seconds": 4.0,
+    "max_delay_seconds": 8.0
+  },
+  "route_config": {
+    "country_code": "pak",
+    "mission_code": "hun",
+    "language_code": "en-US",
+    "route_header": "pak/en/hun",
+    "clientsource": "WEB",
+    "vac_codes": ["ISB"],
+    "default_category_code": "CVI",
+    "role_name": "Individual",
+    "workflow_version": "1.0.0",
+    "capture_provenance": {
+      "captured_at": "2026-11-30T06:25:00Z",
+      "source_package_id": "pkg_sess_1796019654961",
+      "locator_confidence": 0.96
+    },
+    "workflow_steps": [
+      "start_new_booking",
+      "select_appointment_details",
+      "fill_and_save_applicants",
+      "summary_continue",
+      "verify_otp",
+      "select_date_and_slot",
+      "skip_services",
+      "review_and_pay_online"
+    ],
+    "human_verification_checkpoints": [],
+    "extra_fields": [],
+    "verification_policy": {
+      "channels": ["email_otp"],
+      "recipient_target": "portal_account_email",
+      "regenerate_cooldown_seconds": 30,
+      "save_timer_present": true,
+      "operator_hint": "VFS Hungary has a ~31s Step-1 countdown timer. Post-submission: remind applicant to answer confirmation phone call 4-6 days before appointment date. (Covers Hungary, Estonia & Lithuania.)"
+    },
+    "catalog": {
+      "synced_at": "2026-11-30T06:25:00Z",
+      "centers": [
+        {
+          "code": "ISB",
+          "name": "Hungary Visa Application Centre, Islamabad",
+          "categories": [
+            {
+              "code": "CVI",
+              "name": "C Visa Short Stay",
+              "subcategories": [
+                { "code": "BUS", "name": "Business" },
+                { "code": "CON", "name": "Conference" },
+                { "code": "Cultural", "name": "Cultural" },
+                { "code": "Medical", "name": "Medical" },
+                { "code": "Research", "name": "Research" },
+                { "code": "Short term Study", "name": "Short term Study" },
+                { "code": "Sports Competition", "name": "Sports Competition" },
+                { "code": "Tourism", "name": "Tourism" },
+                { "code": "Visiting family members or friends", "name": "Visiting family members or friends" }
+              ]
+            },
+            {
+              "code": "DVI",
+              "name": "D Visa Long Stay",
+              "subcategories": [
+                { "code": "DCWC", "name": "Digital Nomad/ White Card" },
+                { "code": "Family Reunification Visa", "name": "Family Reunification Visa" },
+                { "code": "Guest self-employment", "name": "Guest self-employment" },
+                { "code": "Intra-corporate Transfer", "name": "Intra-corporate Transfer" },
+                { "code": "Medical Treatment", "name": "Medical Treatment" },
+                { "code": "Research Visa", "name": "Research Visa" },
+                { "code": "Seasonal Employment", "name": "Seasonal Employment" },
+                { "code": "Traineeship Visa", "name": "Traineeship Visa" },
+                { "code": "Training", "name": "Training" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
