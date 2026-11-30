@@ -47,10 +47,10 @@
     "vac_codes": ["NISL", "NKAR", "NLAH"],
     "default_category_code": "Default_Netherlands_Pakistan",
     "role_name": "Individual",
-    "workflow_version": "1.3.0",
+    "workflow_version": "1.4.0",
     "capture_provenance": {
-      "captured_at": "2026-11-30T06:58:00Z",
-      "source_package_id": "pkg_sess_1796021718439",
+      "captured_at": "2026-11-30T11:26:00Z",
+      "source_package_id": "pkg_sess_1796037754534",
       "locator_confidence": 0.99
     },
     "workflow_steps": [
@@ -70,7 +70,7 @@
       "recipient_target": "none",
       "regenerate_cooldown_seconds": 0,
       "save_timer_present": true,
-      "operator_hint": "VFS Netherlands has a ~33s Step-1 countdown timer and does not require applicant OTP (pending live slot E2E confirmation)."
+      "operator_hint": "VFS Netherlands skips applicant OTP, includes /services (skip optional VAS), and enforces ~29s Save and ~31s Review-Pay cooldown timers."
     },
     "catalog": {
       "synced_at": "2026-11-30T06:58:00Z",
@@ -149,12 +149,12 @@
         "appointment_type_code": "Default_Netherlands_Pakistan",
         "sub_type_code": "TR",
         "workflow_ref": "default",
-        "status": "CATALOG_OBSERVED",
-        "bookable": false,
+        "status": "WORKFLOW_CAPTURED",
+        "bookable": true,
         "evidence": {
-          "package_id": "pkg_sess_1796021718439",
-          "verified_at": "2026-11-30T06:58:00Z",
-          "notes": "Observed as 'Tourist' on NISL."
+          "package_id": "pkg_sess_1796037754534",
+          "verified_at": "2026-11-30T11:26:00Z",
+          "notes": "Captured full path: /application-detail -> /your-details (29s timer, no OTP) -> /book-appointment (STRadio1) -> /services -> /review-pay (POST /appointment/schedule; 31s timer / 409-429 at checkout)."
         }
       },
       {

@@ -1,0 +1,386 @@
+{
+  "schema_version": "1.0.0",
+  "workflow_id": "wf_visa_vfsglobal_com_pkg_sess_1796037754534",
+  "version": "1.0.0",
+  "name": "Reconstructed Workflow (visa.vfsglobal.com)",
+  "description": "Draft domain-neutral workflow reconstructed from a sanitized DiscoveryPackage. Requires domain review before execution.",
+  "source_package_ids": [
+    "pkg_sess_1796037754534"
+  ],
+  "capabilities": {
+    "supported_operations": [
+      "availability_monitoring",
+      "search_discovery"
+    ],
+    "unsupported_operations": [
+      "cancellation"
+    ],
+    "requires_human_checkpoints": true
+  },
+  "steps": [
+    {
+      "step_id": "step_01_authentication",
+      "name": "Sign In",
+      "kind": "authentication",
+      "execution_mode": "automated_browser",
+      "evidence_confidence": 0.6
+    },
+    {
+      "step_id": "step_02_authentication",
+      "name": "Email*\nPassword*\nSign In\nForgot Password\nI don't have an acc",
+      "kind": "authentication",
+      "execution_mode": "automated_http",
+      "evidence_confidence": 0.98,
+      "source_correlation_ids": [
+        "corr_001"
+      ],
+      "endpoint": {
+        "method": "POST",
+        "path_template": "/user/login",
+        "expected_status_codes": [
+          200
+        ]
+      },
+      "required_inputs": [
+        "captcha_api_key",
+        "captcha_version",
+        "countrycode",
+        "languageCode",
+        "missioncode",
+        "password",
+        "username"
+      ]
+    },
+    {
+      "step_id": "step_03_navigation",
+      "name": "Start New Booking",
+      "kind": "navigation",
+      "execution_mode": "automated_browser",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_002"
+      ],
+      "endpoint": {
+        "method": "GET",
+        "path_template": "/dev/spaces/xxg4p8gt3sg6/environments/master/entries",
+        "expected_status_codes": [
+          200
+        ]
+      }
+    },
+    {
+      "step_id": "step_04_navigation",
+      "name": "Netherlands Islamabad",
+      "kind": "navigation",
+      "execution_mode": "automated_browser",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_003"
+      ],
+      "endpoint": {
+        "method": "GET",
+        "path_template": "/configuration/fields/nld/pak/NISL",
+        "expected_status_codes": [
+          200
+        ]
+      }
+    },
+    {
+      "step_id": "step_05_data_extraction",
+      "name": "Tourist",
+      "kind": "data_extraction",
+      "execution_mode": "automated_http",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_004"
+      ],
+      "endpoint": {
+        "method": "POST",
+        "path_template": "/appointment/CheckIsSlotAvailable",
+        "expected_status_codes": [
+          200
+        ]
+      },
+      "required_inputs": [
+        "countryCode",
+        "loginUser",
+        "missionCode",
+        "payCode",
+        "roleName",
+        "vacCode",
+        "visaCategoryCode"
+      ]
+    },
+    {
+      "step_id": "step_06_navigation",
+      "name": "Continue",
+      "kind": "navigation",
+      "execution_mode": "automated_browser",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_005"
+      ],
+      "endpoint": {
+        "method": "GET",
+        "path_template": "/vas/vasbyvac/nld/pak/NISL",
+        "expected_status_codes": [
+          200
+        ]
+      }
+    },
+    {
+      "step_id": "step_07_navigation",
+      "name": "Save",
+      "kind": "navigation",
+      "execution_mode": "automated_browser",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_006"
+      ],
+      "endpoint": {
+        "method": "POST",
+        "path_template": "/appointment/applicants",
+        "expected_status_codes": [
+          200
+        ]
+      },
+      "required_inputs": [
+        "applicantList",
+        "centerCode",
+        "countryCode",
+        "feeEntryTypeCode",
+        "feeExemptionDetailsCode",
+        "feeExemptionTypeCode",
+        "isEdit",
+        "isWaitlist",
+        "juridictionCode",
+        "languageCode",
+        "loginUser",
+        "missionCode",
+        "regionCode",
+        "visaCategoryCode"
+      ]
+    },
+    {
+      "step_id": "step_08_navigation",
+      "name": "Continue",
+      "kind": "navigation",
+      "execution_mode": "automated_browser",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_007",
+        "corr_008"
+      ],
+      "endpoint": {
+        "method": "GET",
+        "path_template": "/dev/spaces/xxg4p8gt3sg6/environments/master/entries",
+        "expected_status_codes": [
+          200
+        ]
+      }
+    },
+    {
+      "step_id": "step_10_data_extraction",
+      "name": "December 1, 2026",
+      "kind": "data_extraction",
+      "execution_mode": "automated_http",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_009"
+      ],
+      "endpoint": {
+        "method": "POST",
+        "path_template": "/appointment/timeslot",
+        "expected_status_codes": [
+          200
+        ]
+      },
+      "required_inputs": [
+        "centerCode",
+        "countryCode",
+        "loginUser",
+        "missionCode",
+        "slotDate",
+        "urn",
+        "visaCategoryCode"
+      ]
+    },
+    {
+      "step_id": "step_11_navigation",
+      "name": "Continue",
+      "kind": "navigation",
+      "execution_mode": "automated_browser",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_010",
+        "corr_011"
+      ],
+      "endpoint": {
+        "method": "GET",
+        "path_template": "/dev/spaces/xxg4p8gt3sg6/environments/master/entries",
+        "expected_status_codes": [
+          200
+        ]
+      }
+    },
+    {
+      "step_id": "step_13_payment_checkpoint",
+      "name": "Pay Online",
+      "kind": "payment_checkpoint",
+      "execution_mode": "manual_stop",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_012"
+      ],
+      "endpoint": {
+        "method": "POST",
+        "path_template": "/request/v1/consentreceipts",
+        "expected_status_codes": [
+          200
+        ]
+      },
+      "required_inputs": [
+        "dsDataElements",
+        "identifier",
+        "purposes",
+        "requestInformation"
+      ],
+      "confirmation_evidence_rules": [
+        "Manual operator review required before any irreversible payment."
+      ]
+    },
+    {
+      "step_id": "step_14_payment_checkpoint",
+      "name": "[AUTO] Payment checkpoint detected",
+      "kind": "payment_checkpoint",
+      "execution_mode": "manual_stop",
+      "evidence_confidence": 0.95,
+      "confirmation_evidence_rules": [
+        "Manual operator review required before any irreversible payment."
+      ]
+    },
+    {
+      "step_id": "step_15_payment_checkpoint",
+      "name": "Continue",
+      "kind": "payment_checkpoint",
+      "execution_mode": "manual_stop",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_013",
+        "corr_014",
+        "corr_015",
+        "corr_016"
+      ],
+      "endpoint": {
+        "method": "POST",
+        "path_template": "/appointment/schedule",
+        "expected_status_codes": [
+          200
+        ]
+      },
+      "required_inputs": [
+        "CanVFSReachoutToApplicant",
+        "TnCConsentAndAcceptance",
+        "allocationId",
+        "aurn",
+        "centerCode",
+        "countryCode",
+        "loginUser",
+        "missionCode",
+        "notificationType",
+        "paymentdetails",
+        "urn"
+      ],
+      "confirmation_evidence_rules": [
+        "Manual operator review required before any irreversible payment."
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "from_step_id": "step_01_authentication",
+      "to_step_id": "step_02_authentication",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_02_authentication",
+      "to_step_id": "step_03_navigation",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_03_navigation",
+      "to_step_id": "step_04_navigation",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_04_navigation",
+      "to_step_id": "step_05_data_extraction",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_05_data_extraction",
+      "to_step_id": "step_06_navigation",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_06_navigation",
+      "to_step_id": "step_07_navigation",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_07_navigation",
+      "to_step_id": "step_08_navigation",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_08_navigation",
+      "to_step_id": "step_08_navigation",
+      "condition": "retry_or_backtrack_recovery"
+    },
+    {
+      "from_step_id": "step_08_navigation",
+      "to_step_id": "step_10_data_extraction",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_10_data_extraction",
+      "to_step_id": "step_11_navigation",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_11_navigation",
+      "to_step_id": "step_11_navigation",
+      "condition": "retry_or_backtrack_recovery"
+    },
+    {
+      "from_step_id": "step_11_navigation",
+      "to_step_id": "step_13_payment_checkpoint",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_13_payment_checkpoint",
+      "to_step_id": "step_14_payment_checkpoint",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_14_payment_checkpoint",
+      "to_step_id": "step_15_payment_checkpoint",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_15_payment_checkpoint",
+      "to_step_id": "step_15_payment_checkpoint",
+      "condition": "retry_or_backtrack_recovery"
+    },
+    {
+      "from_step_id": "step_15_payment_checkpoint",
+      "to_step_id": "step_15_payment_checkpoint",
+      "condition": "retry_or_backtrack_recovery"
+    },
+    {
+      "from_step_id": "step_15_payment_checkpoint",
+      "to_step_id": "step_15_payment_checkpoint",
+      "condition": "retry_or_backtrack_recovery"
+    }
+  ]
+}

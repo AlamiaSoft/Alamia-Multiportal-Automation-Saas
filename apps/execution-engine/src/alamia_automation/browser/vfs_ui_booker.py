@@ -838,11 +838,24 @@ class VFSUiBooker:
         if self._wait_and_click_enabled_button(page, ["Continue"], timeout_sec=6):
             self._log("info", "[UI-Booker] Clicked 'Continue' on Payment confirmation modal — waiting for Payment Gateway...")
 
-        # 4. Wait up to 12s for POST /appointment/schedule Ref# or Payment Gateway redirect
-        for _ in range(24):
+        # 4. Wait for POST /appointment/schedule Ref# or Payment Gateway redirect (handles dynamic ~31s Review cooldown timer)
+        waited_review_timer = False
+        for _ in range(30):
             cur = str(page.url or "").lower()
             if state.get("reference_number") or any(m in cur for m in ("/pg-component/", "/icheckout/", "/payment", "ccavenue")):
                 break
+            try:
+                body_txt = page.evaluate("() => document.body ? document.body.innerText : ''") or ""
+                timer_match = re.search(r"wait\s+(\d+)\s+second", body_txt, re.IGNORECASE)
+                if timer_match and not waited_review_timer:
+                    waited_review_timer = True
+                    wait_s = min(max(int(timer_match.group(1)) + 2, 3), 60)
+                    self._log("info", f"[UI-Booker] Review-Pay VFS timer requested {timer_match.group(1)}s — waiting {wait_s}s before retrying Continue...")
+                    page.wait_for_timeout(wait_s * 1000)
+                    self._wait_and_click_enabled_button(page, ["Continue"], timeout_sec=6)
+                    continue
+            except Exception:
+                pass
             page.wait_for_timeout(500)
         return None
 

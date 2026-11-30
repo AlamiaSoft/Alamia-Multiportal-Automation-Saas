@@ -9,7 +9,7 @@
 | **`vfs-pk-at`** | 3 | 8 | 1 | 0 | 1 | 4 | 2 | **1/8** |
 | **`vfs-pk-hu`** | 3 | 8 | 1 | 1 | 4 | 1 | 1 | **2/8** |
 | **`vfs-pk-jp`** | 2 | 8 | 1 | 1 | 0 | 6 | 0 | **2/8** |
-| **`vfs-pk-nl`** | 3 | 7 | 0 | 0 | 3 | 3 | 1 | **0/7** |
+| **`vfs-pk-nl`** | 3 | 7 | 0 | 1 | 3 | 2 | 1 | **1/7** |
 
 ---
 
@@ -59,7 +59,7 @@
 | Path ID | Status | Bookable | Evidence | Notes |
 | :--- | :--- | :---: | :--- | :--- |
 | `vfs-pk-nl::NISL::Default_Netherlands_Pakistan::BUS` | `SELECTION_VERIFIED` | No | `pkg_sess_1796021718439` | Valid path; NO_SLOTS_AVAILABLE at capture time. Pending E2E run when slots open. |
-| `vfs-pk-nl::NISL::Default_Netherlands_Pakistan::TR` | `CATALOG_OBSERVED` | No | `pkg_sess_1796021718439` | Observed as 'Tourist' on NISL. |
+| `vfs-pk-nl::NISL::Default_Netherlands_Pakistan::TR` | `WORKFLOW_CAPTURED` | Yes | `pkg_sess_1796037754534` | Captured full path: /application-detail -> /your-details (29s timer, no OTP) -> /book-appointment (STRadio1) -> /services -> /review-pay (POST /appointment/schedule; 31s timer / 409-429 at checkout). |
 | `vfs-pk-nl::NISL::Default_Netherlands_Pakistan::FF` | `CATALOG_OBSERVED` | No | `pkg_sess_1796021718439` | Observed in /master/subvisacategory on NISL. |
 | `vfs-pk-nl::NISL::Default_Netherlands_Pakistan::OTV` | `CATALOG_OBSERVED` | No | `pkg_sess_1796021718439` | Observed in /master/subvisacategory on NISL. |
 | `vfs-pk-nl::NKAR::Default_Netherlands_Pakistan::BUS` | `SELECTION_VERIFIED` | No | `pkg_sess_1796019292312` | Valid path; NO_SLOTS_AVAILABLE at capture time. |
