@@ -32,9 +32,12 @@
    - Capture exact verbatim centers/categories/sub-categories and pre-OTP CAPTCHA (`human_verification`) flow using the upgraded Discovery Studio extension (on a dedicated Austria VFS account).
 2. **`P5` — VFS Netherlands (`vfs-pk-nl`) Live Capture & Playbook Validation:**
    - Capture exact verbatim centers/categories/sub-categories and confirm no-OTP end-to-end execution up to Payment Gateway (on a dedicated Netherlands VFS account).
-3. **Wire Multi-Center Fallback UI & `BookingOrchestrator` into Operator Console:**
-   - Expose `client_fallback_centers` management (`+ Add Fallback Center`, `Allow Booking`, `Revoke`) in `server.py` + `index.html` and route SmartPoller slot detections through `BookingOrchestrator`.
-4. **Wire Live `keportal.alamiaconnect.com/api/otp/webhook` Auth Token:**
+3. **`P5` — Hungary Portal Live Capture (Covers Hungary, Estonia & Lithuania):**
+   - Domain note from KamalExpress: **Estonia** and **Lithuania** submissions from Pakistan are handled on the **Hungary** portal (shared Schengen representation).
+   - Involves an automated/live confirmation phone call to the applicant (KamalExpress submits the appointment and the client takes the confirmation call when it arrives).
+   - Capture exact verbatim portal provider, centers, categories/sub-categories (including Estonia/Lithuania options), and whether any inline vs. post-submission phone confirmation step appears in the flow.
+4. **~~Wire Multi-Center Fallback UI & `BookingOrchestrator` into Operator Console~~ *(Completed in `ac66043`, 8/8 E2E journeys passing)*.**
+5. **Wire Live `keportal.alamiaconnect.com/api/otp/webhook` Auth Token:**
    - Currently returning `HTTP 403 Forbidden` without the bearer/API token; configure `OTP_WEBHOOK_API_TOKEN` in `.env` and verify live OTP ingestion.
-5. **Future Roadmap (After VFS Traction):**
+6. **Future Roadmap (After VFS Traction):**
    - `P3.6` High-demand VFS expansion -> `P3.7` Spain/Italy (BLS + Remote Selfie R&D) -> `P4` Laravel 13 Control Plane + B2B/B2C + PCI-safe capped virtual card auto-checkout -> `P5` TravelDocs USA.
