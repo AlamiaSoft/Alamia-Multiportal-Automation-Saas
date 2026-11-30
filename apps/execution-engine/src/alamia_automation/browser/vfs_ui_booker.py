@@ -257,14 +257,10 @@ class VFSUiBooker:
                 return False
 
             wait_secs_detected: int | None = None
-            for _ in range(24):  # up to 12s for /appointment/applicants + /fees -> Your Details Summary
+            for _ in range(24):  # up to 12s for /appointment/applicants + /fees -> Your Details Summary / OTP
                 page.wait_for_timeout(500)
-                cont = page.get_by_role("button", name="Continue").first
-                try:
-                    if cont.is_visible(timeout=200) and cont.is_enabled(timeout=200):
-                        return True
-                except Exception:
-                    pass
+                if self._any_visible_enabled(page, ["Continue", "Generate OTP", "Send OTP", "Add another applicant"]):
+                    return True
                 try:
                     body_text = page.evaluate("() => document.body ? document.body.innerText : ''") or ""
                 except Exception:
@@ -284,6 +280,50 @@ class VFSUiBooker:
                 continue
             return False
         return False
+
+    def _any_visible(self, page: Any, selectors: list[str]) -> bool:
+        for css in selectors:
+            try:
+                if page.locator(css).first.is_visible(timeout=150):
+                    return True
+            except Exception:
+                continue
+        return False
+
+    def _any_visible_enabled(self, page: Any, button_labels: list[str]) -> bool:
+        for label in button_labels:
+            btn = page.get_by_role("button", name=label).first
+            try:
+                if btn.is_visible(timeout=150) and btn.is_enabled(timeout=150):
+                    return True
+            except Exception:
+                continue
+        return False
+
+    def _any_button_visible(self, page: Any, button_labels: list[str]) -> bool:
+        for label in button_labels:
+            btn = page.get_by_role("button", name=label).first
+            try:
+                if btn.is_visible(timeout=150):
+                    return True
+            except Exception:
+                continue
+        return False
+
+    def _wait_if_vfs_countdown_present(self, page: Any, context_label: str) -> bool:
+        """Detect any visible VFS 'wait N seconds' countdown and sleep cleanly rather than hammering endpoints."""
+        try:
+            txt = page.evaluate("() => document.body ? document.body.innerText : ''") or ""
+        except Exception:
+            return False
+        match = re.search(r"wait\s+(\d+)\s+second", txt, re.IGNORECASE)
+        if not match:
+            return False
+        secs = int(match.group(1))
+        padded = min(max(secs + 2, 3), 90)
+        self._log("info", f"[UI-Booker] {context_label} VFS countdown requested {secs}s — waiting {padded}s...")
+        page.wait_for_timeout(padded * 1000)
+        return True
 
     def _resolve_and_verify_otp(self, page: Any, *, max_attempts: int = 5) -> bool:
         vp = self.context.route_config.get("verification_policy") or {}
@@ -573,9 +613,7 @@ class VFSUiBooker:
     def _step_human_verification(self, page: Any, clients: list[dict[str, Any]], state: dict[str, Any]) -> dict[str, Any] | None:
         """Generic human verification checkpoint (CAPTCHA / Turnstile / liveness — never bypasses)."""
         checkpoints = self.context.route_config.get("human_verification_checkpoints") or []
-        if not checkpoints:
-            return None
-        cp = checkpoints[0]
+        cp = checkpoints[0] if checkpoints else {}
         vtype = str(cp.get("verification_type") or "captcha")
         timeout_sec = int(cp.get("timeout_seconds") or 180)
         self._log(
@@ -622,6 +660,17 @@ class VFSUiBooker:
             extra_err = self._fill_extra_fields(page, app_client)
             if extra_err is not None:
                 return extra_err
+
+            # Safety guard: fail cleanly if portal added an unmapped required input we didn't fill
+            missing_req = self._find_unmapped_required_fields(page)
+            if missing_req:
+                return self._fail(
+                    "UNMAPPED_REQUIRED_FIELD",
+                    f"Portal displayed unmapped required applicant field(s): {', '.join(missing_req)}. Map via route_config.extra_fields.",
+                    page,
+                    status="ESCALATED_HITL",
+                )
+
             self._log(
                 "info",
                 f"[UI-Booker] Filled applicant #{idx} ({app_client.get('firstname', '')} {app_client.get('surname', '')}). Clicking Save...",
@@ -634,6 +683,7 @@ class VFSUiBooker:
                     page,
                 )
             self._log("success", f"[UI-Booker] Applicant #{idx} saved — Your Details Summary ready.")
+        state["applicants_saved"] = True
         return None
 
     def _step_summary_continue(self, page: Any, clients: list[dict[str, Any]], state: dict[str, Any]) -> dict[str, Any] | None:
@@ -644,14 +694,18 @@ class VFSUiBooker:
                 "Continue button was not clickable on Your Details Summary screen.",
                 page,
             )
-        page.wait_for_timeout(1500)
+        state["summary_continued"] = True
+        page.wait_for_timeout(1200)
         return None
 
     def _step_verify_otp(self, page: Any, clients: list[dict[str, Any]], state: dict[str, Any]) -> dict[str, Any] | None:
-        if not self.context.otp_policy.enabled:
-            return None
-        if self._click_button(page, ["Generate OTP", "Send OTP"], timeout=3500):
-            self._log("info", "[UI-Booker] Clicked Generate OTP. Resolving OTP via provider...")
+        clicked_gen = self._click_button(page, ["Generate OTP", "Send OTP"], timeout=2500)
+        has_otp_input = self._any_visible(
+            page,
+            ['input[placeholder*="otp" i]:visible', 'input[formcontrolname="otp"]:visible', 'input[name="otp"]:visible'],
+        )
+        if clicked_gen or has_otp_input or self._any_button_visible(page, ["Verify"]):
+            self._log("info", "[UI-Booker] On OTP Gate — resolving OTP via provider...")
             if not self.otp_resolver:
                 return self._fail(
                     "HITL_REQUIRED",
@@ -798,6 +852,118 @@ class VFSUiBooker:
                 pass
         return checked_count, native_count
 
+    def _find_unmapped_required_fields(self, page: Any) -> list[str]:
+        """Inspect visible form inputs/selects marked required that are still empty after standard + extra_fields."""
+        try:
+            missing = page.evaluate(
+                """() => {
+                    const out = [];
+                    const els = document.querySelectorAll('input[required], select[required], textarea[required], input[aria-required="true"], mat-select[required]');
+                    for (const el of els) {
+                        const rect = el.getBoundingClientRect();
+                        if (!rect || (rect.width === 0 && rect.height === 0)) continue;
+                        const tag = el.tagName.toLowerCase();
+                        const type = (el.getAttribute('type') || '').toLowerCase();
+                        if (type === 'checkbox' || type === 'radio' || type === 'hidden') continue;
+                        let empty = false;
+                        if (tag === 'mat-select') {
+                            const valText = (el.querySelector('.mat-mdc-select-value-text, .mat-select-value-text')?.textContent || '').trim();
+                            empty = !valText || /^select$/i.test(valText);
+                        } else {
+                            empty = !String(el.value || '').trim();
+                        }
+                        if (empty) {
+                            const desc = el.getAttribute('formcontrolname') || el.getAttribute('name') || el.getAttribute('placeholder') || el.id || tag;
+                            out.push(desc);
+                        }
+                    }
+                    return out;
+                }"""
+            )
+            return list(missing or [])
+        except Exception:
+            return []
+
+    def _classify_screen(self, page: Any, state: dict[str, Any]) -> str:
+        """Classify the live DOM + URL into a canonical booking screen state."""
+        cur_url = str(getattr(page, "url", "") or "").lower()
+        if state.get("reference_number") or any(m in cur_url for m in ("/pg-component/", "/icheckout/", "/payment", "ccavenue")):
+            return "PAYMENT_GATEWAY"
+
+        # Review & Pay (URL or visible Pay Online button)
+        if "/review" in cur_url or self._any_button_visible(page, ["Pay Online", "Continue to Payment"]):
+            return "REVIEW_PAY"
+
+        # Optional VAS Services
+        if "/services" in cur_url:
+            return "VAS_SERVICES"
+
+        # Book Appointment / Calendar & Timeslots
+        if "/book-appointment" in cur_url or self._any_visible(
+            page,
+            [
+                "td.date-availiable",
+                ".fc-daygrid",
+                "button[data-slot-available='true']",
+                'input[name="SlotRadio"]:visible',
+            ],
+        ):
+            return "CALENDAR_SLOT"
+
+        # OTP Gate (either Generate/Send OTP or active OTP input/Verify button)
+        if (
+            self._any_button_visible(page, ["Generate OTP", "Send OTP", "Verify"])
+            or self._any_visible(page, ['input[placeholder*="otp" i]:visible', 'input[formcontrolname="otp"]:visible', 'input[name="otp"]:visible'])
+        ):
+            # If CAPTCHA is visible AND Generate OTP / Verify / Continue are disabled, pause cleanly in HUMAN_VERIFICATION first
+            has_captcha = self._any_visible(
+                page,
+                [
+                    'iframe[src*="recaptcha"]:visible',
+                    'iframe[src*="turnstile"]:visible',
+                    'iframe[src*="hcaptcha"]:visible',
+                    ".cf-turnstile:visible",
+                    ".g-recaptcha:visible",
+                ],
+            )
+            if has_captcha and not self._any_visible_enabled(page, ["Generate OTP", "Send OTP", "Verify", "Continue"]):
+                return "HUMAN_VERIFICATION"
+            return "OTP_GATE"
+
+        # Applicant Details Form vs Saved Summary (only enter APPLICANT_FORM before applicants are saved)
+        if not state.get("applicants_saved") and self._any_visible(
+            page,
+            [
+                'input[placeholder*="first name" i]:visible',
+                'input[formcontrolname="firstName"]:visible',
+                'input[name="firstname"]:visible',
+            ],
+        ):
+            return "APPLICANT_FORM"
+
+        if (
+            not state.get("summary_continued")
+            and (
+                "/your-details" in cur_url
+                or self._any_button_visible(page, ["Add another applicant"])
+                or (state.get("applicants_saved") and self._any_button_visible(page, ["Continue"]))
+            )
+        ):
+            return "APPLICANT_SUMMARY"
+
+        # Appointment Details dropdowns (/application-detail)
+        if "/application-detail" in cur_url or (
+            not self._any_button_visible(page, ["Start New Booking"])
+            and (page.locator("mat-select:visible").count() > 0 or page.locator("select:visible").count() > 0)
+        ):
+            return "APPOINTMENT_DETAILS"
+
+        # Dashboard (Start New Booking)
+        if "/dashboard" in cur_url or self._any_button_visible(page, ["Start New Booking"]):
+            return "DASHBOARD"
+
+        return "UNKNOWN"
+
     def _step_review_and_pay_online(self, page: Any, clients: list[dict[str, Any]], state: dict[str, Any]) -> dict[str, Any] | None:
         # 1. Wait until navigation leaves /services or /book-appointment and reaches /review-pay (prevents touching stale /services checkboxes!)
         for _ in range(30):  # up to 15s
@@ -893,24 +1059,28 @@ class VFSUiBooker:
                     page,
                 )
 
-        step_handlers: dict[str, Callable[[Any, list[dict[str, Any]], dict[str, Any]], dict[str, Any] | None]] = {
-            "start_new_booking": self._step_start_new_booking,
-            "select_appointment_details": self._step_select_appointment_details,
-            "fill_and_save_applicants": self._step_fill_and_save_applicants,
-            "summary_continue": self._step_summary_continue,
-            "human_verification": self._step_human_verification,
-            "verify_otp": self._step_verify_otp,
-            "select_date_and_slot": self._step_select_date_and_slot,
-            "skip_services": self._step_skip_services,
-            "review_and_pay_online": self._step_review_and_pay_online,
+        state_handlers: dict[str, Callable[[Any, list[dict[str, Any]], dict[str, Any]], dict[str, Any] | None]] = {
+            "DASHBOARD": self._step_start_new_booking,
+            "APPOINTMENT_DETAILS": self._step_select_appointment_details,
+            "APPLICANT_FORM": self._step_fill_and_save_applicants,
+            "APPLICANT_SUMMARY": self._step_summary_continue,
+            "HUMAN_VERIFICATION": self._step_human_verification,
+            "OTP_GATE": self._step_verify_otp,
+            "CALENDAR_SLOT": self._step_select_date_and_slot,
+            "VAS_SERVICES": self._step_skip_services,
+            "REVIEW_PAY": self._step_review_and_pay_online,
         }
 
         variants = self.context.route_config.get("workflow_variants") or {}
         wf_ref = str((path_entry or {}).get("workflow_ref") or "default")
         if wf_ref != "default" and wf_ref in variants:
-            workflow_steps = list(variants[wf_ref])
+            expected_steps = list(variants[wf_ref])
         else:
-            workflow_steps = list(self.context.route_config.get("workflow_steps") or DEFAULT_VFS_WORKFLOW_STEPS)
+            expected_steps = list(self.context.route_config.get("workflow_steps") or DEFAULT_VFS_WORKFLOW_STEPS)
+
+        screens_visited: list[str] = []
+        drift_events: list[dict[str, str]] = []
+        visit_counts: dict[str, int] = {}
 
         def _on_response(response: Any) -> None:
             url = str(getattr(response, "url", ""))
@@ -931,17 +1101,66 @@ class VFSUiBooker:
             page.bring_to_front()
             self._log(
                 "info",
-                f"[UI-Booker] Executing playbook for {self.context.route_code} ({len(workflow_steps)} steps) for {clients[0].get('firstname', '')} {clients[0].get('surname', '')}...",
+                f"[UI-Booker] Starting Policy-Bounded Screen State Machine for {self.context.route_code} ({clients[0].get('firstname', '')} {clients[0].get('surname', '')})...",
             )
 
-            for step_name in workflow_steps:
-                handler = step_handlers.get(step_name)
+            max_transitions = 18
+            for _ in range(max_transitions):
+                # Allow short Angular SPA settle or dynamic VFS countdown timers on UNKNOWN/transitioning screens
+                screen = self._classify_screen(page, captured_ref)
+                if screen == "UNKNOWN":
+                    self._wait_if_vfs_countdown_present(page, "Transition")
+                    for _w in range(10):
+                        page.wait_for_timeout(400)
+                        screen = self._classify_screen(page, captured_ref)
+                        if screen != "UNKNOWN":
+                            break
+
+                if not screens_visited or screens_visited[-1] != screen:
+                    screens_visited.append(screen)
+
+                if screen == "PAYMENT_GATEWAY":
+                    break
+
+                if screen == "UNKNOWN":
+                    return self._fail(
+                        "UNKNOWN_PORTAL_SCREEN",
+                        f"Stopped safely on unrecognized portal screen ({page.url}).",
+                        page,
+                        status="ESCALATED_HITL",
+                    )
+
+                # Policy drift detection (informational telemetry when actual screens differ from declared playbook)
+                if screen == "OTP_GATE" and not self.context.otp_policy.enabled:
+                    msg = f"WORKFLOW_DRIFT_DETECTED: OTP_GATE appeared on route {self.context.route_code} where otp_policy.enabled=false; handling safely via otp_resolver."
+                    self._log("warning", f"[UI-Booker] {msg}")
+                    drift_events.append({"expected": "no_otp", "observed": "OTP_GATE", "message": msg})
+                if screen == "VAS_SERVICES" and "skip_services" not in expected_steps:
+                    msg = f"WORKFLOW_DRIFT_DETECTED: VAS_SERVICES (/services) appeared on {self.context.route_code} despite omission in workflow_steps."
+                    self._log("warning", f"[UI-Booker] {msg}")
+                    drift_events.append({"expected": "skip_services_omitted", "observed": "VAS_SERVICES", "message": msg})
+
+                visit_counts[screen] = visit_counts.get(screen, 0) + 1
+                if visit_counts[screen] > 3:
+                    return self._fail(
+                        "STATE_MACHINE_STALL",
+                        f"Screen state '{screen}' repeated >3 times without advancing ({page.url}).",
+                        page,
+                    )
+
+                handler = state_handlers.get(screen)
                 if not handler:
-                    self._log("warning", f"[UI-Booker] Unknown playbook step '{step_name}' skipped.")
-                    continue
+                    return self._fail("UNHANDLED_SCREEN_STATE", f"No handler registered for '{screen}'.", page)
+
                 step_err = handler(page, clients, captured_ref)
                 if step_err is not None:
+                    step_err.setdefault("data", {})
+                    step_err["data"]["screens_visited"] = screens_visited
+                    step_err["data"]["drift_events"] = drift_events
+                    step_err["data"]["state_machine_mode"] = "policy_bounded_adaptive"
                     return step_err
+
+                page.wait_for_timeout(350)
 
             current_url = str(page.url or "")
             ref_no = captured_ref["reference_number"]
@@ -951,11 +1170,14 @@ class VFSUiBooker:
             )
             if not is_payment_page:
                 self._log("error", f"[UI-Booker] Booking did not reach Payment Gateway (stopped at {current_url}).")
-                return self._fail(
+                err = self._fail(
                     "PAYMENT_PAGE_NOT_REACHED",
                     f"Booking did not reach Payment Gateway (current page: {current_url}).",
                     page,
                 )
+                err["data"]["screens_visited"] = screens_visited
+                err["data"]["drift_events"] = drift_events
+                return err
 
             self._log("success", f"[UI-Booker] Parked Chrome on Payment Checkpoint (url={current_url}, ref={ref_no or 'live-page'}).")
             return {
@@ -969,6 +1191,9 @@ class VFSUiBooker:
                     "reference_number": ref_no,
                     "payment_url": pay_url,
                     "ui_driven": True,
+                    "state_machine_mode": "policy_bounded_adaptive",
+                    "screens_visited": screens_visited,
+                    "drift_events": drift_events,
                 },
             }
         finally:

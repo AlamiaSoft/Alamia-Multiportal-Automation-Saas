@@ -54,15 +54,29 @@ MOCK_VFS_HTML = """<!DOCTYPE html>
     <input formcontrolname="dialCode" placeholder="Code" />
     <input formcontrolname="contactNumber" placeholder="Contact" />
     <input formcontrolname="emailId" type="email" placeholder="Email" />
+    <input id="extra-req-field" name="sponsor_id" placeholder="Sponsor Permit Number" style="display:none;" />
     <button onclick="saveApplicant()">Save</button>
-    <button id="btn-s2-cont" style="display:none;" onclick="go('step-3')">Continue</button>
+    <button id="btn-s2-cont" style="display:none;" onclick="afterSummary()">Continue</button>
+  </div>
+
+  <div id="step-otp" style="display:none;">
+    <button onclick="document.getElementById('otp-entry').style.display='inline-block'">Generate OTP</button>
+    <div id="otp-entry" style="display:none;">
+      <input name="otp" placeholder="Enter OTP" />
+      <button onclick="document.getElementById('btn-otp-cont').disabled=false">Verify</button>
+    </div>
+    <button id="btn-otp-cont" disabled onclick="go('step-3')">Continue</button>
   </div>
 
   <div id="step-3" style="display:none;">
     <button data-slot-available="true" onclick="document.getElementById('STRadio1').style.display='inline-block'">2026-12-10</button>
     <input id="mat-radio-5-input" type="radio" name="mat-radio-group-3" checked />
     <input id="STRadio1" type="radio" name="SlotRadio" style="display:none;" onclick="document.getElementById('btn-s3-cont').disabled=false" />
-    <button id="btn-s3-cont" disabled onclick="go('step-4')">Continue</button>
+    <button id="btn-s3-cont" disabled onclick="afterSlots()">Continue</button>
+  </div>
+
+  <div id="step-services" style="display:none;">
+    <button onclick="goServicesToReview()">Continue</button>
   </div>
 
   <div id="step-4" style="display:none;">
@@ -77,11 +91,35 @@ MOCK_VFS_HTML = """<!DOCTYPE html>
 
   <script>
     window.__savedApplicant = null;
-    const SLOTS_OPEN = new URLSearchParams(window.location.search).get("slots") !== "0";
+    const PARAMS = new URLSearchParams(window.location.search);
+    const SLOTS_OPEN = PARAMS.get("slots") !== "0";
+    const INJECT_OTP = PARAMS.get("otp") === "1";
+    const INJECT_SERVICES = PARAMS.get("services") === "1";
+    const INJECT_UNMAPPED = PARAMS.get("unmapped") === "1";
+    if (INJECT_UNMAPPED) {
+      const f = document.getElementById("extra-req-field");
+      f.style.display = "inline-block";
+      f.required = true;
+    }
     function go(id) {
-      ["step-dash","step-1","step-2","step-3","step-4","step-pay"].forEach(x => {
+      ["step-dash","step-1","step-2","step-otp","step-3","step-services","step-4","step-pay"].forEach(x => {
         document.getElementById(x).style.display = (x === id) ? "block" : "none";
       });
+    }
+    function afterSummary() {
+      go(INJECT_OTP ? "step-otp" : "step-3");
+    }
+    function afterSlots() {
+      if (INJECT_SERVICES) {
+        history.pushState({}, "", "/pak/en/nld/services");
+        go("step-services");
+      } else {
+        go("step-4");
+      }
+    }
+    function goServicesToReview() {
+      history.pushState({}, "", "/pak/en/nld/review-pay");
+      go("step-4");
     }
     function checkSlots() {
       const ok = SLOTS_OPEN && document.getElementById("sel-center").value && document.getElementById("sel-cat").value && document.getElementById("sel-sub").value;
@@ -201,6 +239,31 @@ def run_tests() -> int:
             res_unverified = booker.execute_booking(page, client, enforce_verified_path=True)
             assert res_unverified["status"] == "FAILED" and res_unverified["error_code"] == "PATH_NOT_VERIFIED", res_unverified
             print("[PASS] VFSUiBooker enforce_verified_path=True blocked unverified path with PATH_NOT_VERIFIED")
+
+            # 6. Adaptive State Machine: handles unexpected OTP + /services dynamically & records drift telemetry
+            class _FakeOtpRes:
+                def __init__(self, code: str) -> None:
+                    self.code = code
+
+            class _FakeOtpResolver:
+                def resolve(self, _acct: Any, _pol: Any, **_kw: Any) -> _FakeOtpRes:
+                    return _FakeOtpRes("123456")
+
+            adaptive_booker = VFSUiBooker(context, account, otp_resolver=_FakeOtpResolver())
+            page.goto(f"http://127.0.0.1:{port}/dashboard?slots=1&otp=1&services=1", wait_until="domcontentloaded")
+            res_adapt = adaptive_booker.execute_booking(page, client)
+            assert res_adapt["status"] == "STOPPED_BEFORE_PAYMENT", res_adapt
+            assert "OTP_GATE" in res_adapt["data"]["screens_visited"], res_adapt["data"]
+            assert "VAS_SERVICES" in res_adapt["data"]["screens_visited"], res_adapt["data"]
+            assert any(d["observed"] == "OTP_GATE" for d in res_adapt["data"]["drift_events"]), res_adapt["data"]
+            print("[PASS] Adaptive state machine handled unexpected OTP + VAS_SERVICES dynamically & logged drift")
+
+            # 7. Unmapped Required Field Safety Guard: escalates instead of blind form submission
+            page.goto(f"http://127.0.0.1:{port}/dashboard?slots=1&unmapped=1", wait_until="domcontentloaded")
+            res_unmapped = booker.execute_booking(page, client)
+            assert res_unmapped["status"] == "ESCALATED_HITL" and res_unmapped["error_code"] == "UNMAPPED_REQUIRED_FIELD", res_unmapped
+            assert "sponsor_id" in res_unmapped["message"], res_unmapped
+            print("[PASS] State machine refused blind submission on unmapped required field (ESCALATED_HITL)")
 
             browser.close()
     finally:
