@@ -14,16 +14,21 @@
    - Added `/api/clients/{client_id}/fallbacks` (`GET`, `POST`, `PATCH`, `POST .../revoke`) and `/api/fallbacks/audits` endpoints in `server.py`, plus `PortalCircuitBreaker` exposure in `/api/status` and reset on `/api/poller/routes/{route_code}/resume`.
    - Added per-client fallback center badges (`FB: JAPB`, `No Book`, `Revoked`), `#fallback-modal` (`+ Add Fallback Center`, `Allow Booking` / `Monitor Only`, `Revoke` / `Re-enable`), and live Fallback Audit Trail in `index.html`.
    - Added **Journey 8** in `test_e2e_operator_journeys.py` (**8/8 Playwright E2E journeys passing**; all contract, Zero-PII, account pool, VFS UI booker, and 11 fallback orchestrator tests passing).
+2. **Discovery Studio Zero-PII Redaction Hardening (`0b3ff33`):**
+   - Added `scrubSecretsFromText()` in `sanitizer.ts`, `observer.ts`, and `exporter.ts` to scrub emails/secrets from element placeholders/labels and URL query values/paths before the fail-closed guard.
+3. **VFS Austria (`vfs-pk-at`) Full End-to-End Live Capture & Verbatim Playbook (`pkg_sess_1796018884825`, Zero-PII verified):**
+   - Verified full 8-step booking flow up to `/PG-Component/Payment/PXP` → `payments.kalixa.com/iCheckout`.
+   - Updated `vfs-austria/route.json` and created `vfs-austria.md` with verbatim centers (`AVACISB`, `AUTVACKHI`, `AUTVACLHE`), category (`Default_Austria_Pakistan` = `Austria Visa`), sub-categories (`Visa C`, `Visa D`), ~29s Save countdown timer, and OTP flow.
+4. **VFS Netherlands (`vfs-pk-nl`) Live Catalog Capture (`pkg_sess_1796019292312`, Zero-PII verified, no slots open):**
+   - Updated `vfs-netherlands/route.json` and `vfs-netherlands.md` with verbatim centers (`NISL` = `Netherlands Islamabad`, `NKAR` = `Netherlands Karachi`; `Netherlands Lahore` observed pending API code), category (`Default_Netherlands_Pakistan` = `Schengen Visa`), all 4 verbatim sub-categories (`Business`, `Family And Friends Visit`, `Other (including medical, airport transit, visa facilitation, official visit, Study, seafarer)`, `Tourism`), and ~33s Step-1 countdown timer.
 
 ---
 
 ## 2. Pending / Next Session Objectives (Definitive Scope)
 
-1. **`P5` — VFS Austria (`vfs-pk-at`) Live Capture & Playbook Validation:**
-   - Capture exact verbatim centers/categories/sub-categories and pre-OTP CAPTCHA (`human_verification`) flow using the upgraded Discovery Studio extension (on a dedicated Austria VFS account).
-2. **`P5` — VFS Netherlands (`vfs-pk-nl`) Live Capture & Playbook Validation:**
-   - Capture exact verbatim centers/categories/sub-categories and confirm no-OTP end-to-end execution up to Payment Gateway (on a dedicated Netherlands VFS account).
-3. **`P5` — Hungary Portal Live Capture (Covers Hungary, Estonia & Lithuania):**
+1. **`P5` — VFS Netherlands (`vfs-pk-nl`) End-to-End Slot Booking Confirmation:**
+   - Catalog & Step-1 verified (`pkg_sess_1796019292312`); confirm Steps 2–7 (`/your-details` → no-OTP → Payment Gateway) once a Netherlands slot opens.
+2. **`P5` — Hungary Portal Live Capture (Covers Hungary, Estonia & Lithuania):**
    - Domain note from KamalExpress: **Estonia** and **Lithuania** submissions from Pakistan are handled on the **Hungary** portal (shared Schengen representation).
    - Confirmation phone call is **post-submission** (4–6 days before the booked appointment date, calling the applicant's filed contact number — no inline call blocker during booking; add post-booking reminder hint for staff/client).
    - Target appointment scopes to capture verbatim via Discovery Studio (do not guess labels): **C Type** (Tourism, Business, Family & Friends), **Study Visa (Long Term)**, and Estonia/Lithuania options.

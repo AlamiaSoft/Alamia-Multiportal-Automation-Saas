@@ -44,14 +44,14 @@
     "language_code": "en-US",
     "route_header": "pak/en/nld",
     "clientsource": "WEB",
-    "vac_codes": ["NKAR"],
+    "vac_codes": ["NISL", "NKAR"],
     "default_category_code": "Default_Netherlands_Pakistan",
     "role_name": "Individual",
-    "workflow_version": "1.0.0",
+    "workflow_version": "1.1.0",
     "capture_provenance": {
-      "captured_at": "2026-11-27T12:08:00Z",
-      "source_package_id": "pkg_sess_1795781102130",
-      "locator_confidence": 0.94
+      "captured_at": "2026-11-30T06:15:00Z",
+      "source_package_id": "pkg_sess_1796019292312",
+      "locator_confidence": 0.96
     },
     "workflow_steps": [
       "start_new_booking",
@@ -69,28 +69,44 @@
       "recipient_target": "none",
       "regenerate_cooldown_seconds": 0,
       "save_timer_present": true,
-      "operator_hint": "VFS Netherlands does not require applicant OTP."
+      "operator_hint": "VFS Netherlands has a ~33s Step-1 countdown timer and does not require applicant OTP."
     },
     "catalog": {
-      "synced_at": "",
+      "synced_at": "2026-11-30T06:15:00Z",
       "centers": [
         {
-          "code": "NKAR",
-          "name": "Netherlands Visa Application Center, Karachi",
+          "code": "NISL",
+          "name": "Netherlands Islamabad",
           "categories": [
             {
               "code": "Default_Netherlands_Pakistan",
-              "name": "Short Stay",
-              "subcategories": []
+              "name": "Schengen Visa",
+              "subcategories": [
+                { "code": "Business", "name": "Business" },
+                { "code": "Family And Friends Visit", "name": "Family And Friends Visit" },
+                { "code": "Other (including medical, airport transit, visa facilitation, official visit, Study, seafarer)", "name": "Other (including medical, airport transit, visa facilitation, official visit, Study, seafarer)" },
+                { "code": "Tourism", "name": "Tourism" }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "NKAR",
+          "name": "Netherlands Karachi",
+          "categories": [
+            {
+              "code": "Default_Netherlands_Pakistan",
+              "name": "Schengen Visa",
+              "subcategories": [
+                { "code": "Business", "name": "Business" },
+                { "code": "Family And Friends Visit", "name": "Family And Friends Visit" },
+                { "code": "Other (including medical, airport transit, visa facilitation, official visit, Study, seafarer)", "name": "Other (including medical, airport transit, visa facilitation, official visit, Study, seafarer)" },
+                { "code": "Tourism", "name": "Tourism" }
+              ]
             }
           ]
         }
       ]
-    },
-    "ui_labels": {
-      "center_text": "Karachi",
-      "category_text": "Short",
-      "sub_category_text": ""
     }
   }
 }

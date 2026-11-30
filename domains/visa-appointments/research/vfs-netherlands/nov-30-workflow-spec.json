@@ -1,0 +1,187 @@
+{
+  "schema_version": "1.0.0",
+  "workflow_id": "wf_visa_vfsglobal_com_pkg_sess_1796019292312",
+  "version": "1.0.0",
+  "name": "Reconstructed Workflow (visa.vfsglobal.com)",
+  "description": "Draft domain-neutral workflow reconstructed from a sanitized DiscoveryPackage. Requires domain review before execution.",
+  "source_package_ids": [
+    "pkg_sess_1796019292312"
+  ],
+  "capabilities": {
+    "supported_operations": [
+      "availability_monitoring",
+      "search_discovery"
+    ],
+    "unsupported_operations": [
+      "cancellation"
+    ],
+    "requires_human_checkpoints": false
+  },
+  "steps": [
+    {
+      "step_id": "step_01_authentication",
+      "name": "Sign In",
+      "kind": "authentication",
+      "execution_mode": "automated_browser",
+      "evidence_confidence": 0.6
+    },
+    {
+      "step_id": "step_02_authentication",
+      "name": "Email*\nPassword*\nSign In\nForgot Password\nI don't have an acc",
+      "kind": "authentication",
+      "execution_mode": "automated_http",
+      "evidence_confidence": 0.98,
+      "source_correlation_ids": [
+        "corr_001"
+      ],
+      "endpoint": {
+        "method": "POST",
+        "path_template": "/ccm/form-data/11474436140",
+        "expected_status_codes": [
+          204
+        ]
+      }
+    },
+    {
+      "step_id": "step_03_authentication",
+      "name": "Start New Booking",
+      "kind": "authentication",
+      "execution_mode": "automated_http",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_002"
+      ],
+      "endpoint": {
+        "method": "POST",
+        "path_template": "/g/collect",
+        "expected_status_codes": [
+          204
+        ]
+      }
+    },
+    {
+      "step_id": "step_04_navigation",
+      "name": "Netherlands Islamabad",
+      "kind": "navigation",
+      "execution_mode": "automated_browser",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_003"
+      ],
+      "endpoint": {
+        "method": "GET",
+        "path_template": "/configuration/fields/nld/pak/NISL",
+        "expected_status_codes": [
+          200
+        ]
+      }
+    },
+    {
+      "step_id": "step_05_data_extraction",
+      "name": "Business",
+      "kind": "data_extraction",
+      "execution_mode": "automated_http",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_004"
+      ],
+      "endpoint": {
+        "method": "POST",
+        "path_template": "/appointment/CheckIsSlotAvailable",
+        "expected_status_codes": [
+          200
+        ]
+      },
+      "required_inputs": [
+        "countryCode",
+        "loginUser",
+        "missionCode",
+        "payCode",
+        "roleName",
+        "vacCode",
+        "visaCategoryCode"
+      ]
+    },
+    {
+      "step_id": "step_06_navigation",
+      "name": "Netherlands Karachi",
+      "kind": "navigation",
+      "execution_mode": "automated_browser",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_005"
+      ],
+      "endpoint": {
+        "method": "GET",
+        "path_template": "/configuration/fields/nld/pak/NKAR",
+        "expected_status_codes": [
+          200
+        ]
+      }
+    },
+    {
+      "step_id": "step_07_data_extraction",
+      "name": "Business",
+      "kind": "data_extraction",
+      "execution_mode": "automated_http",
+      "evidence_confidence": 0.91,
+      "source_correlation_ids": [
+        "corr_006",
+        "corr_007"
+      ],
+      "endpoint": {
+        "method": "POST",
+        "path_template": "/appointment/CheckIsSlotAvailable",
+        "expected_status_codes": [
+          409
+        ]
+      },
+      "required_inputs": [
+        "countryCode",
+        "loginUser",
+        "missionCode",
+        "payCode",
+        "roleName",
+        "vacCode",
+        "visaCategoryCode"
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "from_step_id": "step_01_authentication",
+      "to_step_id": "step_02_authentication",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_02_authentication",
+      "to_step_id": "step_03_authentication",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_03_authentication",
+      "to_step_id": "step_04_navigation",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_04_navigation",
+      "to_step_id": "step_05_data_extraction",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_05_data_extraction",
+      "to_step_id": "step_06_navigation",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_06_navigation",
+      "to_step_id": "step_07_data_extraction",
+      "condition": "previous_step_succeeded"
+    },
+    {
+      "from_step_id": "step_07_data_extraction",
+      "to_step_id": "step_07_data_extraction",
+      "condition": "retry_or_backtrack_recovery"
+    }
+  ]
+}

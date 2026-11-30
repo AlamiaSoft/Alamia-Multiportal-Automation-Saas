@@ -30,11 +30,11 @@ MOCK_VFS_HTML = """<!DOCTYPE html>
   <div id="step-1" style="display:none;">
     <select id="sel-center" onchange="checkSlots()">
       <option value="">Select Center</option>
-      <option value="NKAR">Netherlands Visa Application Center - Karachi</option>
+      <option value="NKAR">Netherlands Karachi</option>
     </select>
     <select id="sel-cat" onchange="checkSlots()">
       <option value="">Select Category</option>
-      <option value="SHORT">Short Stay Visa</option>
+      <option value="Default_Netherlands_Pakistan">Schengen Visa</option>
     </select>
     <select id="sel-sub" onchange="checkSlots()">
       <option value="">Select Sub Category</option>
