@@ -31,3 +31,14 @@
 7. **`select_date_and_slot`:** On `/pak/en/aut/book-appointment`, advances calendar months via `button.fc-next-button` if needed, picks earliest available date (`td.date-availiable`), selects Standard timeslot (`#STRadio*` / `SlotRadio`), and clicks **Continue**.
 8. **`skip_services`:** On `/pak/en/aut/services`, clicks **Continue** to skip paid add-ons.
 9. **`review_and_pay_online`:** On `/pak/en/aut/review-pay`, checks Terms (`#mat-mdc-checkbox-0-input`), clicks **Pay Online** (`#trigger`), confirms modal **Continue** (`POST /appointment/schedule`), and **stops cleanly on `/PG-Component/Payment/PXP` / `payments.kalixa.com/iCheckout`** with an audible operator alert.
+
+
+## 3. Synthetic Seed Applicants (`seed-applicants-matrix.csv`)
+Zero-PII test applicants in [`seed-applicants-matrix.csv`](./seed-applicants-matrix.csv) covering all centers, categories, and sub-categories:
+
+| Passport | Center | Category | Sub-Category | Fallback |
+| :--- | :--- | :--- | :--- | :--- |
+| `AT000201` | `AVACISB` (Islamabad) | `Default_Austria_Pakistan` (`Austria Visa`) | `Visa` (`Visa C`) | `AUTVACLHE` |
+| `AT000202` | `AUTVACKHI` (Karachi) | `Default_Austria_Pakistan` (`Austria Visa`) | `Visa` (`Visa C`) | — |
+| `AT000203` | `AUTVACLHE` (Lahore) | `Default_Austria_Pakistan` (`Austria Visa`) | `LGS` (`Visa D`) | — |
+| `AT000204` | `AVACISB` (Islamabad) | `AUDL` (`Austria - Legalization`) | *(none)* | — |

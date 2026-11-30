@@ -32,3 +32,14 @@
 6. **`select_date_and_slot`:** Picks earliest matching date & Standard (`STRadio*`) timeslot.
 7. **`skip_services`:** Advances past optional VAS.
 8. **`review_and_pay_online`:** Accepts Terms checkboxes, clicks **Pay Online**, captures `RequestRefNo`, and **stops on `/PG-Component/Payment/PXP`** with an audible operator alert.
+
+
+## 3. Synthetic Seed Applicants (`seed-applicants-matrix.csv`)
+Zero-PII test applicants in [`seed-applicants-matrix.csv`](./seed-applicants-matrix.csv) covering all centers, categories, and sub-categories:
+
+| Passport | Center | Category | Sub-Category | Fallback |
+| :--- | :--- | :--- | :--- | :--- |
+| `NL000301` | `NISL` (Islamabad) | `Default_Netherlands_Pakistan` (`Schengen Visa`) | `BUS` (`Business`) | `NLAH` |
+| `NL000302` | `NKAR` (Karachi) | `Default_Netherlands_Pakistan` (`Schengen Visa`) | `TR` (`Tourism`) | — |
+| `NL000303` | `NLAH` (Lahore) | `Default_Netherlands_Pakistan` (`Schengen Visa`) | `FF` (`Family And Friends Visit`) | — |
+| `NL000304` | `NISL` (Islamabad) | `Default_Netherlands_Pakistan` (`Schengen Visa`) | `OTV` (`Other (...)`) | — |

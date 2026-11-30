@@ -38,3 +38,15 @@
    - Wait up to 15s for `"Loading, please wait"` to finish and render the mandatory Terms & Conditions checkbox (`input[type="checkbox"]:visible`).
    - Check Terms -> click **Pay Online** -> click **Continue** on the confirmation modal (fires `POST /appointment/schedule`, returning `RequestRefNo`, `appointmentDate`, `appointmentTime`, `DigitalSignature`).
    - **Stop cleanly on `https://online.vfsglobal.com/PG-Component/Payment/PXP`** and fire the audible operator alert.
+
+
+## 3. Synthetic Seed Applicants (`seed-applicants-matrix.csv`)
+Zero-PII test applicants in [`seed-applicants-matrix.csv`](./seed-applicants-matrix.csv) covering all centers, categories, and sub-categories:
+
+| Passport | Center | Category | Sub-Category | Fallback |
+| :--- | :--- | :--- | :--- | :--- |
+| `JP000101` | `JPIA` (Islamabad) | `SHORT_STAY` | `Short Stay - Business` | `JAPB` |
+| `JP000102` | `JPIA` (Islamabad) | `JAPD` (Long stay) | `Long Term Stay with Certificate of Eligibility` | — |
+| `JP000103` | `JPIA` (Islamabad) | `SHORT_STAY` | `Short Stay - Visiting Family and Friends` | — |
+| `JP000104` | `JAPB` (Karachi) | `SHORT_STAY` | `Short Stay - Tourism` | — |
+| `JP000105` | `JAPB` (Karachi) | `LSSS` (Long stay) | `Long Term Stay with Certificate of Eligibility` | — |

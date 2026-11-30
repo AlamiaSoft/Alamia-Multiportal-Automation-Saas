@@ -27,3 +27,15 @@
 1. **`start_new_booking`:** Click **Start New Booking** on `/pak/en/hun/dashboard`.
 2. **`select_appointment_details`:** Strictly select the client's `location_code`, `category_code`, and `sub_category_code`, respecting the dynamic Step-1 ~`31s` countdown timer. Exits cleanly with `NO_SLOTS_AVAILABLE` if **Continue** is disabled (`CheckIsSlotAvailable` returns `409`/empty).
 3. **Steps 3–8 (`/your-details` → OTP confirmation → `/book-appointment` → `/services` → `/review-pay` → Payment Handoff):** Follow standard VFS playbook *(pending end-to-end live capture once a Hungary slot opens)*.
+
+
+## 3. Synthetic Seed Applicants (`seed-applicants-matrix.csv`)
+Zero-PII test applicants in [`seed-applicants-matrix.csv`](./seed-applicants-matrix.csv) covering all centers, categories, and sub-categories:
+
+| Passport | Center | Category | Sub-Category | Fallback |
+| :--- | :--- | :--- | :--- | :--- |
+| `HU000401` | `ISB` (Islamabad) | `CVI` (`C Visa Short Stay`) | `TOU` (`Tourism`) | `LHE` |
+| `HU000402` | `KHI` (Karachi) | `CVI` (`C Visa Short Stay`) | `BUS` (`Business`) | — |
+| `HU000403` | `LHE` (Lahore) | `CVI` (`C Visa Short Stay`) | `VIA` (`Visiting family members or friends`) | — |
+| `HU000404` | `ISB` (Islamabad) | `DVI` (`D Visa Long Stay`) | `DCWC` (`Digital Nomad/ White Card`) | — |
+| `HU000405` | `ISB` (Islamabad) | `STP` (`Student Visa Long Term`) | *(none)* | — |
