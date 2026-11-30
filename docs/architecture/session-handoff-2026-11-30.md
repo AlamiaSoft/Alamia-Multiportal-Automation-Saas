@@ -1,38 +1,19 @@
 # Session Handoff — 2026-11-30
 
-**Last Updated:** 2026-11-30  
 **Repository:** `F:\Playgrounds\Alamia-Multiportal-Automation-Saas` (`main`)  
+**Previous Handoff:** [session-handoff-2026-11-28.md](./session-handoff-2026-11-28.md)  
 **Legacy Reference Repo:** `F:\Playgrounds\bookingbot` (untouched for live GVC operations)
 
 ---
 
-## 1. Completed Milestones
+## 1. Work Completed on 2026-11-30
 
-### Completed on 2026-11-30
-- **Operator Console Multi-Center Fallback UI & `BookingOrchestrator` Wiring (`ac66043`):**
-  - Routed `SmartPoller` slot detections (primary matches + definitive `0`-slot primary fallbacks) through `BookingOrchestrator` with `PortalCircuitBreaker`, atomic idempotency locking, and immutable `fallback_audit_events`.
-  - Added `/api/clients/{client_id}/fallbacks` CRUD/revoke & `/api/fallbacks/audits` endpoints in `server.py`.
-  - Added per-client fallback center badges (`FB: JAPB`, `No Book`, `Revoked`), `#fallback-modal` (`+ Add Fallback Center`, `Allow Booking` / `Monitor Only`, `Revoke` / `Re-enable`), and live Fallback Audit Trail in `index.html`.
-  - Added and verified **Journey 8** in `test_e2e_operator_journeys.py` (**8/8 Playwright E2E journeys passing**).
-
-### Completed on 2026-11-28
-
-1. **`P3.5` Operator Console + Persistent SQLite Queue + Smart Poller + Alerts:**
-   - Persistent SQLite `ClientQueueStore` (`operator_queue.db`, gitignored) with CSV/JSON import, `+ Add Client`, `Edit Client` modal with cascading **Route -> Visa Center -> Appointment Category -> Sub-Category** dropdowns, and `Download Sample CSV`.
-   - Client-driven 4-tuple deduplicated `SmartPoller` with randomized jitter (`180–360s` safe default + `<120s` `429001` risk warning), `401` isolated route pause, Web Audio audible alarm loop, desktop notifications, and optional webhook/Twilio dispatch.
-   - Auto-launch Chrome CDP (`9222`) with dedicated profile + zero-login `sessionStorage` JWT recovery across restarts.
-2. **Live End-to-End VFS Japan Booking Verified Up To Payment Gateway (`RequestRefNo: 1051202265`):**
-   - Verified **Ali Raza** (`Japan Visa Application Center, Islamabad` -> `Short Stay` -> `Short Stay - Business`) end-to-end through `/application-detail`, `/your-details` (dynamic Save timer), `Your Details Summary` (`Add another applicant`), OTP (`Verify` + `Regenerate OTP` + incorrect/expired retry), `/book-appointment` (`td.date-availiable` + `STRadio*` Standard slot), `/services` (skip paid add-ons), `/review-pay` (Terms + `Pay Online` -> `Continue` modal), stopping cleanly at `https://online.vfsglobal.com/PG-Component/Payment/PXP`.
-3. **VFS Japan Long Stay Captured via Upgraded Discovery Studio (`sess_1795867349469`):**
-   - Passed **Zero-PII scan** (`0` leaks) and validated `WorkflowSpec` + analysis report saved under `domains/visa-appointments/research/vfs-japan/long-stay-*`.
-   - Confirmed exact verbatim Long Stay labels & codes: **`Long stay`** (`JAPD` on `JPIA`, `LSSS` on `JAPB`) -> **`Long Term Stay with Certificate of Eligibility`**, plus dynamic Step-1 (`/application-detail`, ~31s) and Step-2 (`/your-details`, ~29s) countdown timers.
-4. **Dual-Pool Multi-Account Vault (`MONITOR` vs `BOOKER`) + `429001` Protection:**
-   - Encrypted SQLite `AccountPoolStore` (`cryptography.fernet`), LRU rotation, 24h `COOLDOWN_429001` auto-quarantine & failover, cross-country shared-email warning, and `PortalCircuitBreaker`.
-5. **Review-Aligned Platform Architecture (`P0`, `P1`, `P2`, `P4`):**
-   - Upgraded **Discovery Studio MV3 extension** with allowlist `[CATALOG_OPTIONS]` and `[COUNTDOWN_TIMER]` capture + `pii_scanner.py` Zero-PII regression suite.
-   - Refactored `VFSUiBooker` into a single country-agnostic playbook runner with generic `human_verification` checkpoints and declarative `extra_fields`.
-   - Added normalized `client_fallback_centers` + `fallback_audit_events` + `BookingOrchestrator` cleanly separated from `SmartPoller`, verified by all **11 multi-center fallback E2E tests**.
-   - Codified **Zero Guessing / Zero Assumed Fallbacks** in `CONTRIBUTING.md` and `domains/visa-appointments/docs/country-workflows/README.md`.
+1. **Operator Console Multi-Center Fallback UI & `BookingOrchestrator` Wiring (`ac66043`):**
+   - Updated `BookingOrchestrator.evaluate_and_book_client()` to accept optional pre-fetched `primary_result` so `SmartPoller` avoids duplicate availability checks while enforcing atomic locks, `PortalCircuitBreaker`, live consent re-verification, and immutable `fallback_audit_events`.
+   - Routed `SmartPoller` primary slot matches and definitive `0`-slot primary findings (for clients with authorized fallbacks) through `BookingOrchestrator` with unified `AWAITING_PAYMENT` / `BOOKING_CONFIRMED` alerting.
+   - Added `/api/clients/{client_id}/fallbacks` (`GET`, `POST`, `PATCH`, `POST .../revoke`) and `/api/fallbacks/audits` endpoints in `server.py`, plus `PortalCircuitBreaker` exposure in `/api/status` and reset on `/api/poller/routes/{route_code}/resume`.
+   - Added per-client fallback center badges (`FB: JAPB`, `No Book`, `Revoked`), `#fallback-modal` (`+ Add Fallback Center`, `Allow Booking` / `Monitor Only`, `Revoke` / `Re-enable`), and live Fallback Audit Trail in `index.html`.
+   - Added **Journey 8** in `test_e2e_operator_journeys.py` (**8/8 Playwright E2E journeys passing**; all contract, Zero-PII, account pool, VFS UI booker, and 11 fallback orchestrator tests passing).
 
 ---
 
