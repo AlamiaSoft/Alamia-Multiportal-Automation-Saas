@@ -41,6 +41,46 @@ export interface SanitizationResult<T> {
   rulesApplied: string[];
 }
 
+export function scrubSecretsFromText(raw: string): SanitizationResult<string> {
+  if (!raw) return { value: raw, redactedCount: 0, rulesApplied: [] };
+  let out = raw;
+  let redactedCount = 0;
+  const rules = new Set<string>();
+
+  const replacements: Array<{ pattern: RegExp; token: string; rule: string }> = [
+    {
+      pattern: /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g,
+      token: "[REDACTED:TOKEN]",
+      rule: "strip_detected_secret_values"
+    },
+    {
+      pattern: /\bBearer\s+[A-Za-z0-9._~+/=-]{12,}/gi,
+      token: "Bearer [REDACTED:TOKEN]",
+      rule: "strip_detected_secret_values"
+    },
+    {
+      pattern: /\b(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|3[47][0-9]{13})\b/g,
+      token: "[REDACTED:PAYMENT]",
+      rule: "mask_payment_fields"
+    },
+    {
+      pattern: /\b[A-Za-z0-9._%+-]+@(?!example\.test\b|portal\.example\.test\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g,
+      token: "[REDACTED:EMAIL]",
+      rule: "mask_pii_fields"
+    }
+  ];
+
+  for (const r of replacements) {
+    out = out.replace(r.pattern, () => {
+      redactedCount += 1;
+      rules.add(r.rule);
+      return r.token;
+    });
+  }
+
+  return { value: out, redactedCount, rulesApplied: Array.from(rules) };
+}
+
 export function redactUrl(rawUrl: string): SanitizationResult<string> {
   const rules = new Set<string>();
   let redactedCount = 0;
@@ -54,14 +94,21 @@ export function redactUrl(rawUrl: string): SanitizationResult<string> {
       rules.add("strip_url_credentials");
     }
 
-    for (const [key] of parsed.searchParams.entries()) {
+    for (const [key, val] of parsed.searchParams.entries()) {
+      let masked = false;
       for (const entry of SENSITIVE_FIELD_PATTERNS) {
         if (entry.pattern.test(key)) {
           parsed.searchParams.set(key, "REDACTED");
           redactedCount += 1;
           rules.add("strip_sensitive_query_params");
+          masked = true;
           break;
         }
+      }
+      if (!masked && val && LEAK_DETECTION_PATTERNS.some((p) => p.pattern.test(val))) {
+        parsed.searchParams.set(key, "REDACTED");
+        redactedCount += 1;
+        rules.add("strip_detected_secret_values");
       }
     }
 
@@ -70,6 +117,14 @@ export function redactUrl(rawUrl: string): SanitizationResult<string> {
       parsed.pathname = parsed.pathname.replace(/\/\(S\([^)]+\)\)\//gi, "/(S(REDACTED))/");
       redactedCount += 1;
       rules.add("strip_path_session_tokens");
+    }
+
+    // Scrub any leaked email/token embedded directly inside URL path segments
+    const pathScrub = scrubSecretsFromText(decodeURIComponent(parsed.pathname));
+    if (pathScrub.redactedCount > 0) {
+      parsed.pathname = pathScrub.value.replace(/\[REDACTED:[A-Z]+\]/g, "REDACTED");
+      redactedCount += pathScrub.redactedCount;
+      for (const r of pathScrub.rulesApplied) rules.add(r);
     }
 
     return { value: parsed.toString(), redactedCount, rulesApplied: Array.from(rules) };

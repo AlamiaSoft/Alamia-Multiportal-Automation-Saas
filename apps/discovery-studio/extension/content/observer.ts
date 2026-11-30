@@ -1,5 +1,5 @@
 import { detectMilestonesFromSignals } from "../capture/milestone-detector.js";
-import { classifySensitiveInput, redactUrl } from "../redaction/sanitizer.js";
+import { classifySensitiveInput, redactUrl, scrubSecretsFromText } from "../redaction/sanitizer.js";
 import type { ActionTarget, RecordedAction, SemanticActionType } from "../recording/types.js";
 
 declare global {
@@ -31,15 +31,16 @@ if (!window.__ALAMIA_DISCOVERY_OBSERVER_LOADED__) {
   const extractTarget = (el: Element): ActionTarget => {
     const htmlEl = el as HTMLElement;
     const inputEl = el as HTMLInputElement;
-    const labelText =
+    const rawLabel =
       el.getAttribute("aria-label") ||
       el.getAttribute("placeholder") ||
       (htmlEl.innerText ? htmlEl.innerText.trim().slice(0, 60) : "") ||
       el.getAttribute("name") ||
       undefined;
+    const labelText = rawLabel ? scrubSecretsFromText(rawLabel).value : undefined;
 
     return {
-      css_selector: buildSelector(el),
+      css_selector: scrubSecretsFromText(buildSelector(el)).value,
       role: el.getAttribute("role") || el.tagName.toLowerCase(),
       label: labelText,
       input_type: inputEl.type || undefined

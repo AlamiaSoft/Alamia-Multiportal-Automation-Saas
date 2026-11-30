@@ -1,10 +1,48 @@
-import type { DiscoveryPackage, RecordingSessionState } from "../recording/types.js";
+import type { DiscoveryPackage, RecordedAction, RecordingSessionState } from "../recording/types.js";
 import { correlateEvents } from "../correlation/correlator.js";
 import {
   assertFailClosedSanitized,
   REDACTION_POLICY_VERSION,
-  redactUrl
+  redactUrl,
+  scrubSecretsFromText
 } from "../redaction/sanitizer.js";
+
+function sanitizeActionForExport(
+  action: RecordedAction
+): { action: RecordedAction; redactedCount: number; rulesApplied: string[] } {
+  let redactedCount = 0;
+  const rules = new Set<string>();
+
+  const scrub = (val?: string): string | undefined => {
+    if (!val) return val;
+    const res = scrubSecretsFromText(val);
+    redactedCount += res.redactedCount;
+    for (const r of res.rulesApplied) rules.add(r);
+    return res.value;
+  };
+
+  const urlRes = redactUrl(action.page_url);
+  redactedCount += urlRes.redactedCount;
+  for (const r of urlRes.rulesApplied) rules.add(r);
+
+  const sanitized: RecordedAction = {
+    ...action,
+    page_url: urlRes.value,
+    ...(action.target
+      ? {
+          target: {
+            ...action.target,
+            css_selector: scrub(action.target.css_selector) ?? action.target.css_selector,
+            label: scrub(action.target.label)
+          }
+        }
+      : {}),
+    ...(action.value_preview !== undefined ? { value_preview: scrub(action.value_preview) } : {}),
+    ...(action.operator_note !== undefined ? { operator_note: scrub(action.operator_note) } : {})
+  };
+
+  return { action: sanitized, redactedCount, rulesApplied: Array.from(rules) };
+}
 
 export function buildDiscoveryPackage(
   state: RecordingSessionState,
@@ -17,13 +55,30 @@ export function buildDiscoveryPackage(
     throw new Error("Cannot export DiscoveryPackage: operator consent was not confirmed.");
   }
 
-  const correlations = correlateEvents(state.actions, state.network_events);
+  let extraRedactedCount = 0;
+  const extraRules = new Set<string>();
+  const sanitizedActions = state.actions.map((a) => {
+    const res = sanitizeActionForExport(a);
+    extraRedactedCount += res.redactedCount;
+    for (const r of res.rulesApplied) extraRules.add(r);
+    return res.action;
+  });
+
+  const sanitizedNetworkEvents = state.network_events.map((evt) => {
+    const u = redactUrl(evt.url);
+    extraRedactedCount += u.redactedCount;
+    for (const r of u.rulesApplied) extraRules.add(r);
+    return { ...evt, url: u.value };
+  });
+
+  const correlations = correlateEvents(sanitizedActions, sanitizedNetworkEvents);
   const startUrlRedacted = redactUrl(state.start_url);
   const rulesApplied = Array.from(
     new Set([
       "enforce_schema_only_payloads",
       ...state.rules_applied,
-      ...startUrlRedacted.rulesApplied
+      ...startUrlRedacted.rulesApplied,
+      ...extraRules
     ])
   );
 
@@ -47,11 +102,11 @@ export function buildDiscoveryPackage(
     redaction: {
       status: "redacted",
       policy_version: REDACTION_POLICY_VERSION,
-      redacted_fields_count: state.redacted_fields_count + startUrlRedacted.redactedCount,
+      redacted_fields_count: state.redacted_fields_count + startUrlRedacted.redactedCount + extraRedactedCount,
       rules_applied: rulesApplied
     },
-    actions: state.actions,
-    network_events: state.network_events,
+    actions: sanitizedActions,
+    network_events: sanitizedNetworkEvents,
     correlations,
     evidence: {
       redacted_har_ref: `${state.session_id}.redacted.har`,
