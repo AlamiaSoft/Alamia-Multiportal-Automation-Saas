@@ -1,11 +1,21 @@
-# Session Handoff — 2026-11-28
+# Session Handoff — 2026-11-30
 
+**Last Updated:** 2026-11-30  
 **Repository:** `F:\Playgrounds\Alamia-Multiportal-Automation-Saas` (`main`)  
 **Legacy Reference Repo:** `F:\Playgrounds\bookingbot` (untouched for live GVC operations)
 
 ---
 
-## 1. Major Milestones Completed Today
+## 1. Completed Milestones
+
+### Completed on 2026-11-30
+- **Operator Console Multi-Center Fallback UI & `BookingOrchestrator` Wiring (`ac66043`):**
+  - Routed `SmartPoller` slot detections (primary matches + definitive `0`-slot primary fallbacks) through `BookingOrchestrator` with `PortalCircuitBreaker`, atomic idempotency locking, and immutable `fallback_audit_events`.
+  - Added `/api/clients/{client_id}/fallbacks` CRUD/revoke & `/api/fallbacks/audits` endpoints in `server.py`.
+  - Added per-client fallback center badges (`FB: JAPB`, `No Book`, `Revoked`), `#fallback-modal` (`+ Add Fallback Center`, `Allow Booking` / `Monitor Only`, `Revoke` / `Re-enable`), and live Fallback Audit Trail in `index.html`.
+  - Added and verified **Journey 8** in `test_e2e_operator_journeys.py` (**8/8 Playwright E2E journeys passing**).
+
+### Completed on 2026-11-28
 
 1. **`P3.5` Operator Console + Persistent SQLite Queue + Smart Poller + Alerts:**
    - Persistent SQLite `ClientQueueStore` (`operator_queue.db`, gitignored) with CSV/JSON import, `+ Add Client`, `Edit Client` modal with cascading **Route -> Visa Center -> Appointment Category -> Sub-Category** dropdowns, and `Download Sample CSV`.
@@ -36,8 +46,7 @@
    - Domain note from KamalExpress: **Estonia** and **Lithuania** submissions from Pakistan are handled on the **Hungary** portal (shared Schengen representation).
    - Confirmation phone call is **post-submission** (4–6 days before the booked appointment date, calling the applicant's filed contact number — no inline call blocker during booking; add post-booking reminder hint for staff/client).
    - Target appointment scopes to capture verbatim via Discovery Studio (do not guess labels): **C Type** (Tourism, Business, Family & Friends), **Study Visa (Long Term)**, and Estonia/Lithuania options.
-4. **~~Wire Multi-Center Fallback UI & `BookingOrchestrator` into Operator Console~~ *(Completed in `ac66043`, 8/8 E2E journeys passing)*.**
-5. **Wire Live `keportal.alamiaconnect.com/api/otp/webhook` Auth Token:**
+4. **Wire Live `keportal.alamiaconnect.com/api/otp/webhook` Auth Token:**
    - Currently returning `HTTP 403 Forbidden` without the bearer/API token; configure `OTP_WEBHOOK_API_TOKEN` in `.env` and verify live OTP ingestion.
-6. **Future Roadmap (After VFS Traction):**
+5. **Future Roadmap (After VFS Traction):**
    - `P3.6` High-demand VFS expansion -> `P3.7` Spain/Italy (BLS + Remote Selfie R&D) -> `P4` Laravel 13 Control Plane + B2B/B2C + PCI-safe capped virtual card auto-checkout -> `P5` TravelDocs USA.
