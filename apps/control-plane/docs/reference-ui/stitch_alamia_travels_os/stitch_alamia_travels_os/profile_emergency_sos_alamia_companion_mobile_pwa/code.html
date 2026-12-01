@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: 'class', theme: { extend: { colors: { 'tertiary-container': '#00201d', 'surface-tint': '#525f75', 'on-secondary-fixed-variant': '#29486d', 'secondary': '#426086', 'on-error-container': '#93000a', 'on-primary-container': '#77849c', 'secondary-container': '#b3d1fd', 'surface-container-lowest': '#ffffff', 'primary-fixed-dim': '#bac7e1', 'secondary-fixed-dim': '#aac9f4', 'inverse-on-surface': '#eaf1ff', 'on-secondary-fixed': '#001c38', 'on-error': '#ffffff', 'inverse-surface': '#213145', 'on-tertiary-container': '#0c9488', 'surface-container-low': '#eff4ff', 'on-primary-fixed': '#0e1c2f', 'tertiary-fixed': '#89f5e7', 'error': '#ba1a1a', 'outline': '#75777d', 'on-secondary': '#ffffff', 'on-tertiary-fixed-variant': '#005049', 'on-primary-fixed-variant': '#3a475c', 'on-background': '#0b1c30', 'surface': '#f8f9ff', 'on-tertiary-fixed': '#00201d', 'tertiary': '#000000', 'inverse-primary': '#bac7e1', 'on-secondary-container': '#3b5a7f', 'primary': '#000000', 'on-surface': '#0b1c30', 'surface-dim': '#cbdbf5', 'surface-container-high': '#dce9ff', 'tertiary-fixed-dim': '#6bd8cb', 'error-container': '#ffdad6', 'surface-container': '#e5eeff', 'primary-container': '#0e1c2f', 'on-surface-variant': '#44474c', 'primary-fixed': '#d6e3fe', 'surface-container-highest': '#d3e4fe', 'outline-variant': '#c5c6cd', 'on-primary': '#ffffff', 'surface-variant': '#d3e4fe', 'background': '#f8f9ff', 'surface-bright': '#f8f9ff', 'on-tertiary': '#ffffff', 'secondary-fixed': '#d3e4ff' }, borderRadius: { 'DEFAULT': '0.125rem', 'lg': '0.25rem', 'xl': '0.5rem', 'full': '0.75rem' }, spacing: { 'margin': '1.5rem', 'gutter-spacious': '1.5rem', 'space-lg': '1.25rem', 'space-xl': '2rem', 'margin-mobile': '0.75rem', 'space-xs': '0.25rem', 'space-sm': '0.5rem', 'gutter-compact': '0.5rem', 'space-md': '0.75rem', 'gutter': '1rem' }, fontFamily: { 'data-mono-md': ['Inter'], 'label-lg': ['Inter'], 'body-lg': ['Plus Jakarta Sans'], 'display-lg': ['Plus Jakarta Sans'], 'label-md': ['Inter'], 'headline-sm': ['Plus Jakarta Sans'], 'data-mono-sm': ['Inter'], 'headline-md': ['Plus Jakarta Sans'], 'headline-lg': ['Plus Jakarta Sans'], 'body-md': ['Plus Jakarta Sans'], 'body-sm': ['Plus Jakarta Sans'], 'label-sm': ['Inter'] }, fontSize: { 'data-mono-md': ['13px', { lineHeight: '18px', letterSpacing: '-0.01em', fontWeight: '500' }], 'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.01em', fontWeight: '600' }], 'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }], 'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '700' }], 'label-md': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '600' }], 'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.005em', fontWeight: '600' }], 'data-mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '600' }], 'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }], 'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.015em', fontWeight: '600' }], 'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }], 'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.005em', fontWeight: '400' }], 'label-sm': ['10px', { lineHeight: '12px', letterSpacing: '0.04em', fontWeight: '700' }] } } } };</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-20 px-margin-mobile flex flex-col justify-center gap-space-xs"><div class="flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-7 h-7 rounded-xl bg-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-primary-fixed text-[18px]">travel_explore</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface leading-tight tracking-tight">Alamia</span><span class="font-label-sm text-label-sm text-on-surface-variant -mt-0.5 uppercase tracking-wider">Companion OS</span></div></div><div class="flex items-center gap-space-xs"><button class="min-h-[44px] min-w-[44px] px-space-sm rounded-full bg-error-container text-on-error-container flex items-center justify-center gap-space-xs transition-opacity hover:opacity-90 active:scale-95" type="button"><span class="material-symbols-outlined text-[18px] text-error">sos</span><span class="font-label-md text-label-md uppercase text-error">SOS</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div><div class="flex items-center justify-between"><div class="inline-flex items-center gap-space-xs bg-surface-container px-space-sm py-0.5 rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container animate-pulse"></span><span class="font-label-sm text-label-sm text-on-surface-variant truncate max-w-[210px]">Umrah VIP + Istanbul 14D</span></div><span class="font-label-sm text-label-sm text-on-surface-variant">Vouchers</span></div></div></header><main class="flex flex-col relative w-full pt-20 pb-24 bg-surface min-h-screen"><div class="flex flex-col w-full px-margin-mobile space-y-space-md pb-8">
+<!-- Active Tab Tracker (Updates Shell visually to Tab 5) -->
+<div class="hidden" data-sync-tab="profile" id="active-tab-sync"></div>
+<!-- SECTION 1: EMERGENCY SOS HERO BANNER & CRITICAL DISPATCH -->
+<section class="flex flex-col rounded-xl overflow-hidden shadow-lg bg-surface-container-lowest">
+<!-- Crimson Pulse Broadcast Area -->
+<div class="bg-error-container text-on-error-container p-space-md flex flex-col gap-space-sm relative">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-error text-[22px] animate-pulse">crisis_alert</span>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-error-container leading-none">Emergency Broadcast</h2>
+<span class="font-label-sm text-label-sm text-error uppercase tracking-wider block mt-0.5">استغاثة طوارئ فورية</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-lowest shadow-sm">
+<span class="w-2 h-2 rounded-full bg-error animate-ping"></span>
+<span class="font-data-mono-sm text-data-mono-sm text-error uppercase">Beacon Linked</span>
+</div>
+</div>
+<!-- Hold to Broadcast Button (Interactive) -->
+<div class="mt-1 flex flex-col items-center">
+<button class="w-full relative overflow-hidden py-3 px-4 rounded-xl bg-error text-on-error active:scale-[0.98] transition-transform shadow-md flex items-center justify-between group" id="sos-trigger" type="button">
+<div class="absolute left-0 top-0 bottom-0 bg-primary-container opacity-25 w-0 transition-all duration-75 ease-linear pointer-events-none" id="sos-progress"></div>
+<div class="flex items-center gap-space-sm z-10">
+<div class="w-9 h-9 rounded-full bg-on-error/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px] text-on-error group-hover:scale-110 transition-transform">podcasts</span>
+</div>
+<div class="flex flex-col text-left">
+<span class="font-headline-sm text-headline-sm text-on-error font-bold leading-tight">HOLD 3 SECONDS FOR PING</span>
+<span class="font-label-sm text-label-sm text-on-error/80">Dispatches GPS Coordinates Immediately</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-error text-[20px] z-10">arrow_forward</span>
+</button>
+</div>
+<!-- Live Broadcast Target Chain -->
+<div class="pt-1 flex items-center justify-between text-on-error-container">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-error">hub</span>
+<span class="font-label-sm text-label-sm text-on-error-container">Jeddah Ops Desk • Maulana Zubair • Family Ring</span>
+</div>
+<span class="font-data-mono-sm text-data-mono-sm font-semibold text-error">SECURE-TLS</span>
+</div>
+</div>
+<!-- Geo-Location Strip -->
+<div class="bg-surface-container-low px-space-md py-2 flex items-center justify-between">
+<div class="flex items-center gap-space-xs min-w-0">
+<span class="material-symbols-outlined text-secondary text-[18px] shrink-0">my_location</span>
+<div class="min-w-0">
+<p class="font-label-md text-label-md text-on-surface truncate">Makkah Clock Tower (Abraj Al Bait)</p>
+<p class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">21.4208° N, 39.8262° E • ±3m Offline Cached</p>
+</div>
+</div>
+<button class="px-2 py-1 rounded bg-surface-container text-on-surface font-label-sm text-label-sm shrink-0 active:bg-secondary-container">
+        Map
+      </button>
+</div>
+<!-- Saudi Emergency Speed-Dial Grid -->
+<div class="p-space-md grid grid-cols-2 gap-space-sm bg-surface-container-lowest">
+<!-- 911 Unified -->
+<a class="p-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors flex flex-col justify-between" href="tel:911">
+<div class="flex items-start justify-between">
+<span class="font-data-mono-md text-data-mono-md font-bold text-error">911</span>
+<span class="material-symbols-outlined text-[16px] text-error">local_police</span>
+</div>
+<div class="mt-2">
+<p class="font-label-md text-label-md text-on-surface leading-tight">Unified Security</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant font-normal">العمليات الأمنية</p>
+</div>
+</a>
+<!-- 997 Red Crescent -->
+<a class="p-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors flex flex-col justify-between" href="tel:997">
+<div class="flex items-start justify-between">
+<span class="font-data-mono-md text-data-mono-md font-bold text-error">997</span>
+<span class="material-symbols-outlined text-[16px] text-error">ambulance</span>
+</div>
+<div class="mt-2">
+<p class="font-label-md text-label-md text-on-surface leading-tight">Red Crescent</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant font-normal">الهلال الأحمر</p>
+</div>
+</a>
+<!-- 937 MOH -->
+<a class="p-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors flex flex-col justify-between" href="tel:937">
+<div class="flex items-start justify-between">
+<span class="font-data-mono-md text-data-mono-md font-bold text-secondary">937</span>
+<span class="material-symbols-outlined text-[16px] text-secondary">health_and_safety</span>
+</div>
+<div class="mt-2">
+<p class="font-label-md text-label-md text-on-surface leading-tight">Ministry of Health</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant font-normal">وزارة الصحة 24/7</p>
+</div>
+</a>
+<!-- Pakistan Consulate -->
+<a class="p-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors flex flex-col justify-between" href="tel:+966126691046">
+<div class="flex items-start justify-between">
+<span class="font-data-mono-md text-data-mono-md font-bold text-secondary">Consular</span>
+<span class="material-symbols-outlined text-[16px] text-secondary">flag</span>
+</div>
+<div class="mt-2">
+<p class="font-label-md text-label-md text-on-surface leading-tight">Pak Consulate Jeddah</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant font-normal">+966 12 669 1046</p>
+</div>
+</a>
+</div>
+</section>
+<!-- SECTION 2: PILGRIM IDENTITY & GROUP LEAD RADAR -->
+<section class="flex flex-col space-y-space-sm">
+<!-- Pilgrim Master ID Card -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="relative">
+<div class="w-14 h-14 rounded-full bg-primary-container text-primary-fixed flex items-center justify-center font-headline-md text-headline-md font-bold">
+              AF
+            </div>
+<span class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-on-tertiary-container shadow-sm flex items-center justify-center">
+<span class="material-symbols-outlined text-[10px] text-on-primary">verified</span>
+</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<h1 class="font-headline-sm text-headline-sm text-on-surface font-bold">Dr. Arshad Farooq</h1>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold">MBBS, FCPS</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Head of Family • Primary Pilgrim</p>
+<p class="font-data-mono-sm text-data-mono-sm text-secondary font-semibold">BK: #ALT-2025-0482</p>
+</div>
+</div>
+<div class="px-2 py-1 rounded bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold uppercase tracking-wide">
+          VIP Platinum
+        </div>
+</div>
+<!-- Telecoms & SIM Connectivity Strip -->
+<div class="grid grid-cols-2 gap-space-xs pt-1">
+<div class="p-2 rounded bg-surface-container-low flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span> Saudi eSIM (Active)
+          </span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface font-bold mt-0.5">+966 54 819 2011</span>
+</div>
+<div class="p-2 rounded bg-surface-container-low flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span> Roaming (PK)
+          </span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface font-bold mt-0.5">+92 300 8419201</span>
+</div>
+</div>
+</div>
+<!-- Tour Lead Live Radar & Proximity -->
+<div class="p-space-md rounded-xl bg-surface-container-low shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-8 h-8 rounded-full bg-primary-container text-primary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">near_me</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface leading-tight">Group Tour Lead Proximity</h3>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Cohort: GRP-2025-UMR-04</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-data-mono-sm text-data-mono-sm">180m away</span>
+</div>
+<!-- Lead Details and Proximity Status -->
+<div class="p-3 rounded-lg bg-surface-container-lowest flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary text-[22px]">record_voice_over</span>
+</div>
+<div>
+<p class="font-label-lg text-label-lg text-on-surface font-semibold">Maulana Hafiz Zubair</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Swissôtel Mezzanine Lobby</p>
+</div>
+</div>
+<a class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-sm" href="tel:+966501234567">
+<span class="material-symbols-outlined text-[18px]">call</span>
+</a>
+</div>
+<!-- Scheduled Assembly Banner -->
+<div class="p-space-sm rounded-lg bg-primary-container text-on-primary-fixed flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary-fixed text-[20px] shrink-0">meeting_room</span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-primary-fixed font-semibold uppercase tracking-wider">Tonight's Group Assembly Point</span>
+<span class="font-body-sm text-body-sm font-medium truncate">Gate 1 (King Abdulaziz Gate) Clock Tower Entrance @ 20:30 AST</span>
+</div>
+</div>
+<!-- Quick Group Actions -->
+<div class="grid grid-cols-3 gap-space-xs pt-0.5">
+<button class="py-2 px-1 rounded bg-surface-container-lowest text-on-surface text-center flex flex-col items-center gap-1 hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px] text-primary">chat</span>
+<span class="font-label-sm text-label-sm">WhatsApp</span>
+</button>
+<button class="py-2 px-1 rounded bg-surface-container-lowest text-on-surface text-center flex flex-col items-center gap-1 hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px] text-primary">navigation</span>
+<span class="font-label-sm text-label-sm">Directions</span>
+</button>
+<button class="py-2 px-1 rounded bg-surface-container-lowest text-on-surface text-center flex flex-col items-center gap-1 hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px] text-primary">share_location</span>
+<span class="font-label-sm text-label-sm">Share Ping</span>
+</button>
+</div>
+</div>
+</section>
+<!-- SECTION 3: FAMILY MEDICAL & SPECIAL CARE PROFILES -->
+<section class="flex flex-col space-y-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[20px]">medical_services</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Family Medical Registry</h3>
+</div>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold">4 Registered</span>
+</div>
+<!-- Traveler 1: Dr. Arshad -->
+<div class="p-space-sm rounded-lg bg-surface-container-lowest shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-surface-container text-secondary flex items-center justify-center font-bold text-label-md">
+          O+
+        </div>
+<div>
+<p class="font-label-md text-label-md text-on-surface font-semibold">Dr. Arshad Farooq (42y)</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">No known drug allergies • Emg: Dr. Tariq (+92 321 4455667)</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">verified_user</span>
+</div>
+<!-- Traveler 2: Mrs. Naila (Flagged Alert) -->
+<div class="p-space-sm rounded-lg bg-surface-container-lowest shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-surface-container text-secondary flex items-center justify-center font-bold text-label-md">
+          B+
+        </div>
+<div>
+<p class="font-label-md text-label-md text-on-surface font-semibold">Mrs. Naila Arshad (38y)</p>
+<div class="inline-flex items-center gap-1 mt-0.5 px-1.5 py-0.2 rounded bg-error-container text-on-error-container">
+<span class="material-symbols-outlined text-[13px] text-error">warning</span>
+<span class="font-label-sm text-label-sm font-bold text-error uppercase">Penicillin Allergy</span>
+</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-error text-[20px]">priority_high</span>
+</div>
+<!-- Traveler 3: Fatima Farooq (Child) -->
+<div class="p-space-sm rounded-lg bg-surface-container-lowest shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-surface-container text-secondary flex items-center justify-center font-bold text-label-md">
+          O+
+        </div>
+<div>
+<div class="flex items-center gap-1.5">
+<p class="font-label-md text-label-md text-on-surface font-semibold">Fatima Farooq (8y)</p>
+<span class="px-1 py-0.2 rounded bg-surface-container font-data-mono-sm text-data-mono-sm text-on-surface">Wristband #ALM-409</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Pediatric Asthma • Inhaler in Hand Cabin Bag</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-secondary text-[18px]">child_care</span>
+</div>
+<!-- Traveler 4: Bilal Farooq (Infant) -->
+<div class="p-space-sm rounded-lg bg-surface-container-lowest shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-surface-container text-secondary flex items-center justify-center font-bold text-label-md">
+          O+
+        </div>
+<div>
+<p class="font-label-md text-label-md text-on-surface font-semibold">Bilal Farooq (14m, Infant)</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Stroller Pre-authorized for Haram Ground Floor</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-secondary text-[18px]">toys</span>
+</div>
+<!-- Medical Insurance Card & Walking Directions to Ajyad Hospital -->
+<div class="p-space-md rounded-xl bg-surface-container-low shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">health_and_safety</span>
+<div>
+<h4 class="font-label-lg text-label-lg text-on-surface font-semibold">Takaful Premier Plus Policy</h4>
+<p class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">Tawuniya Network • #TK-9938</p>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm font-bold uppercase">100% Cashless</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-lowest flex items-center justify-between">
+<div class="min-w-0">
+<p class="font-label-md text-label-md text-on-surface font-semibold truncate">Ajyad Emergency Hospital (مستشفى أجياد)</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">150m from Mataf Gate 1</p>
+</div>
+<button class="px-3 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-semibold flex items-center gap-1 active:scale-95 transition-transform shrink-0">
+<span class="material-symbols-outlined text-[16px]">directions_walk</span>
+<span>Route</span>
+</button>
+</div>
+</div>
+</section>
+<!-- SECTION 4: COMPANION PREFERENCES & OFFLINE ENCLAVE -->
+<section class="flex flex-col space-y-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[20px]">tune</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Companion OS Controls</h3>
+</div>
+<div class="rounded-xl bg-surface-container-lowest shadow-sm divide-y divide-surface-container-low overflow-hidden">
+<!-- Toggle: Offline Data Saver -->
+<div class="p-space-md flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px] text-primary">cloud_download</span>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface font-semibold">Offline Sanctuary Cache</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Vouchers, Dua Audio &amp; Maps (18.4 MB Cached)</p>
+</div>
+</div>
+<div class="w-11 h-6 bg-primary-container rounded-full relative p-0.5 cursor-pointer">
+<div class="w-5 h-5 bg-primary-fixed rounded-full shadow-md ml-auto"></div>
+</div>
+</div>
+<!-- Toggle: Adhan & Prayer Alerts -->
+<div class="p-space-md flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px] text-primary">volume_up</span>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface font-semibold">Haramain Adhan Alarms</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Fajr (+30m Tahajjud alert), Dhuhr, Asr, Maghrib, Isha</p>
+</div>
+</div>
+<div class="w-11 h-6 bg-primary-container rounded-full relative p-0.5 cursor-pointer">
+<div class="w-5 h-5 bg-primary-fixed rounded-full shadow-md ml-auto"></div>
+</div>
+</div>
+<!-- eSIM Data Counter -->
+<div class="p-space-md flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px] text-primary">sim_card</span>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface font-semibold">Zain 5G High-Speed Roaming</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">12.4 GB remaining of 25 GB pilgrim allocation</p>
+</div>
+</div>
+<span class="px-2 py-1 rounded bg-surface-container text-on-surface font-data-mono-sm text-data-mono-sm font-bold">50%</span>
+</div>
+<!-- Bilingual Emergency Dossier Export -->
+<button class="w-full p-space-md flex items-center justify-between text-left hover:bg-surface-container-low transition-colors" type="button">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface font-semibold">Export Emergency Dossier (Bilingual PDF)</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Passports, Visas, Hotel BRNs for Checkpoints</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">file_download</span>
+</button>
+</div>
+</section>
+<!-- SECTION 5: 24/7 ALAMIA OPERATIONS & CONCIERGE -->
+<section class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-7 h-7 rounded-lg bg-primary-container text-primary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">headset_mic</span>
+</div>
+<div>
+<h4 class="font-label-lg text-label-lg text-on-surface font-bold">Alamia 24/7 Operations Desk</h4>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Dedicated Executive Umrah Concierge</p>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-on-tertiary-container animate-ping"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Live</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-space-xs pt-1">
+<a class="p-2.5 rounded-lg bg-surface-container-low flex flex-col justify-between" href="tel:+966126691046">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Jeddah Airport Hub</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface font-bold mt-1">+966 12 669 1046</span>
+</a>
+<a class="p-2.5 rounded-lg bg-surface-container-low flex flex-col justify-between" href="tel:+924235789000">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Lahore Executive Desk</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface font-bold mt-1">+92 42 3578 9000</span>
+</a>
+</div>
+<!-- Security Session / Sign Out -->
+<div class="pt-space-sm flex items-center justify-between border-t border-surface-container">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Alamia Companion OS v3.4.2 (Sovereign Edition)</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">Device Node ID: ALM-SA-9902</span>
+</div>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container text-error font-label-md text-label-md font-semibold hover:bg-error-container hover:text-on-error-container transition-colors" type="button">
+        Sign Out
+      </button>
+</div>
+</section>
+</div>
+<script>
+  (function () {
+    // 1. Sync Bottom Shell Tab State to Tab 5 (Profile)
+    const navLinks = document.querySelectorAll('nav a[data-path]');
+    navLinks.forEach((link) => {
+      const isProfile = link.getAttribute('data-path') === 'profile';
+      if (isProfile) {
+        link.classList.remove('text-on-surface-variant');
+        link.classList.add('text-primary', 'font-semibold');
+        const icon = link.querySelector('.material-symbols-outlined');
+        if (icon) {
+          icon.style.fontVariationSettings = "'FILL' 1";
+        }
+      } else {
+        link.classList.remove('text-primary', 'font-semibold');
+        link.classList.add('text-on-surface-variant');
+        const icon = link.querySelector('.material-symbols-outlined');
+        if (icon) {
+          icon.style.fontVariationSettings = "'FILL' 0";
+        }
+      }
+    });
+
+    // 2. Interactive SOS Button (Hold for 3 Seconds)
+    const sosBtn = document.getElementById('sos-trigger');
+    const progressBar = document.getElementById('sos-progress');
+    let timer = null;
+    let progress = 0;
+
+    if (sosBtn && progressBar) {
+      const startHold = (e) => {
+        if (e.type === 'touchstart') e.preventDefault();
+        progress = 0;
+        progressBar.style.width = '0%';
+        progressBar.style.opacity = '0.35';
+        
+        timer = setInterval(() => {
+          progress += 5;
+          progressBar.style.width = progress + '%';
+          if (progress >= 100) {
+            clearInterval(timer);
+            navigator.vibrate && navigator.vibrate([200, 100, 200, 100, 400]);
+            alert('🚨 EMERGENCY SOS BROADCAST: Coordinates dispatched to Alamia Jeddah Ops, Maulana Zubair, and WhatsApp group.');
+            progressBar.style.width = '0%';
+          }
+        }, 150);
+      };
+
+      const clearHold = () => {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+        progressBar.style.width = '0%';
+      };
+
+      sosBtn.addEventListener('mousedown', startHold);
+      sosBtn.addEventListener('touchstart', startHold, { passive: false });
+      sosBtn.addEventListener('mouseup', clearHold);
+      sosBtn.addEventListener('mouseleave', clearHold);
+      sosBtn.addEventListener('touchend', clearHold);
+    }
+  })();
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/85 backdrop-blur-xl shadow-[0_-2px_10px_rgba(0,0,0,0.03)]" data-active-classes="text-primary font-semibold"><div class="flex justify-around items-center h-16 px-space-xs"><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-1 py-1 text-on-surface-variant hover:text-on-surface transition-colors" data-path="trip" href="#"><span class="material-symbols-outlined text-[20px]">route</span><span class="font-label-sm text-label-sm mt-0.5 text-center">Trip</span></a><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-1 py-1 text-on-surface-variant hover:text-on-surface transition-colors" data-path="visas" href="#"><span class="material-symbols-outlined text-[20px]">badge</span><span class="font-label-sm text-label-sm mt-0.5 text-center">Visas</span></a><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-1 py-1 text-on-surface-variant hover:text-on-surface transition-colors" data-path="vouchers" href="#"><span class="material-symbols-outlined text-[20px]">confirmation_number</span><span class="font-label-sm text-label-sm mt-0.5 text-center">Vouchers</span></a><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-1 py-1 text-on-surface-variant hover:text-on-surface transition-colors" data-path="copilot" href="#"><span class="material-symbols-outlined text-[20px]">support_agent</span><span class="font-label-sm text-label-sm mt-0.5 text-center">Copilot</span></a><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-1 py-1 text-on-surface-variant hover:text-on-surface transition-colors" data-path="profile" href="#"><span class="material-symbols-outlined text-[20px]">account_circle</span><span class="font-label-sm text-label-sm mt-0.5 text-center">Profile</span></a></div></nav></body></html>

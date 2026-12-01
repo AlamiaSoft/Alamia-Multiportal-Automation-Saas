@@ -1,0 +1,32 @@
+{
+    "name": "OtpGateway",
+    "alias": "otp-gateway",
+    "description": "OtpGateway Business Module for Alamia SaaS Platform",
+    "keywords": [
+        "alamia",
+        "module",
+        "otp-gateway"
+    ],
+    "version": "1.0.0",
+    "active": 1,
+    "order": 1,
+    "requires": {
+        "kernel": "^1.0.0"
+    },
+    "permissions": [
+        "otp_gateway.view",
+        "otp_gateway.create",
+        "otp_gateway.edit",
+        "otp_gateway.delete"
+    ],
+    "feature_flags": [
+        "otp_gateway"
+    ],
+    "billing_features": [
+        "otp_gateway_access"
+    ],
+    "tenant_aware": true,
+    "providers": [
+        "Modules\\OtpGateway\\Providers\\OtpGatewayServiceProvider"
+    ]
+}

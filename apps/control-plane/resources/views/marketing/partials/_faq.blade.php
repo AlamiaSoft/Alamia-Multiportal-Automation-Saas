@@ -1,0 +1,30 @@
+@if(isset($faqs) && $faqs->count() > 0)
+<div class="bg-gray-50">
+    <div class="max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:py-20 lg:px-8">
+        <div class="lg:grid lg:grid-cols-3 lg:gap-8">
+            <div>
+                <h2 class="text-3xl font-extrabold text-gray-900">
+                    Frequently asked questions
+                </h2>
+                <p class="mt-4 text-lg text-gray-500">
+                    Can't find the answer you're looking for? Reach out to our <a href="{{ route('contact') }}" class="font-medium text-primary hover:text-opacity-80">customer support</a> team.
+                </p>
+            </div>
+            <div class="mt-12 lg:mt-0 lg:col-span-2">
+                <dl class="space-y-12">
+                    @foreach($faqs as $faq)
+                        <div>
+                            <dt class="text-lg leading-6 font-medium text-gray-900">
+                                {{ $faq->question }}
+                            </dt>
+                            <dd class="mt-2 text-base text-gray-500 [&_a]:font-medium [&_a]:text-primary [&_a]:underline [&_a:hover]:opacity-80">
+                                {!! \Illuminate\Support\Str::inlineMarkdown((string) $faq->answer, ['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}
+                            </dd>
+                        </div>
+                    @endforeach
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+@endif

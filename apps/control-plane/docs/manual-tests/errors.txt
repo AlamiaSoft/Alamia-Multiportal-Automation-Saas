@@ -1,0 +1,27 @@
+1. Exception
+vendor\livewire\livewire\src\Mechanisms\HandleSynths\HandleSynths.php:180
+Property type not supported in Livewire for property: [{"id":"c-r-m","name":"CRM","type":"business_module","description":"CRM Business Module for Alamia SaaS Platform","version":"1.0.0","active":true,"toggleable":true,"author":null,"path":"F:\\Playgrounds\\Alamia-SaaS-Platform-Starter\\modules\\CRM","metadata":{"permissions_count":4,"dependencies":["kernel"],"tenant_aware":true,"feature_flags":["c_r_m"],"billing_features":["c_r_m_access"]}}]
+
+LARAVEL
+13.24.0
+PHP
+8.3.30
+UNHANDLED
+CODE 0
+500
+GET
+http://localhost:8000/app/acme/features
+
+2. Illuminate\Database\QueryException
+vendor\laravel\framework\src\Illuminate\Database\Connection.php:857
+SQLSTATE[HY000]: General error: 1 no such table: tenants (Connection: tenant, Database: F:\Playgrounds\Alamia-SaaS-Platform-Starter\database\tenantacme, SQL: select count(*) as "aggregate" from "users" where exists (select * from "tenants" inner join "tenant_user" on "tenants"."id" = "tenant_user"."tenant_id" where "users"."id" = "tenant_user"."user_id" and "tenants"."id" = acme and "tenants"."deleted_at" is null))
+
+LARAVEL
+13.24.0
+PHP
+8.3.30
+UNHANDLED
+CODE HY000
+500
+GET
+http://localhost:8000/app/acme/users

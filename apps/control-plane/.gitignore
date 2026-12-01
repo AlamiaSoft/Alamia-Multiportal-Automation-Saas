@@ -1,0 +1,44 @@
+*.log
+.DS_Store
+.env
+.env.backup
+.env.production
+.phpactor.json
+.phpunit.result.cache
+/.fleet
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/public/_next
+/storage/*.key
+/storage/pail
+/vendor
+Homestead.json
+Homestead.yaml
+Thumbs.db
+
+.repobrain/
+.codegraph/
+Alamia-Skills-System/
+
+docker-compose.override.yml
+
+**/caddy
+frankenphp
+frankenphp-worker.php
+
+# SQLite tenant databases (dev only)
+database/tenant*
+
+# Deptrac analysis cache
+.deptrac.cache
+
+# Scratch files
+scratch/

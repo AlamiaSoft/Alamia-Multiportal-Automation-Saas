@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "inverse-primary": "#bac7e1", "on-tertiary-fixed-variant": "#005049", "on-primary-fixed-variant": "#3a475c", "primary": "#000000", "tertiary-fixed-dim": "#6bd8cb", "surface-bright": "#f8f9ff", "error": "#ba1a1a", "on-tertiary": "#ffffff", "secondary": "#426086", "error-container": "#ffdad6", "surface-dim": "#cbdbf5", "surface-container-lowest": "#ffffff", "primary-fixed": "#d6e3fe", "outline-variant": "#c5c6cd", "primary-container": "#0e1c2f", "on-surface-variant": "#44474c", "surface-container-high": "#dce9ff", "surface-variant": "#d3e4fe", "surface-container": "#e5eeff", "on-primary-container": "#77849c", "on-secondary-container": "#3b5a7f", "secondary-fixed": "#d3e4ff", "inverse-on-surface": "#eaf1ff", "primary-fixed-dim": "#bac7e1", "surface-container-highest": "#d3e4fe", "on-primary-fixed": "#0e1c2f", "on-error-container": "#93000a", "on-tertiary-container": "#0c9488", "surface-container-low": "#eff4ff", "on-secondary": "#ffffff", "tertiary-fixed": "#89f5e7", "on-surface": "#0b1c30", "tertiary-container": "#00201d", "on-tertiary-fixed": "#00201d", "on-primary": "#ffffff", "secondary-container": "#b3d1fd", "on-background": "#0b1c30", "inverse-surface": "#213145", "tertiary": "#000000", "surface-tint": "#525f75", "background": "#f8f9ff", "on-secondary-fixed-variant": "#29486d", "secondary-fixed-dim": "#aac9f4", "on-error": "#ffffff", "outline": "#75777d", "surface": "#f8f9ff", "on-secondary-fixed": "#001c38" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "gutter": "1rem", "space-lg": "1.25rem", "gutter-spacious": "1.5rem", "margin": "1.5rem", "space-xl": "2rem", "space-xs": "0.25rem", "gutter-compact": "0.5rem", "space-sm": "0.5rem", "margin-mobile": "0.75rem", "space-md": "0.75rem" }, "fontFamily": { "label-md": ["Inter"], "data-mono-sm": ["Inter"], "body-sm": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "display-lg": ["Plus Jakarta Sans"], "label-sm": ["Inter"], "data-mono-md": ["Inter"], "headline-md": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "label-lg": ["Inter"], "headline-lg": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"] }, "fontSize": { "label-md": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "600" }], "data-mono-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.005em", "fontWeight": "400" }], "body-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "400" }], "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "label-sm": ["10px", { "lineHeight": "12px", "letterSpacing": "0.04em", "fontWeight": "700" }], "data-mono-md": ["13px", { "lineHeight": "18px", "letterSpacing": "-0.01em", "fontWeight": "500" }], "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-sm": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" }], "label-lg": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "600" }], "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "body-lg": ["15px", { "lineHeight": "22px", "letterSpacing": "0em", "fontWeight": "400" }] } } } };</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><header class="fixed top-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-xl shadow-[0_1px_8px_rgba(11,25,44,0.06)]"><div class="bg-primary-container text-on-primary-container px-margin py-space-xs text-xs"><div class="w-full flex items-center justify-between font-label-sm text-label-sm"><div class="flex items-center gap-gutter"><span class="flex items-center gap-space-xs font-semibold text-on-primary-fixed-variant"><span class="material-symbols-outlined text-[14px]">verified</span> Licensed Umrah &amp; Hajj Operator (DTS #LHR-4912)</span><span class="hidden lg:inline text-outline-variant">|</span><span class="hidden lg:flex items-center gap-space-xs text-on-primary-fixed-variant"><span class="material-symbols-outlined text-[14px]">support_agent</span> VIP Concierge: <span class="font-data-mono-sm text-data-mono-sm font-bold text-on-secondary">+92 42 3578 9000</span></span></div><div class="flex items-center gap-gutter-compact"><div class="flex items-center bg-surface-container-low px-space-xs py-0.5 rounded-lg text-on-surface"><span class="material-symbols-outlined text-[13px] mr-1 text-secondary">payments</span><select class="bg-transparent font-data-mono-sm text-data-mono-sm focus:outline-none cursor-pointer pr-1"><option value="PKR">PKR (Rs)</option><option value="USD">USD ($)</option><option value="SAR">SAR (SR)</option></select></div><div class="flex items-center bg-surface-container-low px-space-xs py-0.5 rounded-lg text-on-surface"><span class="material-symbols-outlined text-[13px] mr-1 text-secondary">language</span><select class="bg-transparent font-label-sm text-label-sm focus:outline-none cursor-pointer pr-1"><option value="en">EN</option><option value="ur">اردو</option><option value="ar">العربية</option></select></div></div></div></div><div class="h-20 w-full px-margin flex items-center justify-between gap-gutter"><div class="flex items-center gap-gutter-spacious"><a class="flex items-center gap-space-sm" data-path="portal-home" href="#"><div class="w-9 h-9 rounded-xl bg-primary-container flex items-center justify-center text-on-primary font-headline-md font-bold tracking-tight shadow-sm">A</div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm font-bold tracking-tight text-on-surface">ALAMIA TRAVELS</span><span class="font-label-sm text-label-sm tracking-wider uppercase text-secondary font-semibold">AlamiaSoft Global</span></div></a><nav class="hidden xl:flex items-center gap-space-xs font-label-lg text-label-lg" data-active-classes="bg-surface-container text-on-surface font-bold rounded-lg"><a class="px-space-md py-space-xs text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors" data-path="umrah-packages" href="#">Umrah Packages</a><a class="px-space-md py-space-xs text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors" data-path="hajj-2025" href="#">Hajj 2025</a><a aria-current="page" class="px-space-md py-space-xs transition-colors bg-surface-container text-on-surface font-bold rounded-lg" data-path="quotation-builder" href="#">Custom Quotation Builder</a><a class="px-space-md py-space-xs text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors" data-path="visa-services" href="#">Visa Services</a><a class="px-space-md py-space-xs text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors" data-path="flights-and-hotels" href="#">Flights &amp; Hotels</a><a class="px-space-md py-space-xs text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-colors" data-path="verified-reviews" href="#">Reviews</a></nav></div><div class="flex items-center gap-space-md"><a class="hidden md:inline-flex items-center justify-center font-label-md text-label-md px-space-md py-space-sm bg-primary-container text-on-primary rounded-lg hover:bg-inverse-surface hover:text-on-primary transition-all shadow-sm" data-path="track-booking-login" href="#">Track My Booking / Login</a><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-20 bg-surface min-h-[calc(100vh-80px)]"><div class="flex flex-col w-full">
+<!-- Interactive State Controller & Currency Script -->
+<script>
+    window.quoteState = {
+      currency: 'PKR',
+      rates: { PKR: 1, USD: 0.0036, SAR: 0.0135 },
+      symbols: { PKR: 'PKR ', USD: '$', SAR: 'SAR ' },
+      baseItems: {
+        flights: 585000,
+        makkah: 620000,
+        madinah: 480000,
+        transport: 145000,
+        visa: 190000,
+        services: 17000,
+        discount: 35000
+      },
+      adults: 2,
+      children: 1,
+      infants: 1
+    };
+
+    function updateCalculations() {
+      const cur = window.quoteState.currency;
+      const rate = window.quoteState.rates[cur];
+      const sym = window.quoteState.symbols[cur];
+
+      const formatVal = (num) => {
+        const converted = Math.round(num * rate);
+        return sym + converted.toLocaleString();
+      };
+
+      const items = window.quoteState.baseItems;
+      const subtotal = items.flights + items.makkah + items.madinah + items.transport + items.visa + items.services;
+      const total = subtotal - items.discount;
+      const totalPax = Math.max(1, window.quoteState.adults + window.quoteState.children);
+      const perPax = Math.round(total / totalPax);
+      const installment = Math.round(total / 3);
+
+      document.querySelectorAll('[data-val="subtotal"]').forEach(el => el.textContent = formatVal(subtotal));
+      document.querySelectorAll('[data-val="discount"]').forEach(el => el.textContent = '-' + formatVal(items.discount));
+      document.querySelectorAll('[data-val="total"]').forEach(el => el.textContent = formatVal(total));
+      document.querySelectorAll('[data-val="perpax"]').forEach(el => el.textContent = formatVal(perPax));
+      document.querySelectorAll('[data-val="installment"]').forEach(el => el.textContent = formatVal(installment));
+      document.querySelectorAll('[data-val="flights"]').forEach(el => el.textContent = formatVal(items.flights));
+      document.querySelectorAll('[data-val="makkah"]').forEach(el => el.textContent = formatVal(items.makkah));
+      document.querySelectorAll('[data-val="madinah"]').forEach(el => el.textContent = formatVal(items.madinah));
+      document.querySelectorAll('[data-val="transport"]').forEach(el => el.textContent = formatVal(items.transport));
+      document.querySelectorAll('[data-val="visa"]').forEach(el => el.textContent = formatVal(items.visa));
+      document.querySelectorAll('[data-val="services"]').forEach(el => el.textContent = formatVal(items.services));
+    }
+
+    function setCurrency(cur) {
+      window.quoteState.currency = cur;
+      document.querySelectorAll('.curr-btn').forEach(btn => {
+        if(btn.dataset.currency === cur) {
+          btn.classList.add('bg-primary-container', 'text-on-primary');
+          btn.classList.remove('bg-surface-container-low', 'text-on-surface-variant');
+        } else {
+          btn.classList.remove('bg-primary-container', 'text-on-primary');
+          btn.classList.add('bg-surface-container-low', 'text-on-surface-variant');
+        }
+      });
+      updateCalculations();
+    }
+
+    function adjustPax(type, delta) {
+      if (window.quoteState[type] + delta < 0) return;
+      if (type === 'adults' && window.quoteState.adults + delta < 1) return;
+      window.quoteState[type] += delta;
+      document.getElementById(`count-${type}`).textContent = window.quoteState[type];
+      
+      // Dynamic baseline recalculation mock
+      const paxWeight = window.quoteState.adults + (window.quoteState.children * 0.75);
+      window.quoteState.baseItems.flights = Math.round(195000 * paxWeight);
+      window.quoteState.baseItems.visa = Math.round(47500 * (window.quoteState.adults + window.quoteState.children + window.quoteState.infants));
+      updateCalculations();
+    }
+
+    function toggleAddon(box, cost) {
+      if(box.checked) {
+        window.quoteState.baseItems.services += cost;
+      } else {
+        window.quoteState.baseItems.services -= cost;
+      }
+      updateCalculations();
+    }
+  </script>
+<!-- Section 1: Hero Command Banner -->
+<section class="w-full bg-primary-container text-on-primary px-margin py-space-xl relative overflow-hidden">
+<!-- Ambient Instrument Grid Lines -->
+<div class="absolute inset-0 opacity-10 pointer-events-none">
+<svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern height="48" id="grid-pattern" patternunits="userSpaceOnUse" width="48">
+<path d="M 48 0 L 0 0 0 48" fill="none" stroke="currentColor" stroke-width="0.5"></path>
+</pattern>
+</defs>
+<rect fill="url(#grid-pattern)" height="100%" width="100%"></rect>
+</svg>
+</div>
+<div class="w-full relative z-10 flex flex-col gap-space-lg">
+<div class="flex flex-col md:flex-row items-start md:items-end justify-between gap-space-md">
+<div class="max-w-3xl">
+<div class="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-surface-container-lowest/10 text-on-tertiary-container text-label-sm font-label-sm uppercase tracking-wider mb-space-sm">
+<span class="material-symbols-outlined text-[14px]">architecture</span>
+            Ministry-Approved Pilgrim Engine v4.8
+          </div>
+<h1 class="font-display-lg text-display-lg font-bold text-on-primary tracking-tight">
+            Design Your Blessed Journey — Custom Umrah &amp; Hajj Package Builder
+          </h1>
+<p class="font-body-lg text-body-lg text-on-primary-container mt-space-xs">
+            Instant transparent quote with real-time rooming calculations, airline fares, and approved Saudi Ministry of Hajj &amp; Umrah package tiers.
+          </p>
+</div>
+<div class="flex flex-col items-start md:items-end gap-space-xs shrink-0">
+<span class="font-label-sm text-label-sm uppercase text-on-primary-container">Official Partner Status</span>
+<div class="flex items-center gap-space-xs bg-surface-container-lowest/10 px-space-md py-space-xs rounded-xl">
+<span class="material-symbols-outlined text-secondary-fixed text-[20px]">verified_user</span>
+<span class="font-data-mono-md text-data-mono-md text-on-primary font-bold">Nusuk Masar Provider #8012</span>
+</div>
+</div>
+</div>
+<!-- Trust Indicators Strip -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-gutter pt-space-md border-t-0 bg-surface-container-lowest/5 rounded-xl p-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-xl bg-surface-container-lowest/10 flex items-center justify-center text-on-tertiary-container shrink-0">
+<span class="material-symbols-outlined text-[20px]">forward_to_inbox</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-primary font-bold">Instant PDF Quote</span>
+<span class="font-body-sm text-body-sm text-on-primary-container">Direct via WhatsApp in 30s</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-xl bg-surface-container-lowest/10 flex items-center justify-center text-on-tertiary-container shrink-0">
+<span class="material-symbols-outlined text-[20px]">format_image_left</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-primary font-bold">100% Guaranteed</span>
+<span class="font-body-sm text-body-sm text-on-primary-container">Ground Logistics &amp; MoFA Visa</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-xl bg-surface-container-lowest/10 flex items-center justify-center text-on-tertiary-container shrink-0">
+<span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-primary font-bold">3-Installment Plan</span>
+<span class="font-body-sm text-body-sm text-on-primary-container">0% Mark-up with AlamiaPay</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-xl bg-surface-container-lowest/10 flex items-center justify-center text-on-tertiary-container shrink-0">
+<span class="material-symbols-outlined text-[20px]">star_rate</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-primary font-bold">4.9 / 5.0 Rating</span>
+<span class="font-body-sm text-body-sm text-on-primary-container">1,840+ Pilgrims Documented</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 2: Two-Column Builder & Real-Time Calculation Workspace -->
+<section class="w-full px-margin py-space-xl">
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-spacious items-start">
+<!-- LEFT COLUMN: The Interactive Multi-Step Builder Form (8 Cols) -->
+<div class="xl:col-span-8 flex flex-col gap-space-xl">
+<!-- STEP 1: Journey Type & Travel Dates -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="w-7 h-7 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label-md text-label-md font-bold">1</span>
+<h2 class="font-headline-md text-headline-md font-bold text-on-surface">Journey Type &amp; Travel Dates</h2>
+</div>
+<span class="font-label-sm text-label-sm text-secondary bg-surface-container-low px-space-sm py-1 rounded">Logistics Group A</span>
+</div>
+<!-- Package Type Tab Selector -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-space-xs bg-surface-container-low p-space-xs rounded-xl">
+<button class="flex flex-col items-start p-space-sm rounded-lg bg-surface-container-lowest text-on-surface shadow-sm font-label-md text-label-md text-left transition-all" type="button">
+<span class="font-bold">Umrah VIP / Premium</span>
+<span class="font-body-sm text-body-sm text-secondary">5-Star Footsteps to Haram</span>
+</button>
+<button class="flex flex-col items-start p-space-sm rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-md text-left transition-all" type="button">
+<span class="font-bold">Economy Saver</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Quality Shuttle Logistics</span>
+</button>
+<button class="flex flex-col items-start p-space-sm rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-md text-left transition-all" type="button">
+<span class="font-bold">Ramadan 2025</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">First/Last Ashra Packages</span>
+</button>
+<button class="flex flex-col items-start p-space-sm rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-md text-left transition-all" type="button">
+<span class="font-bold">Hajj 2025</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Shifting / Non-Shifting</span>
+</button>
+</div>
+<!-- Departure City & Duration Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md pt-space-xs">
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Departure Gateway Port</label>
+<div class="relative">
+<select class="w-full bg-surface-container-low text-on-surface font-headline-sm text-headline-sm px-space-md py-space-sm rounded-lg focus:outline-none appearance-none cursor-pointer">
+<option selected="">Lahore Allama Iqbal (LHE)</option>
+<option>Islamabad International (ISB)</option>
+<option>Karachi Jinnah (KHI)</option>
+<option>Peshawar Bacha Khan (PEW)</option>
+<option>Multan International (MUX)</option>
+<option>London Heathrow (LHR - UK Expats)</option>
+<option>Dubai International (DXB - GCC Desk)</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-3 text-secondary pointer-events-none text-[20px]">flight_takeoff</span>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Itinerary Duration</label>
+<div class="relative">
+<select class="w-full bg-surface-container-low text-on-surface font-headline-sm text-headline-sm px-space-md py-space-sm rounded-lg focus:outline-none appearance-none cursor-pointer">
+<option selected="">14 Nights (6N Makkah + 5N Madinah + 3N Istanbul)</option>
+<option>10 Nights (5N Makkah + 5N Madinah Classic)</option>
+<option>15 Nights (8N Makkah + 7N Madinah Leisure)</option>
+<option>21 Nights (Full Month Extended Devotion)</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-3 text-secondary pointer-events-none text-[20px]">date_range</span>
+</div>
+</div>
+</div>
+<!-- Departure Date Range -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Expected Departure Window</label>
+<input class="w-full bg-surface-container-low text-on-surface font-data-mono-md text-data-mono-md px-space-md py-space-sm rounded-lg focus:outline-none cursor-pointer" type="date" value="2025-04-12"/>
+</div>
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Expected Return Date</label>
+<input class="w-full bg-surface-container-low text-on-surface font-data-mono-md text-data-mono-md px-space-md py-space-sm rounded-lg focus:outline-none cursor-pointer" type="date" value="2025-04-26"/>
+</div>
+</div>
+<!-- Travel Party Steppers -->
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Pilgrim Headcount &amp; Room Allocations</span>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md bg-surface-container-low p-space-md rounded-xl">
+<!-- Adults -->
+<div class="flex items-center justify-between bg-surface-container-lowest p-space-sm rounded-lg">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Adults</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Age 12+ (Full Bed)</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-on-surface hover:bg-surface-container font-bold text-base" onclick="adjustPax('adults', -1)" type="button">-</button>
+<span class="font-data-mono-md text-data-mono-md font-bold px-2" id="count-adults">2</span>
+<button class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-on-surface hover:bg-surface-container font-bold text-base" onclick="adjustPax('adults', 1)" type="button">+</button>
+</div>
+</div>
+<!-- Children -->
+<div class="flex items-center justify-between bg-surface-container-lowest p-space-sm rounded-lg">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Children</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Age 2-11 (With Bed)</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-on-surface hover:bg-surface-container font-bold text-base" onclick="adjustPax('children', -1)" type="button">-</button>
+<span class="font-data-mono-md text-data-mono-md font-bold px-2" id="count-children">1</span>
+<button class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-on-surface hover:bg-surface-container font-bold text-base" onclick="adjustPax('children', 1)" type="button">+</button>
+</div>
+</div>
+<!-- Infants -->
+<div class="flex items-center justify-between bg-surface-container-lowest p-space-sm rounded-lg">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Infants</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Under 2 (Lap/Cot)</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-on-surface hover:bg-surface-container font-bold text-base" onclick="adjustPax('infants', -1)" type="button">-</button>
+<span class="font-data-mono-md text-data-mono-md font-bold px-2" id="count-infants">1</span>
+<button class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-on-surface hover:bg-surface-container font-bold text-base" onclick="adjustPax('infants', 1)" type="button">+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- STEP 2: Flights & Airline Preference -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="w-7 h-7 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label-md text-label-md font-bold">2</span>
+<h2 class="font-headline-md text-headline-md font-bold text-on-surface">Flights &amp; Direct GDS Aviation Route</h2>
+</div>
+<span class="font-label-sm text-label-sm text-on-tertiary-container bg-surface-container-low px-space-sm py-1 rounded font-semibold">IATA Global BSP Linked</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- Carrier Selection -->
+<label class="flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container-high/40 cursor-pointer transition-all">
+<input checked="" class="mt-1 accent-primary-container cursor-pointer" name="airline-route" type="radio"/>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">PIA Direct Jet Service</span>
+<span class="bg-secondary text-on-secondary px-1.5 py-0.5 rounded text-label-sm font-label-sm font-bold">Non-Stop</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">LHE ⇄ JED (Boeing 777). 2x 23kg Baggage + 5L Zamzam quota sealed at baggage check.</p>
+<span class="font-data-mono-sm text-data-mono-sm text-secondary font-bold mt-2">Preferred Group Bulk Block</span>
+</div>
+</label>
+<label class="flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-all">
+<input class="mt-1 accent-primary-container cursor-pointer" name="airline-route" type="radio"/>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Saudia (SV) Scheduled</span>
+<span class="bg-surface-container-high text-on-surface px-1.5 py-0.5 rounded text-label-sm font-label-sm">Direct</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">LHE ⇄ MED / JED. Premium Saudi Hospitality with state onboard prayer areas.</p>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant mt-2">+PKR 45,000 / Person</span>
+</div>
+</label>
+<label class="flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-all">
+<input class="mt-1 accent-primary-container cursor-pointer" name="airline-route" type="radio"/>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Emirates via DXB</span>
+<span class="bg-surface-container-high text-on-surface px-1.5 py-0.5 rounded text-label-sm font-label-sm">Connecting</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Free 96hr Dubai Transit Stopover option with luxury widebody fleet.</p>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant mt-2">+PKR 75,000 / Person</span>
+</div>
+</label>
+<label class="flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-all">
+<input class="mt-1 accent-primary-container cursor-pointer" name="airline-route" type="radio"/>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Exclude Flights (Ground Only)</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">For overseas pilgrims holding points or booking private corporate charters.</p>
+<span class="font-data-mono-sm text-data-mono-sm text-error font-bold mt-2">-PKR 585,000 Total Credit</span>
+</div>
+</label>
+</div>
+<!-- Cabin Class Selection -->
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Flight Cabin Tier</span>
+<div class="grid grid-cols-3 gap-space-sm">
+<button class="py-space-sm px-space-md bg-primary-container text-on-primary rounded-lg font-label-md text-label-md font-bold text-center" type="button">
+                Economy Class (Included)
+              </button>
+<button class="py-space-sm px-space-md bg-surface-container-low text-on-surface-variant hover:text-on-surface rounded-lg font-label-md text-label-md font-semibold text-center" type="button">
+                Economy Plus (+PKR 35k/seat)
+              </button>
+<button class="py-space-sm px-space-md bg-surface-container-low text-on-surface-variant hover:text-on-surface rounded-lg font-label-md text-label-md font-semibold text-center" type="button">
+                Business Class (+PKR 180k/seat)
+              </button>
+</div>
+</div>
+</div>
+<!-- STEP 3: Makkah Accommodation & Proximity -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="w-7 h-7 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label-md text-label-md font-bold">3</span>
+<h2 class="font-headline-md text-headline-md font-bold text-on-surface">Makkah Al-Mukarramah Sanctum Stay (6 Nights)</h2>
+</div>
+<span class="font-label-sm text-label-sm text-secondary bg-surface-container-low px-space-sm py-1 rounded">Haram Zone 0m</span>
+</div>
+<!-- Proximity Filter Pills -->
+<div class="flex flex-wrap gap-space-xs">
+<span class="px-space-md py-1 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm font-bold">Courtyard Zero-Distance (5-Star VIP)</span>
+<span class="px-space-md py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">Clock Tower Complex</span>
+<span class="px-space-md py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">Ajyad Walkable (350m)</span>
+<span class="px-space-md py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">Ibrahim Khalil Shuttle</span>
+</div>
+<!-- Hotel Presentation Card -->
+<div class="bg-surface-container-low rounded-xl overflow-hidden p-space-md flex flex-col md:flex-row gap-space-md items-center">
+<div class="w-full md:w-56 h-40 rounded-lg overflow-hidden shrink-0 relative">
+<img class="w-full h-full object-cover" data-alt="Grand luxury executive suite in Swissotel Al Maqam Makkah overlooking the Holy Kaaba and Haram courtyard, soft dawn light streaming through panoramic glass windows, elegant Islamic geometric accents, modern five star hospitality in deep charcoal and warm gold." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAaWvKWj2pApGEZ2nROBoHNy_c2WdNKsCTKNxxpbN96zeA9x4xrFHG6hy1rcmNUR6qXycUTu0gY4zdhw1bWBGTBgMvvB0cCT4Z_1BtBnM5En6f4K9YRxJ6W3i9yN_aopeuRkooCCb9C75CdELD7YjavH_dhFbkBCVFRFobtYQmpZPmBxTLcJqtwlBLfnHt49kt9l3cPdHCbD74o_yr6YI-XYRIZlEQneSDOioGfoRIftvGmZOxN5Cm5"/>
+<span class="absolute top-2 left-2 bg-primary-container/90 text-on-primary font-label-sm text-label-sm px-2 py-0.5 rounded backdrop-blur">Featured Luxury</span>
+</div>
+<div class="flex flex-col w-full gap-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Swissôtel Al Maqam Makkah</h3>
+<div class="flex text-on-tertiary-container">
+<span class="material-symbols-outlined text-[16px]">star</span>
+<span class="material-symbols-outlined text-[16px]">star</span>
+<span class="material-symbols-outlined text-[16px]">star</span>
+<span class="material-symbols-outlined text-[16px]">star</span>
+<span class="material-symbols-outlined text-[16px]">star</span>
+</div>
+</div>
+<span class="font-data-mono-sm text-data-mono-sm font-bold text-secondary">0m to Courtyard</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Direct indoor escalators to the King Abdulaziz Gate courtyard. Soundproofed prayer audio piped into every suite.</p>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm pt-space-xs">
+<div>
+<label class="font-label-sm text-label-sm text-on-surface-variant block mb-1">Room Setup &amp; Panorama</label>
+<select class="w-full bg-surface-container-lowest text-on-surface font-label-md text-label-md p-2 rounded focus:outline-none">
+<option selected="">Executive Quad Suite (Kaaba Direct View)</option>
+<option>Haram Courtyard View (Quad Sharing)</option>
+<option>Deluxe City View (Double/Twin)</option>
+<option>Presidential 2-Bedroom Haram Suite</option>
+</select>
+</div>
+<div>
+<label class="font-label-sm text-label-sm text-on-surface-variant block mb-1">Board &amp; Gastronomy</label>
+<select class="w-full bg-surface-container-lowest text-on-surface font-label-md text-label-md p-2 rounded focus:outline-none">
+<option selected="">Al Diwan Royal Buffet Breakfast Included</option>
+<option>Half Board (Suhoor + Iftar Buffet)</option>
+<option>Full Board VIP Banquet Package</option>
+<option>Room Only (-PKR 30,000)</option>
+</select>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- STEP 4: Madinah Accommodation -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="w-7 h-7 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label-md text-label-md font-bold">4</span>
+<h2 class="font-headline-md text-headline-md font-bold text-on-surface">Madinah Al-Munawwarah Stay (5 Nights)</h2>
+</div>
+<span class="font-label-sm text-label-sm text-secondary bg-surface-container-low px-space-sm py-1 rounded">Women &amp; Men Courtyard Access</span>
+</div>
+<!-- Hotel Presentation Card -->
+<div class="bg-surface-container-low rounded-xl overflow-hidden p-space-md flex flex-col md:flex-row gap-space-md items-center">
+<div class="w-full md:w-56 h-40 rounded-lg overflow-hidden shrink-0 relative">
+<img class="w-full h-full object-cover" data-alt="Refined hotel suite interior at The Oberoi Madinah showcasing views of the Prophet's Mosque green dome, luxurious bespoke dark wood finishes, marble bath, ambient evening lamp illumination, prestigious five star pilgrim standard." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDGoCPnitIcqBoOkIbZI7m29OjkGjaF6pMTeR8avrAavxQRA2ZEb5R20uzZ3JKtz-C9h1UzHgEAw6_D1OEVlIO_KqpHb5LFdsWM7o91Z3UWrkyAf1GCsbD_CWV9_h0ajSdhMDNkzZV9gydDZKw4iaUAzHdZVoBA2nzrQgkbQbcf50jS53rBB_0EJpprmVuAdOLd8YgDqaaxmoqfmjD5Y68IflZ9tqJ85oRUas8DWdfLlOjVJBB8sJEf"/>
+<span class="absolute top-2 left-2 bg-primary-container/90 text-on-primary font-label-sm text-label-sm px-2 py-0.5 rounded backdrop-blur">Gate 25 Direct</span>
+</div>
+<div class="flex flex-col w-full gap-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">The Oberoi Madinah</h3>
+<div class="flex text-on-tertiary-container">
+<span class="material-symbols-outlined text-[16px]">star</span>
+<span class="material-symbols-outlined text-[16px]">star</span>
+<span class="material-symbols-outlined text-[16px]">star</span>
+<span class="material-symbols-outlined text-[16px]">star</span>
+<span class="material-symbols-outlined text-[16px]">star</span>
+</div>
+</div>
+<span class="font-data-mono-sm text-data-mono-sm font-bold text-secondary">Steps to Rawdah &amp; Baqi</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Direct access to the Ladies' Entrance (Gate 25) and General Courtyard. Legendary 24hr Oberoi butler service.</p>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm pt-space-xs">
+<div>
+<label class="font-label-sm text-label-sm text-on-surface-variant block mb-1">Room Setup</label>
+<select class="w-full bg-surface-container-lowest text-on-surface font-label-md text-label-md p-2 rounded focus:outline-none">
+<option selected="">Executive Quad Suite (Haram Courtyard Proximate)</option>
+<option>Junior Suite Prophet's Courtyard View</option>
+<option>Deluxe City Twin / Double</option>
+</select>
+</div>
+<div>
+<label class="font-label-sm text-label-sm text-on-surface-variant block mb-1">Board</label>
+<select class="w-full bg-surface-container-lowest text-on-surface font-label-md text-label-md p-2 rounded focus:outline-none">
+<option selected="">Daily International Breakfast Buffet Included</option>
+<option>Full Board Royal Arabic Cuisine</option>
+<option>Room Only</option>
+</select>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- STEP 5: Ground Logistics & Private VIP Transfers -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="w-7 h-7 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label-md text-label-md font-bold">5</span>
+<h2 class="font-headline-md text-headline-md font-bold text-on-surface">Ground Fleet &amp; Haramain Bullet Train</h2>
+</div>
+<span class="font-label-sm text-label-sm text-secondary bg-surface-container-low px-space-sm py-1 rounded">Chauffeur Monitored</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<div class="p-space-md rounded-xl bg-surface-container-high/40 flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="material-symbols-outlined text-secondary text-[24px]">directions_car</span>
+<span class="font-label-sm text-label-sm text-on-tertiary-container font-bold">Included</span>
+</div>
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">VIP GMC Yukon XL</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Private airport reception from Jeddah to Swissôtel Makkah with luggage porterage handling.</p>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-high/40 flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="material-symbols-outlined text-secondary text-[24px]">train</span>
+<span class="font-label-sm text-label-sm text-on-tertiary-container font-bold">Included</span>
+</div>
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Haramain Business Class</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">High-speed bullet train transfer (Makkah → Madinah) in 2 hours 15 mins. Quiet zone reserved seating.</p>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-high/40 flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="material-symbols-outlined text-secondary text-[24px]">explore</span>
+<span class="font-label-sm text-label-sm text-on-tertiary-container font-bold">Included</span>
+</div>
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Private Ziyarat Excursions</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Makkah (Cave Hira, Thawr, Mina) and Madinah (Masjid Quba, Mount Uhud, Seven Mosques) in air-conditioned comfort.</p>
+</div>
+</div>
+</div>
+<!-- STEP 6: Visas, Insurance & Value-Added Services -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="w-7 h-7 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label-md text-label-md font-bold">6</span>
+<h2 class="font-headline-md text-headline-md font-bold text-on-surface">Visas, Health Takaful &amp; Value-Added Services</h2>
+</div>
+<span class="font-label-sm text-label-sm text-on-tertiary-container bg-surface-container-low px-space-sm py-1 rounded font-semibold">100% MoFA Compliant</span>
+</div>
+<div class="space-y-space-sm">
+<label class="flex items-start justify-between p-space-md bg-surface-container-low rounded-xl cursor-pointer">
+<div class="flex items-start gap-space-sm">
+<input checked="" class="mt-1 accent-primary-container cursor-not-allowed" disabled="" type="checkbox"/>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Saudi Tourist / Umrah eVisa with Takaful Cashless Medical Coverage</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Full emergency health insurance valid across all KSA public &amp; private hospitals up to SAR 100,000.</p>
+</div>
+</div>
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface">Included</span>
+</label>
+<label class="flex items-start justify-between p-space-md bg-surface-container-low rounded-xl cursor-pointer hover:bg-surface-container transition-colors">
+<div class="flex items-start gap-space-sm">
+<input checked="" class="mt-1 accent-primary-container cursor-pointer" onchange="toggleAddon(this, 17000)" type="checkbox"/>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Saudi 5G Unlimited eSIMs + VIP Meet &amp; Assist At Arrival</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">STC / Mobily 25GB fast data per adult + dedicated tarmac greeting officer before immigration.</p>
+</div>
+</div>
+<span class="font-data-mono-md text-data-mono-md font-bold text-secondary">+PKR 17,000</span>
+</label>
+<label class="flex items-start justify-between p-space-md bg-surface-container-low rounded-xl cursor-pointer">
+<div class="flex items-start gap-space-sm">
+<input checked="" class="mt-1 accent-primary-container cursor-not-allowed" disabled="" type="checkbox"/>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Dedicated Alamia Scholar / Mutawwif Umrah Guide</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Personal guidance for Tawaf, Sai, and Rawdah booking appointment assistance via Nusuk Masar.</p>
+</div>
+</div>
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-tertiary-container">Complimentary</span>
+</label>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: Dynamic Floating Sticky Price Breakdown & Action Terminal (4 Cols) -->
+<div class="xl:col-span-4 xl:sticky xl:top-24 flex flex-col gap-space-md">
+<div class="bg-surface-container-lowest rounded-xl shadow-md overflow-hidden">
+<!-- Investment Header & Live Currency Selector -->
+<div class="bg-primary-container text-on-primary p-space-md">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-primary-container">Itinerary Assessment</span>
+<div class="flex items-center gap-1 bg-surface-container-lowest/10 p-0.5 rounded-lg">
+<button class="curr-btn px-2 py-0.5 rounded text-label-sm font-label-sm font-bold bg-primary-container text-on-primary transition-all" data-currency="PKR" onclick="setCurrency('PKR')" type="button">PKR</button>
+<button class="curr-btn px-2 py-0.5 rounded text-label-sm font-label-sm font-bold bg-surface-container-low text-on-surface-variant hover:text-on-surface transition-all" data-currency="USD" onclick="setCurrency('USD')" type="button">USD</button>
+<button class="curr-btn px-2 py-0.5 rounded text-label-sm font-label-sm font-bold bg-surface-container-low text-on-surface-variant hover:text-on-surface transition-all" data-currency="SAR" onclick="setCurrency('SAR')" type="button">SAR</button>
+</div>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-lg text-headline-lg font-bold text-on-primary">Estimated Journey Investment</span>
+<span class="font-body-sm text-body-sm text-on-primary-container">Real-time GDS fares &amp; luxury hotel direct contracts</span>
+</div>
+</div>
+<!-- Itemized Line Items -->
+<div class="p-space-md flex flex-col gap-space-sm border-t-0">
+<div class="flex items-center justify-between text-body-sm font-body-sm py-1 border-b border-surface-container">
+<span class="text-on-surface-variant">PIA Flights (2 Adults + 1 Child)</span>
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface" data-val="flights">PKR 585,000</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm py-1 border-b border-surface-container">
+<span class="text-on-surface-variant">Swissôtel Al Maqam (6N Exec Quad)</span>
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface" data-val="makkah">PKR 620,000</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm py-1 border-b border-surface-container">
+<span class="text-on-surface-variant">The Oberoi Madinah (5N Exec Quad)</span>
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface" data-val="madinah">PKR 480,000</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm py-1 border-b border-surface-container">
+<span class="text-on-surface-variant">GMC VIP + Bullet Train Business</span>
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface" data-val="transport">PKR 145,000</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm py-1 border-b border-surface-container">
+<span class="text-on-surface-variant">Saudi Umrah Visas &amp; Takaful (4 Pax)</span>
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface" data-val="visa">PKR 190,000</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm py-1 border-b border-surface-container">
+<span class="text-on-surface-variant">5G eSIMs &amp; Tarmac Meet &amp; Assist</span>
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface" data-val="services">PKR 17,000</span>
+</div>
+<!-- Promo Code Input -->
+<div class="pt-space-xs">
+<div class="flex items-center bg-surface-container-low rounded-lg p-1">
+<input class="w-full bg-transparent px-space-sm font-data-mono-sm text-data-mono-sm text-on-surface font-bold uppercase focus:outline-none" type="text" value="BARAKAH2025"/>
+<span class="px-space-sm py-1 rounded bg-secondary text-on-secondary font-label-sm text-label-sm font-bold">APPLIED</span>
+</div>
+<div class="flex items-center justify-between mt-1 text-on-tertiary-container font-label-sm text-label-sm font-semibold">
+<span>Family Pilgrimage Subsidy</span>
+<span data-val="discount">-PKR 35,000</span>
+</div>
+</div>
+<!-- Grand Totals Container -->
+<div class="bg-surface-container-low p-space-md rounded-xl mt-space-xs flex flex-col gap-space-xs">
+<div class="flex items-baseline justify-between">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Total Package Rate</span>
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface" data-val="total">PKR 2,002,000</span>
+</div>
+<div class="flex items-center justify-between font-label-md text-label-md text-secondary">
+<span>Per Pilgrim Average (x4)</span>
+<span class="font-bold text-on-surface" data-val="perpax">PKR 500,500</span>
+</div>
+<div class="flex items-center gap-space-xs pt-1 border-t border-surface-variant font-label-sm text-label-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-on-tertiary-container">splitscreen</span>
+<span>Or 3 installments of <strong class="text-on-surface" data-val="installment">PKR 667,333</strong> with 0% markup</span>
+</div>
+</div>
+<!-- Primary CTAs -->
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<button class="w-full py-space-md bg-primary-container text-on-primary rounded-lg font-headline-sm text-headline-sm font-bold flex items-center justify-center gap-space-xs hover:bg-inverse-surface transition-all shadow-sm" type="button">
+<span>Lock This Quote &amp; Request Booking</span>
+<span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+<button class="w-full py-space-sm bg-surface-container-high text-on-surface rounded-lg font-label-md text-label-md font-semibold flex items-center justify-center gap-space-xs hover:bg-surface-variant transition-all" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-tertiary-container">chat</span>
+<span>Send Itemized Quotation to WhatsApp</span>
+</button>
+<button class="w-full py-space-xs text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm flex items-center justify-center gap-1 transition-all" type="button">
+<span class="material-symbols-outlined text-[15px]">picture_as_pdf</span>
+<span>Download Official PDF Proposal</span>
+</button>
+</div>
+<!-- Dedicated Consultant Direct Card -->
+<div class="mt-space-xs bg-surface-container-low p-space-sm rounded-xl flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-bold text-sm shrink-0">
+                MZ
+              </div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Dedicated Executive Pilgrim Counselor</span>
+<span class="font-label-md text-label-md font-bold text-on-surface">Maulana Zubair Tariq</span>
+<span class="font-data-mono-sm text-data-mono-sm text-secondary font-bold">+92 42 3578 9000 (Ext 401)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Real-Time Transparency Micro-Widget -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center gap-space-md">
+<div class="w-8 h-8 rounded-full bg-surface-container-low flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-[20px]">lock_clock</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm font-semibold text-on-surface">Rate Lock Safeguard</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Airline fare inventory and hotel allocations held for 48 hours upon submission.</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 3: Trust, Social Proof & Regulatory Assurance Strip -->
+<section class="w-full bg-surface-container-low px-margin py-space-xl">
+<div class="flex flex-col gap-space-lg">
+<div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-space-sm">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">Uncompromising Pilgrim Care</span>
+<h2 class="font-headline-lg text-headline-lg font-bold text-on-surface">Voices from the Sacred Precincts</h2>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface">4.92 Average Pilgrim Score</span>
+<div class="flex text-on-tertiary-container">
+<span class="material-symbols-outlined text-[18px]">star</span>
+<span class="material-symbols-outlined text-[18px]">star</span>
+<span class="material-symbols-outlined text-[18px]">star</span>
+<span class="material-symbols-outlined text-[18px]">star</span>
+<span class="material-symbols-outlined text-[18px]">star</span>
+</div>
+</div>
+</div>
+<!-- Testimonial Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs text-on-tertiary-container mb-1">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+<span class="font-label-sm text-label-sm font-bold uppercase">Verified Umrah Pilgrim (Oct 2024)</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface italic">
+              "The custom builder gave us an exact price down to the single rupee with no surprise fees at Jeddah. Swissôtel Clock Tower access made it seamless for my elderly parents."
+            </p>
+</div>
+<div class="pt-space-md flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Ch. Muhammad Aslam</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Defense Phase V, Lahore</span>
+</div>
+<span class="font-data-mono-sm text-data-mono-sm text-secondary bg-surface-container-low px-2 py-1 rounded font-semibold">VIP Quad</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs text-on-tertiary-container mb-1">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+<span class="font-label-sm text-label-sm font-bold uppercase">Verified Family Group (Dec 2024)</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface italic">
+              "Alamia Travels organized our Haramain bullet train tickets and GMC chauffeurs without a glitch. Receiving the complete PDF invoice straight to WhatsApp in seconds was reassuring."
+            </p>
+</div>
+<div class="pt-space-md flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Dr. Ayesha Siddiqui</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Islamabad F-7/2</span>
+</div>
+<span class="font-data-mono-sm text-data-mono-sm text-secondary bg-surface-container-low px-2 py-1 rounded font-semibold">Family of 6</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs text-on-tertiary-container mb-1">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+<span class="font-label-sm text-label-sm font-bold uppercase">Corporate Group (Nov 2024)</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface italic">
+              "Having the scholar accompaniment and automated Nusuk Rawdah permit synchronization saved our team endless logistical friction. AlamiaSoft technology sets the standard."
+            </p>
+</div>
+<div class="pt-space-md flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Engr. Tariq Masood</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Gulshan-e-Iqbal, Karachi</span>
+</div>
+<span class="font-data-mono-sm text-data-mono-sm text-secondary bg-surface-container-low px-2 py-1 rounded font-semibold">Executive Umrah</span>
+</div>
+</div>
+</div>
+<!-- Regulatory Seal Footer Bar -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex flex-wrap items-center gap-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[22px]">assured_workload</span>
+<span class="font-label-md text-label-md text-on-surface">Ministry of Religious Affairs Pakistan Reg #2104</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[22px]">flight</span>
+<span class="font-label-md text-label-md text-on-surface">IATA Numeric Code #27-3 1092</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[22px]">health_and_safety</span>
+<span class="font-label-md text-label-md text-on-surface">Saudi MoFA Cashless Medical Takaful Assured</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm font-label-sm text-label-sm">
+<a class="text-secondary hover:underline" href="#">Full Pricing Policy</a>
+<span>•</span>
+<a class="text-secondary hover:underline" href="#">Nusuk Masar Terms</a>
+<span>•</span>
+<a class="text-secondary hover:underline" href="#">Cancellation Guarantees</a>
+</div>
+</div>
+</div>
+</section>
+</div></main><footer class="w-full bg-surface-container-lowest text-on-surface shadow-[0_-1px_10px_rgba(11,25,44,0.03)]"><div class="w-full px-margin py-space-xl"><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-spacious mb-space-xl"><div><div class="flex items-center gap-space-sm mb-space-md"><div class="w-8 h-8 rounded-xl bg-primary-container flex items-center justify-center text-on-primary font-headline-sm font-bold">A</div><span class="font-headline-sm text-headline-sm font-bold text-on-surface">ALAMIA TRAVELS</span></div><p class="font-body-md text-body-md text-on-surface-variant mb-space-md">Enterprise pilgrim logistical management, GDS flight integrations, and bespoke luxury hospitality. Powering seamless journeys since 2004 under AlamiaSoft.</p><div class="flex flex-wrap gap-space-xs font-label-sm text-label-sm"><span class="px-space-sm py-1 rounded bg-surface-container-low text-secondary font-semibold">IATA #27-3 1092</span><span class="px-space-sm py-1 rounded bg-surface-container-low text-secondary font-semibold">DTS #LHR-4912</span><span class="px-space-sm py-1 rounded bg-surface-container-low text-secondary font-semibold">Munazzam #8012</span></div></div><div><span class="font-headline-sm text-headline-sm font-semibold text-on-surface block mb-space-md">Branch Presence</span><ul class="space-y-space-sm font-body-sm text-body-sm text-on-surface-variant"><li class="flex flex-col"><span class="font-semibold text-on-surface">Lahore Flagship</span><span>Al-Latif Center, Main Boulevard, Gulberg III</span><span class="font-data-mono-sm text-data-mono-sm text-secondary">+92 42 3578 9000</span></li><li class="flex flex-col"><span class="font-semibold text-on-surface">Islamabad Corporate</span><span>Executive Heights, Blue Area, Sector F-6</span><span class="font-data-mono-sm text-data-mono-sm text-secondary">+92 51 289 4401</span></li><li class="flex flex-col"><span class="font-semibold text-on-surface">Jeddah Liaison</span><span>Al-Madinah Road, Al-Sharafeyah District</span><span class="font-data-mono-sm text-data-mono-sm text-secondary">+966 12 650 8820</span></li></ul></div><div><span class="font-headline-sm text-headline-sm font-semibold text-on-surface block mb-space-md">Pilgrim Portals</span><nav class="flex flex-col space-y-space-xs font-label-md text-label-md" data-active-classes="bg-surface-container text-on-surface font-bold rounded-lg"><a class="text-on-surface-variant hover:text-on-surface py-1 transition-colors" data-path="umrah-packages" href="#">Executive Umrah Packages</a><a class="text-on-surface-variant hover:text-on-surface py-1 transition-colors" data-path="hajj-2025" href="#">Hajj 2025 Registrations</a><a class="text-on-surface-variant hover:text-on-surface py-1 transition-colors" data-path="visa-services" href="#">KSA Visa Status &amp; Insurance</a><a aria-current="page" class="py-1 transition-colors bg-surface-container text-on-surface font-bold rounded-lg" data-path="quotation-builder" href="#">Custom Itinerary Cost Calculator</a><a class="text-on-surface-variant hover:text-on-surface py-1 transition-colors" data-path="track-booking-login" href="#">Corporate B2B Desk</a></nav></div><div><span class="font-headline-sm text-headline-sm font-semibold text-on-surface block mb-space-md">Accreditations &amp; Security</span><p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">Official authorized agency certified by the Saudi Ministry of Hajj and Umrah, compliant with Nusuk Enterprise and GDS BSP settlement.</p><div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-xs"><span class="font-label-md text-label-md text-on-surface font-semibold">24/7 Global Dispatch</span><span class="font-data-mono-md text-data-mono-md font-bold text-secondary">support@alamiatravels.com</span><span class="font-label-sm text-label-sm text-on-surface-variant">Nusuk Global B2B Qualified Provider</span></div></div></div><div class="pt-space-md flex flex-col md:flex-row items-center justify-between gap-space-md text-on-surface-variant font-label-sm text-label-sm"><p>© 2025 Alamia Travels (Pvt) Ltd. Powered by AlamiaSoft Enterprise Systems. All rights reserved.</p><div class="flex items-center gap-gutter"><a class="hover:text-on-surface transition-colors" data-path="terms-of-carriage" href="#">Terms of Carriage</a><a class="hover:text-on-surface transition-colors" data-path="privacy-policy" href="#">Pilgrim Data Privacy</a><a class="hover:text-on-surface transition-colors" data-path="cancellation-rules" href="#">Refund &amp; Cancellation Policy</a></div></div></div></footer></body></html>

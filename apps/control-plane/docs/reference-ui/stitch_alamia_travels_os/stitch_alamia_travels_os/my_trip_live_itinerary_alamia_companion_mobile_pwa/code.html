@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: 'class', theme: { extend: { colors: { 'tertiary-container': '#00201d', 'surface-tint': '#525f75', 'on-secondary-fixed-variant': '#29486d', 'secondary': '#426086', 'on-error-container': '#93000a', 'on-primary-container': '#77849c', 'secondary-container': '#b3d1fd', 'surface-container-lowest': '#ffffff', 'primary-fixed-dim': '#bac7e1', 'secondary-fixed-dim': '#aac9f4', 'inverse-on-surface': '#eaf1ff', 'on-secondary-fixed': '#001c38', 'on-error': '#ffffff', 'inverse-surface': '#213145', 'on-tertiary-container': '#0c9488', 'surface-container-low': '#eff4ff', 'on-primary-fixed': '#0e1c2f', 'tertiary-fixed': '#89f5e7', 'error': '#ba1a1a', 'outline': '#75777d', 'on-secondary': '#ffffff', 'on-tertiary-fixed-variant': '#005049', 'on-primary-fixed-variant': '#3a475c', 'on-background': '#0b1c30', 'surface': '#f8f9ff', 'on-tertiary-fixed': '#00201d', 'tertiary': '#000000', 'inverse-primary': '#bac7e1', 'on-secondary-container': '#3b5a7f', 'primary': '#000000', 'on-surface': '#0b1c30', 'surface-dim': '#cbdbf5', 'surface-container-high': '#dce9ff', 'tertiary-fixed-dim': '#6bd8cb', 'error-container': '#ffdad6', 'surface-container': '#e5eeff', 'primary-container': '#0e1c2f', 'on-surface-variant': '#44474c', 'primary-fixed': '#d6e3fe', 'surface-container-highest': '#d3e4fe', 'outline-variant': '#c5c6cd', 'on-primary': '#ffffff', 'surface-variant': '#d3e4fe', 'background': '#f8f9ff', 'surface-bright': '#f8f9ff', 'on-tertiary': '#ffffff', 'secondary-fixed': '#d3e4ff' }, borderRadius: { 'DEFAULT': '0.125rem', 'lg': '0.25rem', 'xl': '0.5rem', 'full': '0.75rem' }, spacing: { 'margin': '1.5rem', 'gutter-spacious': '1.5rem', 'space-lg': '1.25rem', 'space-xl': '2rem', 'margin-mobile': '0.75rem', 'space-xs': '0.25rem', 'space-sm': '0.5rem', 'gutter-compact': '0.5rem', 'space-md': '0.75rem', 'gutter': '1rem' }, fontFamily: { 'data-mono-md': ['Inter'], 'label-lg': ['Inter'], 'body-lg': ['Plus Jakarta Sans'], 'display-lg': ['Plus Jakarta Sans'], 'label-md': ['Inter'], 'headline-sm': ['Plus Jakarta Sans'], 'data-mono-sm': ['Inter'], 'headline-md': ['Plus Jakarta Sans'], 'headline-lg': ['Plus Jakarta Sans'], 'body-md': ['Plus Jakarta Sans'], 'body-sm': ['Plus Jakarta Sans'], 'label-sm': ['Inter'] }, fontSize: { 'data-mono-md': ['13px', { lineHeight: '18px', letterSpacing: '-0.01em', fontWeight: '500' }], 'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.01em', fontWeight: '600' }], 'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }], 'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '700' }], 'label-md': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '600' }], 'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.005em', fontWeight: '600' }], 'data-mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '600' }], 'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }], 'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.015em', fontWeight: '600' }], 'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }], 'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.005em', fontWeight: '400' }], 'label-sm': ['10px', { lineHeight: '12px', letterSpacing: '0.04em', fontWeight: '700' }] } } } };</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-20 px-margin-mobile flex flex-col justify-center gap-space-xs"><div class="flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-7 h-7 rounded-xl bg-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-primary-fixed text-[18px]">travel_explore</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface leading-tight tracking-tight">Alamia</span><span class="font-label-sm text-label-sm text-on-surface-variant -mt-0.5 uppercase tracking-wider">Companion OS</span></div></div><div class="flex items-center gap-space-xs"><button class="min-h-[44px] min-w-[44px] px-space-sm rounded-full bg-error-container text-on-error-container flex items-center justify-center gap-space-xs transition-opacity hover:opacity-90 active:scale-95" type="button"><span class="material-symbols-outlined text-[18px] text-error">sos</span><span class="font-label-md text-label-md uppercase text-error">SOS</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div><div class="flex items-center justify-between"><div class="inline-flex items-center gap-space-xs bg-surface-container px-space-sm py-0.5 rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container animate-pulse"></span><span class="font-label-sm text-label-sm text-on-surface-variant truncate max-w-[210px]">Umrah VIP + Istanbul 14D</span></div><span class="font-label-sm text-label-sm text-on-surface-variant">Itinerary</span></div></div></header><main class="flex flex-col relative w-full pt-20 pb-24 bg-surface min-h-screen"><div class="flex flex-col w-full px-margin-mobile gap-space-md pb-space-xl">
+<!-- Trip Overview Header Card -->
+<div class="relative w-full rounded-full bg-primary-container text-on-primary overflow-hidden shadow-lg p-space-md flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="inline-flex items-center gap-space-xs bg-surface-container/20 px-space-sm py-1 rounded-full backdrop-blur-md">
+<span class="w-2 h-2 rounded-full bg-tertiary-fixed animate-ping"></span>
+<span class="font-label-sm text-label-sm text-tertiary-fixed tracking-wide uppercase">Booking #ALT-2025-0482</span>
+</div>
+<div class="inline-flex items-center gap-1 bg-surface-container-lowest/10 px-space-sm py-0.5 rounded-full text-secondary-fixed">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="font-label-sm text-label-sm font-semibold">VIP Group</span>
+</div>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md text-surface-container-lowest tracking-tight">14-Day Executive Umrah &amp; Istanbul Experience</span>
+<span class="font-body-sm text-body-sm text-primary-fixed-dim mt-0.5">Confirmed • Departing in 16 Days (24 Nov 2025)</span>
+</div>
+<!-- Family Member Badges -->
+<div class="flex flex-col gap-1.5 pt-1">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-primary-container">Travel Party (4 Guests)</span>
+<div class="flex flex-wrap items-center gap-1.5">
+<div class="inline-flex items-center gap-1.5 bg-surface-container-lowest/10 px-2.5 py-1 rounded-full">
+<div class="w-5 h-5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center font-label-sm text-[10px]">AF</div>
+<span class="font-label-md text-label-md text-surface-container-lowest">Dr. Arshad</span>
+<span class="font-label-sm text-label-sm text-primary-fixed-dim">Lead</span>
+</div>
+<div class="inline-flex items-center gap-1.5 bg-surface-container-lowest/10 px-2.5 py-1 rounded-full">
+<div class="w-5 h-5 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-sm text-[10px]">NF</div>
+<span class="font-label-md text-label-md text-surface-container-lowest">Mrs. Naila</span>
+</div>
+<div class="inline-flex items-center gap-1.5 bg-surface-container-lowest/10 px-2.5 py-1 rounded-full">
+<div class="w-5 h-5 rounded-full bg-surface-container text-on-surface flex items-center justify-center font-label-sm text-[10px]">FF</div>
+<span class="font-label-md text-label-md text-surface-container-lowest">Fatima</span>
+</div>
+<div class="inline-flex items-center gap-1.5 bg-surface-container-lowest/10 px-2.5 py-1 rounded-full">
+<div class="w-5 h-5 rounded-full bg-surface-container text-on-surface flex items-center justify-center font-label-sm text-[10px]">BF</div>
+<span class="font-label-md text-label-md text-surface-container-lowest">Bilal</span>
+</div>
+</div>
+</div>
+<!-- Quick Action Horizontal Bar -->
+<div class="flex items-center gap-space-xs pt-space-xs overflow-x-auto pb-1 -mx-space-xs px-space-xs">
+<button class="inline-flex items-center gap-1.5 bg-surface-container-lowest text-primary-container px-3 py-1.5 rounded-full shadow-sm hover:bg-surface transition-all active:scale-95 shrink-0" type="button">
+<span class="material-symbols-outlined text-[16px]">account_balance_wallet</span>
+<span class="font-label-sm text-label-sm font-semibold">Add to Wallet</span>
+</button>
+<button class="inline-flex items-center gap-1.5 bg-surface-container/20 text-surface-container-lowest px-3 py-1.5 rounded-full hover:bg-surface-container/30 transition-all active:scale-95 shrink-0" type="button">
+<span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
+<span class="font-label-sm text-label-sm">PDF Dossier</span>
+</button>
+<a class="inline-flex items-center gap-1.5 bg-on-tertiary-container text-surface-container-lowest px-3 py-1.5 rounded-full hover:opacity-90 transition-all active:scale-95 shrink-0" href="https://wa.me/966500000000" target="_blank">
+<span class="material-symbols-outlined text-[16px]">chat</span>
+<span class="font-label-sm text-label-sm">WhatsApp Concierge</span>
+</a>
+</div>
+</div>
+<!-- Countdown & Flight Telemetry Card -->
+<div class="w-full bg-surface-container-lowest rounded-full shadow-sm p-space-md flex flex-col gap-space-md">
+<!-- Live Countdown Module -->
+<div class="flex items-center justify-between bg-surface-container-low p-space-sm rounded-xl">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[22px]">timer</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Flight Departure Countdown</span>
+<span class="font-label-md text-label-md text-on-surface">PK-759 Direct Non-Stop</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5" id="countdown-display">
+<div class="flex flex-col items-center bg-surface-container-lowest px-2 py-1 rounded-lg shadow-sm">
+<span class="font-headline-sm text-headline-sm text-primary leading-tight font-bold" id="cd-days">16</span>
+<span class="font-label-sm text-[9px] uppercase text-on-surface-variant">Days</span>
+</div>
+<span class="font-headline-sm text-on-surface-variant font-bold">:</span>
+<div class="flex flex-col items-center bg-surface-container-lowest px-2 py-1 rounded-lg shadow-sm">
+<span class="font-headline-sm text-headline-sm text-primary leading-tight font-bold" id="cd-hours">14</span>
+<span class="font-label-sm text-[9px] uppercase text-on-surface-variant">Hrs</span>
+</div>
+<span class="font-headline-sm text-on-surface-variant font-bold">:</span>
+<div class="flex flex-col items-center bg-surface-container-lowest px-2 py-1 rounded-lg shadow-sm">
+<span class="font-headline-sm text-headline-sm text-primary leading-tight font-bold" id="cd-mins">22</span>
+<span class="font-label-sm text-[9px] uppercase text-on-surface-variant">Min</span>
+</div>
+</div>
+</div>
+<!-- Flight Route Segment Graphic -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm uppercase tracking-wide bg-surface-container px-2 py-0.5 rounded text-secondary font-bold">PIA PK-759</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">PNR: <strong class="text-on-surface">PK-88291</strong></span>
+</div>
+<span class="inline-flex items-center gap-1 text-[11px] font-label-md text-on-tertiary-container bg-surface-container-low px-2 py-0.5 rounded-full">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span>
+          Economy Plus
+        </span>
+</div>
+<div class="flex items-center justify-between pt-1">
+<div class="flex flex-col">
+<span class="font-display-lg text-display-lg font-bold text-on-surface leading-none">LHE</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Lahore, Allama Iqbal</span>
+<span class="font-label-md text-label-md text-primary mt-0.5">08:30 PKT</span>
+</div>
+<div class="flex-1 flex flex-col items-center px-4">
+<span class="font-label-sm text-[10px] text-on-surface-variant mb-1">5h 25m Direct</span>
+<div class="w-full flex items-center justify-center relative">
+<div class="w-full h-0.5 bg-secondary-container"></div>
+<div class="absolute w-6 h-6 rounded-full bg-secondary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px] text-secondary transform rotate-90">flight</span>
+</div>
+</div>
+<span class="font-label-sm text-[10px] text-on-surface-variant mt-1">Terminal 1 • Gate B4</span>
+</div>
+<div class="flex flex-col items-end text-right">
+<span class="font-display-lg text-display-lg font-bold text-on-surface leading-none">JED</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Jeddah, King Abdulaziz</span>
+<span class="font-label-md text-label-md text-primary mt-0.5">11:55 AST</span>
+</div>
+</div>
+<!-- Flight Operational Sub-Grid -->
+<div class="grid grid-cols-2 gap-space-xs mt-space-xs pt-space-xs bg-surface rounded-xl p-space-sm">
+<div class="flex items-center gap-space-xs">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px] text-secondary">luggage</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Baggage Allowance</span>
+<span class="font-data-mono-md text-data-mono-md text-on-surface font-semibold truncate">2 × 23 kg / pax</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px] text-secondary">airline_seat_recline_extra</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Assigned Seats</span>
+<span class="font-data-mono-md text-data-mono-md text-on-surface font-semibold truncate">14A, 14B, 15A, 15B</span>
+</div>
+</div>
+<div class="col-span-2 flex items-center justify-between bg-surface-container-low px-2.5 py-1.5 rounded-lg mt-1">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-[16px]">notification_important</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Web Check-in Opening:</span>
+</div>
+<span class="font-label-md text-label-md text-secondary font-bold">23 Nov, 20:30 PKT</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Makkah Live Ambient Bar: Prayer Times & Weather -->
+<div class="w-full bg-gradient-to-r from-primary-container to-secondary rounded-full p-space-md text-on-primary shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-tertiary-fixed text-[20px]">wb_sunny</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-primary-fixed-dim">Holy City of Makkah</span>
+<span class="font-headline-sm text-headline-sm text-surface-container-lowest">31°C Clear • Sunny</span>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-label-sm text-label-sm text-tertiary-fixed font-bold uppercase tracking-wider">Next: Dhuhr</span>
+<span class="font-data-mono-md text-data-mono-md text-surface-container-lowest font-bold">in 01h 14m</span>
+</div>
+</div>
+<!-- Micro Prayer Strip -->
+<div class="grid grid-cols-5 gap-1 pt-1">
+<div class="flex flex-col items-center bg-surface-container-lowest/10 py-1.5 rounded-lg">
+<span class="font-label-sm text-[10px] text-primary-fixed-dim">Fajr</span>
+<span class="font-data-mono-sm text-data-mono-sm font-semibold text-surface-container-lowest">05:08</span>
+</div>
+<div class="flex flex-col items-center bg-tertiary-fixed text-on-tertiary-fixed py-1.5 rounded-lg shadow-sm">
+<span class="font-label-sm text-[10px] font-bold">Dhuhr</span>
+<span class="font-data-mono-sm text-data-mono-sm font-bold">12:06</span>
+</div>
+<div class="flex flex-col items-center bg-surface-container-lowest/10 py-1.5 rounded-lg">
+<span class="font-label-sm text-[10px] text-primary-fixed-dim">Asr</span>
+<span class="font-data-mono-sm text-data-mono-sm font-semibold text-surface-container-lowest">15:18</span>
+</div>
+<div class="flex flex-col items-center bg-surface-container-lowest/10 py-1.5 rounded-lg">
+<span class="font-label-sm text-[10px] text-primary-fixed-dim">Maghrib</span>
+<span class="font-data-mono-sm text-data-mono-sm font-semibold text-surface-container-lowest">17:40</span>
+</div>
+<div class="flex flex-col items-center bg-surface-container-lowest/10 py-1.5 rounded-lg">
+<span class="font-label-sm text-[10px] text-primary-fixed-dim">Isha</span>
+<span class="font-data-mono-sm text-data-mono-sm font-semibold text-surface-container-lowest">19:10</span>
+</div>
+</div>
+</div>
+<!-- Interactive Day-by-Day Timeline Stream -->
+<div class="flex flex-col gap-space-sm pt-space-xs">
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[22px]">calendar_month</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Curated Itinerary</h2>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Tap day for details</span>
+</div>
+<!-- Day 1 Card -->
+<div class="w-full bg-surface-container-lowest rounded-full shadow-sm p-space-md flex flex-col gap-space-sm relative overflow-hidden transition-all duration-200" id="itinerary-card-1">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-10 h-10 rounded-xl bg-primary-container text-surface-container-lowest flex flex-col items-center justify-center font-bold">
+<span class="font-label-sm text-[9px] uppercase tracking-wider text-primary-fixed">Day</span>
+<span class="font-headline-sm text-headline-sm leading-tight text-white">01</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-sm text-headline-sm text-on-surface">Arrival &amp; First Umrah</span>
+<span class="px-2 py-0.5 rounded-full text-[10px] font-label-sm bg-surface-container-high text-on-secondary-fixed-variant font-bold">Mon, 24 Nov</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Lahore → Jeddah → Makkah Al Mukarramah</span>
+</div>
+</div>
+<button class="w-8 h-8 rounded-full bg-surface-container-low flex items-center justify-center text-secondary toggle-details-btn" data-target="day1-details" type="button">
+<span class="material-symbols-outlined text-[18px]">expand_more</span>
+</button>
+</div>
+<!-- Preview Image -->
+<div class="w-full h-36 rounded-xl overflow-hidden relative shadow-inner">
+<img class="w-full h-full object-cover" data-alt="Breathtaking architectural view of the Kaaba and Masjid al-Haram at twilight with golden illuminated minarets and white marble courtyard filled with peaceful pilgrims, deep navy sky, cinematic atmospheric lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAcJ7yWQG1zgVpvUXi0Eiaoq6V-xSccWnCJkNY74ALmjHOoo3OUUKFBgqkM8p3FDAlrsyIOKfiLorsNGb_B17Pris9t1To2BB8e8U0jGKaV3JIvbHOaKWWUis18p9dNpYtCM9vrP-oCW_HJS_iB8-BjgXAZ6USkGqBpZuhoIl9qN3BBvkkWp9nGlrpZ30GUo7A0ZdltOySqewLhyNC64nVIunbu0A5poZaRMipjJqYZfjOkTHe7Xl3F"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary-container/80 via-transparent to-transparent flex items-end p-2.5">
+<span class="font-label-sm text-label-sm text-surface-container-lowest font-medium flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-tertiary-fixed">hotel_class</span>
+            Swissôtel Al Maqam • Kaaba View Suite
+          </span>
+</div>
+</div>
+<!-- Day 1 Step Items -->
+<div class="flex flex-col gap-2.5 pt-1" id="day1-details">
+<div class="flex items-start gap-space-xs">
+<div class="w-5 h-5 rounded-full bg-surface-container flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[13px] text-secondary">flight_land</span>
+</div>
+<div class="flex flex-col text-on-surface">
+<div class="flex items-center gap-2">
+<span class="font-label-md text-label-md text-primary font-bold">11:55 AST</span>
+<span class="font-label-sm text-label-sm text-on-surface">Touchdown JED King Abdulaziz Terminal</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Fast-track executive immigration escort waiting at Gate B.</span>
+</div>
+</div>
+<div class="flex items-start gap-space-xs">
+<div class="w-5 h-5 rounded-full bg-surface-container flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[13px] text-secondary">directions_car</span>
+</div>
+<div class="flex flex-col text-on-surface">
+<div class="flex items-center gap-2">
+<span class="font-label-md text-label-md text-primary font-bold">13:00 AST</span>
+<span class="font-label-sm text-label-sm text-on-surface">VIP GMC Yukon Transfer</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Chauffeured non-stop transport to Swissôtel Clock Tower (Chauffeur: Brother Tariq).</span>
+</div>
+</div>
+<div class="flex items-start gap-space-xs">
+<div class="w-5 h-5 rounded-full bg-surface-container flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[13px] text-secondary">mosque</span>
+</div>
+<div class="flex flex-col text-on-surface">
+<div class="flex items-center gap-2">
+<span class="font-label-md text-label-md text-on-tertiary-container font-bold">20:30 AST</span>
+<span class="font-label-sm text-label-sm text-on-surface">Guided Umrah Orientation &amp; Tawaf</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Group assembly in Clock Tower lobby with Maulana Hafiz Zubair.</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Day 2 Card -->
+<div class="w-full bg-surface-container-lowest rounded-full shadow-sm p-space-md flex flex-col gap-space-sm relative">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high text-on-surface flex flex-col items-center justify-center font-bold">
+<span class="font-label-sm text-[9px] uppercase tracking-wider text-secondary">Day</span>
+<span class="font-headline-sm text-headline-sm leading-tight">02</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-sm text-headline-sm text-on-surface">Ziyarat &amp; Jabal al-Nour</span>
+<span class="px-2 py-0.5 rounded-full text-[10px] font-label-sm bg-surface-container text-on-surface-variant">Tue, 25 Nov</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Masjid al-Haram • Cave of Hira Exploration</span>
+</div>
+</div>
+<button class="w-8 h-8 rounded-full bg-surface-container-low flex items-center justify-center text-secondary toggle-details-btn" data-target="day2-details" type="button">
+<span class="material-symbols-outlined text-[18px]">expand_more</span>
+</button>
+</div>
+<div class="flex flex-col gap-2 pt-1" id="day2-details">
+<div class="flex items-start gap-space-xs">
+<div class="w-5 h-5 rounded-full bg-surface-container flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[13px] text-secondary">lightbulb</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Fajr in Mataf • Rest &amp; Personal Duas</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Private buffet breakfast on 11th Floor Terrace.</span>
+</div>
+</div>
+<div class="flex items-start gap-space-xs">
+<div class="w-5 h-5 rounded-full bg-surface-container flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[13px] text-secondary">terrain</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">16:30 AST • Guided Tour to Jabal al-Nour</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Historical briefing at Cave Hira base station with scholarly audio guides.</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Day 6 Card: High-Speed Train to Madinah -->
+<div class="w-full bg-surface-container-lowest rounded-full shadow-sm p-space-md flex flex-col gap-space-sm relative">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high text-on-surface flex flex-col items-center justify-center font-bold">
+<span class="font-label-sm text-[9px] uppercase tracking-wider text-secondary">Day</span>
+<span class="font-headline-sm text-headline-sm leading-tight">06</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-sm text-headline-sm text-on-surface">Haramain Express to Madinah</span>
+<span class="px-2 py-0.5 rounded-full text-[10px] font-label-sm bg-surface-container text-on-surface-variant">Sat, 29 Nov</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">300 km/h Bullet Train • Oberoi Madinah Check-in</span>
+</div>
+</div>
+<div class="inline-flex items-center gap-1 bg-secondary-container px-2 py-0.5 rounded-full text-on-secondary-fixed-variant">
+<span class="material-symbols-outlined text-[14px]">train</span>
+<span class="font-label-sm text-label-sm font-semibold">Business Class</span>
+</div>
+</div>
+<div class="w-full h-32 rounded-xl overflow-hidden relative shadow-inner">
+<img class="w-full h-full object-cover" data-alt="Modern aerodynamic Haramain high-speed bullet train stationed along sleek futuristic desert railway platform under bright sun, high tech maritime blue aesthetics." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA7ZKLrABOYC0Mie8p9qZEtOh5VfWCrq2Zur7S0c1dy2mqsvJKn5jTqo9KvVOo9Uu2lR5Qq1GzfuGp5-a6fQcnRGGCvi1wqam51ME9s6f5nTCLtNQMBwyvE506RxW0qeiMNsxY9bIsSDkr3eVf8o4i7XqE4zSQbysed1rlFEhJHp4udl22VgA7lg1fm-0tMyMHH1A7df2VG5Z4RdE78pJRHV6Nvdrnn60oGWT657ekBdEkIDAHlP4OT"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary-container/80 via-transparent to-transparent flex items-end p-2.5">
+<span class="font-label-sm text-label-sm text-surface-container-lowest flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-tertiary-fixed">location_city</span>
+            The Oberoi Madinah • Direct access via Gate 25 (Women's section proximate)
+          </span>
+</div>
+</div>
+</div>
+<!-- Day 11 Card: Flight to Istanbul CVK Park Bosphorus -->
+<div class="w-full bg-surface-container-lowest rounded-full shadow-sm p-space-md flex flex-col gap-space-sm relative">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high text-on-surface flex flex-col items-center justify-center font-bold">
+<span class="font-label-sm text-[9px] uppercase tracking-wider text-secondary">Day</span>
+<span class="font-headline-sm text-headline-sm leading-tight">11</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-sm text-headline-sm text-on-surface">Flight to Istanbul, Türkiye</span>
+<span class="px-2 py-0.5 rounded-full text-[10px] font-label-sm bg-surface-container text-on-surface-variant">Wed, 03 Dec</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Turkish Airlines TK-711 • CVK Park Bosphorus</span>
+</div>
+</div>
+<div class="inline-flex items-center gap-1 bg-surface-container-high px-2 py-0.5 rounded-full text-secondary">
+<span class="material-symbols-outlined text-[14px]">flight_takeoff</span>
+<span class="font-label-sm text-label-sm font-semibold">MED → IST</span>
+</div>
+</div>
+<div class="flex items-center justify-between bg-surface-container-low p-2.5 rounded-xl">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Bosphorus Executive Suite</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Taksim Gümüssuyu</span>
+</div>
+<div class="flex items-center gap-1 text-on-tertiary-container font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+          Confirmed 3 Nights
+        </div>
+</div>
+</div>
+</div>
+<!-- Operational Concierge & Safety Ribbon -->
+<div class="w-full bg-surface-container-lowest rounded-full shadow-sm p-space-md flex flex-col gap-space-sm mt-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-9 h-9 rounded-full bg-secondary-container text-on-secondary-fixed-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">headset_mic</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">24/7 Dedicated Ops Desk</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Alamia Platinum Hajj &amp; Umrah Wing</span>
+</div>
+</div>
+<a class="min-h-[38px] px-3 bg-primary text-on-primary rounded-full font-label-md text-label-md flex items-center justify-center gap-1 hover:bg-secondary active:scale-95 transition-all" href="tel:+9668001244000">
+<span class="material-symbols-outlined text-[16px]">call</span>
+        Direct Line
+      </a>
+</div>
+<div class="flex items-center justify-between pt-1 border-t-0 bg-surface rounded-xl p-2.5">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-error text-[18px]">verified_user</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Travel Insurance: <strong class="text-on-surface">Takaful Premier Plus</strong></span>
+</div>
+<span class="font-data-mono-sm text-data-mono-sm text-secondary font-bold">Policy #TK-9938</span>
+</div>
+</div>
+</div>
+<script>
+  // Simple micro-interaction for collapsible itinerary toggles
+  document.querySelectorAll('.toggle-details-btn').forEach(button => {
+    button.addEventListener('click', () => {
+      const targetId = button.getAttribute('data-target');
+      const detailsEl = document.getElementById(targetId);
+      if (detailsEl) {
+        const isHidden = detailsEl.classList.contains('hidden');
+        if (isHidden) {
+          detailsEl.classList.remove('hidden');
+          button.querySelector('.material-symbols-outlined').textContent = 'expand_more';
+        } else {
+          detailsEl.classList.add('hidden');
+          button.querySelector('.material-symbols-outlined').textContent = 'expand_less';
+        }
+      }
+    });
+  });
+
+  // Highlight active tab in app shell nav dynamically if present
+  const tripLink = document.querySelector('nav a[data-path="itinerary"]');
+  if (tripLink) {
+    tripLink.classList.remove('text-on-surface-variant');
+    tripLink.classList.add('text-primary', 'font-semibold');
+  }
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/85 backdrop-blur-xl shadow-[0_-2px_10px_rgba(0,0,0,0.03)]" data-active-classes="text-on-surface font-semibold"><div class="flex justify-around items-center h-16 px-space-xs"><a aria-current="page" class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-1 py-1 transition-colors text-on-surface font-semibold" data-path="itinerary" href="#"><span class="material-symbols-outlined text-[20px]">route</span><span class="font-label-sm text-label-sm mt-0.5 text-center">Trip</span></a><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-1 py-1 text-on-surface-variant hover:text-on-surface transition-colors" data-path="visas-and-passports" href="#"><span class="material-symbols-outlined text-[20px]">badge</span><span class="font-label-sm text-label-sm mt-0.5 text-center">Visas</span></a><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-1 py-1 text-on-surface-variant hover:text-on-surface transition-colors" data-path="vouchers-and-hotels" href="#"><span class="material-symbols-outlined text-[20px]">hotel</span><span class="font-label-sm text-label-sm mt-0.5 text-center">Vouchers</span></a><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-1 py-1 text-on-surface-variant hover:text-on-surface transition-colors" data-path="copilot-support" href="#"><span class="material-symbols-outlined text-[20px]">support_agent</span><span class="font-label-sm text-label-sm mt-0.5 text-center">Copilot</span></a><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-1 py-1 text-on-surface-variant hover:text-on-surface transition-colors" data-path="client-profile" href="#"><span class="material-symbols-outlined text-[20px]">account_circle</span><span class="font-label-sm text-label-sm mt-0.5 text-center">Profile</span></a></div></nav></body></html>

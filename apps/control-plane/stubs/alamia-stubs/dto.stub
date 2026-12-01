@@ -1,0 +1,10 @@
+<?php
+
+namespace {{namespace}};
+
+final class {{class}}
+{
+    public function __construct(
+        // Public readonly properties
+    ) {}
+}

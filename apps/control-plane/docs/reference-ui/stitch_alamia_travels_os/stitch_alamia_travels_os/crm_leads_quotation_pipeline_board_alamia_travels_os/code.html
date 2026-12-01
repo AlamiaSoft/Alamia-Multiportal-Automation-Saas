@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-error-container":"#93000a","on-tertiary-fixed-variant":"#005049","on-error":"#ffffff","surface-tint":"#525f75","on-tertiary":"#ffffff","inverse-primary":"#bac7e1","outline":"#75777d","tertiary-container":"#00201d","surface-container-low":"#eff4ff","secondary-fixed":"#d3e4ff","secondary":"#426086","surface-container-high":"#dce9ff","surface-container-highest":"#d3e4fe","on-tertiary-fixed":"#00201d","error":"#ba1a1a","primary-fixed-dim":"#bac7e1","on-secondary-fixed-variant":"#29486d","surface-bright":"#f8f9ff","primary-container":"#0e1c2f","surface-variant":"#d3e4fe","inverse-surface":"#213145","tertiary-fixed-dim":"#6bd8cb","on-secondary-container":"#3b5a7f","primary":"#000000","tertiary":"#000000","on-primary":"#ffffff","secondary-fixed-dim":"#aac9f4","primary-fixed":"#d6e3fe","background":"#f8f9ff","on-primary-fixed":"#0e1c2f","surface":"#f8f9ff","inverse-on-surface":"#eaf1ff","on-secondary-fixed":"#001c38","on-secondary":"#ffffff","surface-dim":"#cbdbf5","error-container":"#ffdad6","on-primary-fixed-variant":"#3a475c","on-tertiary-container":"#0c9488","secondary-container":"#b3d1fd","on-primary-container":"#77849c","surface-container":"#e5eeff","on-surface-variant":"#44474c","on-surface":"#0b1c30","surface-container-lowest":"#ffffff","outline-variant":"#c5c6cd","tertiary-fixed":"#89f5e7","on-background":"#0b1c30"},borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},spacing:{"space-xl":"2rem","space-sm":"0.5rem","space-lg":"1.25rem","gutter-compact":"0.5rem","space-xs":"0.25rem","margin":"1.5rem","space-md":"0.75rem","gutter":"1rem","gutter-spacious":"1.5rem","margin-mobile":"0.75rem"},fontFamily:{"label-md":["Inter"],"headline-md":["Plus Jakarta Sans"],"label-lg":["Inter"],"headline-sm":["Plus Jakarta Sans"],"data-mono-md":["Inter"],"data-mono-sm":["Inter"],"label-sm":["Inter"],"body-sm":["Plus Jakarta Sans"],"display-lg":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"]},fontSize:{"label-md":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"600"}],"headline-md":["20px",{"lineHeight":"28px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-lg":["13px",{"lineHeight":"18px","letterSpacing":"0.01em","fontWeight":"600"}],"headline-sm":["16px",{"lineHeight":"24px","letterSpacing":"-0.005em","fontWeight":"600"}],"data-mono-md":["13px",{"lineHeight":"18px","letterSpacing":"-0.01em","fontWeight":"500"}],"data-mono-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"600"}],"label-sm":["10px",{"lineHeight":"12px","letterSpacing":"0.04em","fontWeight":"700"}],"body-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.005em","fontWeight":"400"}],"display-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-lg":["15px",{"lineHeight":"22px","letterSpacing":"0em","fontWeight":"400"}],"body-md":["13px",{"lineHeight":"18px","letterSpacing":"0em","fontWeight":"400"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}]}}}};</script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col min-h-0"><div class="h-16 px-space-md flex items-center gap-space-sm bg-surface-container-lowest shadow-[0_1px_4px_rgba(0,0,0,0.03)]"><div class="w-9 h-9 rounded bg-primary-container text-on-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-lg">flight_takeoff</span></div><div class="flex flex-col min-w-0 flex-1"><div class="flex items-center justify-between"><span class="font-headline-sm text-headline-sm text-on-surface truncate leading-none">AlamiaSoft</span><span class="font-label-sm text-label-sm bg-surface-container text-secondary px-space-xs rounded">v3.4</span></div><span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant truncate mt-space-xs">TRAVEL OS ENTERPRISE</span></div></div><div class="px-space-md py-space-sm overflow-y-auto flex-1"><nav class="flex flex-col gap-space-lg" data-active-classes="bg-primary-container text-on-primary font-label-md rounded"><div class="flex flex-col gap-space-xs"><span class="px-space-sm py-space-xs font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">OVERVIEW</span><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="dashboard-command-center" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-base">grid_view</span><span class="font-body-md text-body-md">Dashboard / Command</span></div></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="my-work-tasks" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-base">task_alt</span><span class="font-body-md text-body-md">My Work &amp; Tasks</span></div><span class="font-label-sm text-label-sm bg-secondary text-on-secondary px-space-xs rounded">5</span></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="departures-calendar" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-base">calendar_month</span><span class="font-body-md text-body-md">Departures &amp; Calendar</span></div></a></div><div class="flex flex-col gap-space-xs"><span class="px-space-sm py-space-xs font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">SALES &amp; CRM</span><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="leads-inquiries" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-base">contact_page</span><span class="font-body-md text-body-md">Leads &amp; Inquiries</span></div><span class="font-label-sm text-label-sm bg-secondary-container text-on-secondary-container px-space-xs rounded">12</span></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="quotation-builder" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-base">request_quote</span><span class="font-body-md text-body-md">Quotation Builder</span></div></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="customers-directory" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-base">badge</span><span class="font-body-md text-body-md">Customers &amp; Directory</span></div></a></div><div class="flex flex-col gap-space-xs"><span class="px-space-sm py-space-xs font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">TRAVEL OPERATIONS</span><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="central-bookings" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-base">airplane_ticket</span><span class="font-body-md text-body-md">Central Bookings</span></div></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="flights-gds-ticketing" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-base">connecting_airports</span><span class="font-body-md text-body-md">Flights &amp; GDS Ticketing</span></div></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="visa-cases-consular" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-base">fact_check</span><span class="font-body-md text-body-md">Visa Cases &amp; Consular</span></div></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="hajj-umrah-operations" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-base">mosque</span><span class="font-body-md text-body-md">Hajj &amp; Umrah Operations</span></div></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="hotels-transfers" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-base">hotel</span><span class="font-body-md text-body-md">Hotels &amp; Transfers</span></div></a></div><div class="flex flex-col gap-space-xs"><span class="px-space-sm py-space-xs font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">FINANCIALS &amp; LEDGER</span><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="invoices-receipts" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-base">receipt_long</span><span class="font-body-md text-body-md">Invoices &amp; Receipts</span></div></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="supplier-payables-balances" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-base">account_balance_wallet</span><span class="font-body-md text-body-md">Supplier Payables</span></div></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="agent-commissions" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-base">percent</span><span class="font-body-md text-body-md">Agent Commissions</span></div></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="reports-profitability" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-base">monitoring</span><span class="font-body-md text-body-md">Reports &amp; Profitability</span></div></a></div><div class="flex flex-col gap-space-xs"><span class="px-space-sm py-space-xs font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">CONFIGURATION</span><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="agency-settings-staff-roles" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-base">admin_panel_settings</span><span class="font-body-md text-body-md">Agency &amp; Staff Roles</span></div></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="document-voucher-templates" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-base">description</span><span class="font-body-md text-body-md">Templates &amp; Vouchers</span></div></a></div></nav></div></div><div class="p-space-sm m-space-sm rounded bg-surface-container-lowest shadow-[0_1px_3px_rgba(0,0,0,0.03)] flex flex-col gap-space-xs"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-on-tertiary-container"></span><span class="font-data-mono-sm text-data-mono-sm text-on-surface truncate">GDS Sabre &amp; Amadeus Active</span></div><div class="flex items-center justify-between text-on-surface-variant"><span class="font-data-mono-sm text-data-mono-sm">ID #ALT-8842</span><span class="font-label-sm text-label-sm bg-surface-container px-space-xs rounded">SYS ONLINE</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/90 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 px-space-lg flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md min-w-0 max-w-sm"><div class="flex flex-col min-w-0"><div class="flex items-center gap-space-xs cursor-pointer"><span class="font-headline-sm text-headline-sm text-on-surface truncate">Al-Buraq Premier Travel</span><span class="material-symbols-outlined text-on-surface-variant text-base">unfold_more</span></div><div class="flex items-center gap-space-xs"><span class="font-label-sm text-label-sm bg-secondary-container text-on-secondary-container px-space-xs rounded">Falcon Branch - Lahore</span></div></div></div><div class="flex-1 max-w-xl"><div class="relative flex items-center bg-surface-container-lowest rounded px-space-sm py-space-xs shadow-[0_1px_3px_rgba(0,0,0,0.04)]"><span class="material-symbols-outlined text-on-surface-variant text-base mr-space-xs">search</span><input class="w-full bg-transparent font-body-sm text-body-sm text-on-surface outline-none placeholder:text-on-surface-variant/70" placeholder="Search customers, PNRs, booking refs, passport #, invoices..." type="text"/><kbd class="font-data-mono-sm text-data-mono-sm bg-surface-container text-on-surface-variant px-space-xs py-0.5 rounded">Ctrl+K</kbd></div></div><div class="flex items-center gap-space-md shrink-0"><button class="flex items-center gap-space-xs bg-primary text-on-primary px-space-sm py-space-xs rounded font-label-md text-label-md hover:bg-on-surface transition-colors shadow-[0_1px_3px_rgba(0,0,0,0.08)]"><span class="material-symbols-outlined text-base">add</span><span>Quick Action</span><span class="material-symbols-outlined text-sm">expand_more</span></button><div class="flex items-center bg-surface-container rounded px-space-xs py-0.5"><button class="font-data-mono-sm text-data-mono-sm px-space-xs py-0.5 rounded bg-surface-container-lowest text-on-surface shadow-[0_1px_2px_rgba(0,0,0,0.04)]">PKR</button><button class="font-data-mono-sm text-data-mono-sm px-space-xs py-0.5 text-on-surface-variant hover:text-on-surface">USD</button><button class="font-data-mono-sm text-data-mono-sm px-space-xs py-0.5 text-on-surface-variant hover:text-on-surface">SAR</button></div><button class="flex items-center gap-space-xs bg-tertiary-container text-on-tertiary-container px-space-sm py-space-xs rounded font-label-md text-label-md hover:bg-tertiary-container/90 transition-colors"><span class="material-symbols-outlined text-base text-tertiary-fixed">auto_awesome</span><span class="hidden xl:inline">Alamia AI Copilot</span></button><button class="relative p-space-xs rounded hover:bg-surface-container transition-colors text-on-surface-variant"><span class="material-symbols-outlined text-xl">notifications</span><span class="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-error border border-surface"></span></button><div class="flex items-center gap-space-sm pl-space-xs border-l border-outline-variant/30"><div class="flex flex-col text-right hidden lg:flex"><span class="font-label-md text-label-md text-on-surface">Tariq Mansoor</span><span class="font-label-sm text-label-sm text-on-surface-variant">Sr. Operations Lead</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="relative pt-16 w-full px-gutter bg-surface min-h-screen"><div class="flex flex-col w-full">
+<!-- Top Command Context Bar -->
+<div class="flex flex-col gap-space-sm pb-space-md">
+<!-- Breadcrumb & System State -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant">
+<span>Sales &amp; CRM</span>
+<span class="material-symbols-outlined text-xs">chevron_right</span>
+<span class="text-on-surface font-semibold">Pipeline &amp; Quotations</span>
+<span class="mx-space-xs text-outline-variant">•</span>
+<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded bg-surface-container text-secondary font-data-mono-sm text-data-mono-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container animate-pulse"></span>
+          GDS Sabre Live Sync
+        </span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">Last auto-refresh:</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface font-medium">14:02:18 PKT</span>
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" title="Sync Pipeline">
+<span class="material-symbols-outlined text-sm">sync</span>
+</button>
+</div>
+</div>
+<!-- Title & Narrative Block -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md">
+<div class="max-w-3xl">
+<h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">Leads, Inquiries &amp; Quotation Pipeline</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1 leading-relaxed">
+          End-to-end sales funnel from multi-channel inquiry capture (WhatsApp, Web Widget, Phone, Walk-in) to multi-tier quotation, client review, and 1-click booking conversion.
+        </p>
+</div>
+<!-- Primary Action Buttons -->
+<div class="flex flex-wrap items-center gap-space-xs shrink-0">
+<button class="flex items-center gap-space-xs px-space-sm py-2 rounded bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-base">file_download</span>
+<span>Export CSV</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-sm py-2 rounded bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-base text-secondary">request_quote</span>
+<span>+ Quick Quotation</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-2 rounded bg-primary text-on-primary font-label-md text-label-md shadow hover:bg-inverse-surface transition-all">
+<span class="material-symbols-outlined text-base">person_add</span>
+<span>+ New Lead / Inquiry</span>
+</button>
+</div>
+</div>
+</div>
+<!-- KPI Funnel Metrics Ribbon -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-sm mb-space-md">
+<!-- Card 1 -->
+<div class="bg-surface-container-lowest p-space-md rounded shadow-sm flex flex-col justify-between relative overflow-hidden group">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Active Inquiries Pipeline</span>
+<div class="flex items-baseline gap-space-xs mt-1">
+<span class="font-display-lg text-display-lg font-bold text-on-surface">48</span>
+<span class="font-label-md text-label-md text-on-surface-variant">in funnel</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-xl">conversion_path</span>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between border-t border-surface-container/60">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Pipeline Volume</span>
+<span class="font-data-mono-md text-data-mono-md font-semibold text-on-surface">PKR 34,800,000</span>
+</div>
+<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded font-label-sm text-label-sm bg-surface-container text-on-tertiary-container font-semibold">
+<span class="material-symbols-outlined text-xs">trending_up</span>+14%
+        </span>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-container-lowest p-space-md rounded shadow-sm flex flex-col justify-between relative overflow-hidden group">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Quotes Out for Review</span>
+<div class="flex items-baseline gap-space-xs mt-1">
+<span class="font-display-lg text-display-lg font-bold text-on-surface">12</span>
+<span class="font-label-md text-label-md text-on-surface-variant">awaiting accept</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded bg-secondary-fixed/50 flex items-center justify-center text-on-secondary-fixed-variant">
+<span class="material-symbols-outlined text-xl">rate_review</span>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between border-t border-surface-container/60">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Quoted Value</span>
+<span class="font-data-mono-md text-data-mono-md font-semibold text-on-surface">PKR 14,250,000</span>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant font-data-mono-sm text-data-mono-sm">
+<span class="material-symbols-outlined text-xs">schedule</span>
+<span>18.4h avg decision</span>
+</div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-container-lowest p-space-md rounded shadow-sm flex flex-col justify-between relative overflow-hidden group">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Monthly Conversion Rate</span>
+<div class="flex items-baseline gap-space-xs mt-1">
+<span class="font-display-lg text-display-lg font-bold text-on-surface">38.2%</span>
+<span class="font-label-md text-label-md text-on-surface-variant">/ 40% Target</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded bg-surface-container flex items-center justify-center text-on-tertiary-container">
+<span class="material-symbols-outlined text-xl">donut_large</span>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between border-t border-surface-container/60">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Converted This Month</span>
+<span class="font-data-mono-md text-data-mono-md font-semibold text-on-surface">PKR 18,400,000</span>
+</div>
+<div class="w-20 bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-on-tertiary-container h-full rounded-full" style="width: 95.5%"></div>
+</div>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="bg-surface-container-lowest p-space-md rounded shadow-sm flex flex-col justify-between relative overflow-hidden border-l-4 border-l-error">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-error font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-xs">warning</span> Urgent Follow-Ups / TTL
+          </span>
+<div class="flex items-baseline gap-space-xs mt-1">
+<span class="font-display-lg text-display-lg font-bold text-on-surface">7</span>
+<span class="font-label-md text-label-md text-error font-medium">Overdue / Expiring</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded bg-error-container/60 flex items-center justify-center text-error">
+<span class="material-symbols-outlined text-xl">timer</span>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between border-t border-surface-container/60">
+<span class="font-label-sm text-label-sm bg-error-container text-on-error-container font-semibold px-space-xs py-0.5 rounded flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-error animate-ping"></span>
+          Fare hold expiring &lt;6h
+        </span>
+<button class="font-label-sm text-label-sm text-secondary hover:underline font-semibold flex items-center">
+          Filter 7 leads →
+        </button>
+</div>
+</div>
+</div>
+<!-- Filter & View Switcher Bar -->
+<div class="bg-surface-container-lowest p-space-sm rounded shadow-sm mb-space-md flex flex-col xl:flex-row xl:items-center justify-between gap-space-sm">
+<!-- View Switcher -->
+<div class="flex items-center gap-1 bg-surface-container-low p-1 rounded">
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm">
+<span class="material-symbols-outlined text-base">view_kanban</span>
+<span>Pipeline Board</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors">
+<span class="material-symbols-outlined text-base">table_rows</span>
+<span>Table View</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors">
+<span class="material-symbols-outlined text-base">archive</span>
+<span>Lost Archive</span>
+</button>
+</div>
+<!-- Dropdown Filters Group -->
+<div class="flex flex-wrap items-center gap-space-xs">
+<!-- Owner -->
+<div class="relative">
+<select class="appearance-none bg-surface-container-low text-on-surface font-label-md text-label-md pl-7 pr-7 py-1.5 rounded outline-none cursor-pointer hover:bg-surface-container">
+<option>All Sales Agents</option>
+<option>Sarah Khan</option>
+<option>Usman Ali</option>
+<option selected="">Tariq Mansoor (Me)</option>
+</select>
+<span class="material-symbols-outlined absolute left-2 top-1.5 text-on-surface-variant text-base pointer-events-none">person</span>
+<span class="material-symbols-outlined absolute right-2 top-1.5 text-on-surface-variant text-base pointer-events-none">expand_more</span>
+</div>
+<!-- Service -->
+<div class="relative">
+<select class="appearance-none bg-surface-container-low text-on-surface font-label-md text-label-md pl-7 pr-7 py-1.5 rounded outline-none cursor-pointer hover:bg-surface-container">
+<option>All Services</option>
+<option>Umrah &amp; Hajj Operations</option>
+<option>Flights &amp; GDS Sabre</option>
+<option>Luxury Holidays</option>
+<option>Visa Cases &amp; Consular</option>
+</select>
+<span class="material-symbols-outlined absolute left-2 top-1.5 text-on-surface-variant text-base pointer-events-none">travel_explore</span>
+<span class="material-symbols-outlined absolute right-2 top-1.5 text-on-surface-variant text-base pointer-events-none">expand_more</span>
+</div>
+<!-- Source -->
+<div class="relative">
+<select class="appearance-none bg-surface-container-low text-on-surface font-label-md text-label-md pl-7 pr-7 py-1.5 rounded outline-none cursor-pointer hover:bg-surface-container">
+<option>All Sources</option>
+<option>WhatsApp Business API</option>
+<option>Website Widget</option>
+<option>Walk-in Lahore Branch</option>
+<option>Inbound Phone Call</option>
+</select>
+<span class="material-symbols-outlined absolute left-2 top-1.5 text-on-surface-variant text-base pointer-events-none">hub</span>
+<span class="material-symbols-outlined absolute right-2 top-1.5 text-on-surface-variant text-base pointer-events-none">expand_more</span>
+</div>
+<!-- Priority -->
+<div class="relative">
+<select class="appearance-none bg-surface-container-low text-on-surface font-label-md text-label-md pl-7 pr-7 py-1.5 rounded outline-none cursor-pointer hover:bg-surface-container">
+<option>Priority: All</option>
+<option>VIP / High Value (&gt;PKR 2M)</option>
+<option>Sabre Hold Expiring Soon</option>
+</select>
+<span class="material-symbols-outlined absolute left-2 top-1.5 text-on-surface-variant text-base pointer-events-none">flag</span>
+<span class="material-symbols-outlined absolute right-2 top-1.5 text-on-surface-variant text-base pointer-events-none">expand_more</span>
+</div>
+<!-- Date Range Button -->
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-variant transition-colors">
+<span class="material-symbols-outlined text-base text-secondary">date_range</span>
+<span>This Month — Nov 2025</span>
+</button>
+<!-- AI Copilot Panel Toggle -->
+<button class="flex items-center gap-1 px-3 py-1.5 rounded bg-tertiary-container text-on-tertiary-container font-label-md text-label-md hover:bg-primary-container transition-colors shadow-sm ml-auto xl:ml-0" id="toggleCopilotBtn">
+<span class="material-symbols-outlined text-base text-tertiary-fixed">smart_toy</span>
+<span>Copilot Insights</span>
+</button>
+</div>
+</div>
+<!-- Main Kanban Workspace Area -->
+<div class="flex flex-col 2xl:flex-row gap-space-md items-start w-full">
+<!-- Kanban 5-Column Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-space-sm w-full flex-1">
+<!-- ================= COLUMN 1 ================= -->
+<div class="flex flex-col bg-surface-container-low/60 rounded p-space-xs min-h-[750px]">
+<!-- Column Header -->
+<div class="p-space-sm rounded bg-surface-container-lowest shadow-sm mb-space-xs flex flex-col gap-1 border-t-2 border-secondary">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-body-md font-bold text-on-surface">1. New Inquiries</span>
+<span class="font-label-sm text-label-sm bg-secondary-fixed text-on-secondary-fixed font-semibold px-1.5 py-0.5 rounded">8</span>
+</div>
+<div class="flex items-center justify-between font-data-mono-sm text-data-mono-sm text-on-surface-variant">
+<span>Triage / Unassigned</span>
+<span class="font-bold text-on-surface">PKR 4.9M</span>
+</div>
+</div>
+<!-- Cards Container -->
+<div class="flex flex-col gap-space-xs flex-1">
+<!-- Card 1A -->
+<div class="bg-surface-container-lowest p-space-sm rounded shadow-sm hover:shadow-md transition-shadow cursor-grab border-l-2 border-l-secondary-container flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-data-mono-sm text-data-mono-sm text-secondary font-bold">#INQ-9402</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">12m ago</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-body-md font-semibold text-on-surface leading-snug">Ch. Zulfiqar &amp; Family (6 Pax)</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Executive Umrah + Turkey 14D</p>
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface">PKR 2,400,000</span>
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-on-tertiary-container bg-surface-container px-1.5 py-0.5 rounded">
+<span class="material-symbols-outlined text-xs">chat</span>
+<span>WhatsApp API</span>
+</span>
+</div>
+<div class="pt-space-xs border-t border-surface-container flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant italic">Unassigned</span>
+<div class="flex gap-1">
+<button class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container text-on-surface hover:bg-surface-variant">Assign</button>
+<button class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-primary text-on-primary hover:bg-inverse-surface">Qualify</button>
+</div>
+</div>
+</div>
+<!-- Card 1B -->
+<div class="bg-surface-container-lowest p-space-sm rounded shadow-sm hover:shadow-md transition-shadow cursor-grab flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-data-mono-sm text-data-mono-sm text-secondary font-bold">#INQ-9418</span>
+<span class="font-label-sm text-label-sm bg-error-container text-on-error-container font-semibold px-1 py-0.2 rounded">High Priority</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-body-md font-semibold text-on-surface leading-snug">Engr. Bilal Masood</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Lahore to London Heathrow (Club World)</p>
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface">PKR 850,000</span>
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-secondary bg-secondary-fixed/40 px-1.5 py-0.5 rounded">
+<span class="material-symbols-outlined text-xs">web</span>
+<span>Web Widget</span>
+</span>
+</div>
+<div class="pt-space-xs border-t border-surface-container flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">35m ago</span>
+<button class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container text-secondary font-semibold hover:bg-surface-variant">Claim Lead</button>
+</div>
+</div>
+<!-- Card 1C -->
+<div class="bg-surface-container-lowest p-space-sm rounded shadow-sm hover:shadow-md transition-shadow cursor-grab flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-data-mono-sm text-data-mono-sm text-secondary font-bold">#INQ-9425</span>
+<span class="font-label-sm text-label-sm bg-primary-container text-on-primary font-semibold px-1.5 py-0.5 rounded">Corporate VIP</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-body-md font-semibold text-on-surface leading-snug">Fatima Memorial Hospital (12 Pax)</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Baku Corporate Incentive Tour</p>
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface">PKR 3,200,000</span>
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded">
+<span class="material-symbols-outlined text-xs">call</span>
+<span>Phone Call</span>
+</span>
+</div>
+<div class="pt-space-xs border-t border-surface-container flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">1h ago</span>
+<button class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-primary text-on-primary hover:bg-inverse-surface">Assign Lead</button>
+</div>
+</div>
+</div>
+</div>
+<!-- ================= COLUMN 2 ================= -->
+<div class="flex flex-col bg-surface-container-low/60 rounded p-space-xs min-h-[750px]">
+<!-- Column Header -->
+<div class="p-space-sm rounded bg-surface-container-lowest shadow-sm mb-space-xs flex flex-col gap-1 border-t-2 border-on-tertiary-container">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-body-md font-bold text-on-surface">2. Qualified Needs</span>
+<span class="font-label-sm text-label-sm bg-tertiary-container text-on-tertiary-container font-semibold px-1.5 py-0.5 rounded">6</span>
+</div>
+<div class="flex items-center justify-between font-data-mono-sm text-data-mono-sm text-on-surface-variant">
+<span>Requirements Captured</span>
+<span class="font-bold text-on-surface">PKR 6.1M</span>
+</div>
+</div>
+<!-- Cards Container -->
+<div class="flex flex-col gap-space-xs flex-1">
+<!-- Card 2A -->
+<div class="bg-surface-container-lowest p-space-sm rounded shadow-sm hover:shadow-md transition-shadow cursor-grab flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-data-mono-sm text-data-mono-sm text-secondary font-bold">#INQ-9388</span>
+<span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-1.5 py-0.5 rounded">Target: 18 Dec</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-body-md font-semibold text-on-surface leading-snug">Dr. Mansoor Ul Haq (4 Pax)</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Umrah VIP 5-Star (Makkah Clock Tower)</p>
+</div>
+<!-- Detailed Requirements Box -->
+<div class="bg-surface-container-low p-2 rounded text-body-sm text-on-surface flex items-start gap-1.5">
+<span class="material-symbols-outlined text-sm text-secondary shrink-0 mt-0.5">info</span>
+<p class="font-body-sm text-body-sm line-clamp-2">Needs Haram-view Kaaba suites &amp; private GMC Yukon transfer between Jeddah &amp; Makkah.</p>
+</div>
+<div class="flex items-center justify-between pt-1">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Est. Budget</span>
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface">PKR 1,950,000</span>
+</div>
+<div class="flex items-center gap-1.5">
+<div class="w-6 h-6 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm flex items-center justify-center font-bold" title="Assigned: Sarah Khan">SK</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Sarah Khan</span>
+</div>
+</div>
+<div class="pt-space-xs border-t border-surface-container">
+<button class="w-full flex items-center justify-center gap-1 py-1 px-2 rounded bg-primary text-on-primary font-label-md text-label-md hover:bg-inverse-surface transition-colors">
+<span>Build Quotation</span>
+<span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Card 2B -->
+<div class="bg-surface-container-lowest p-space-sm rounded shadow-sm hover:shadow-md transition-shadow cursor-grab flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-data-mono-sm text-data-mono-sm text-secondary font-bold">#INQ-9394</span>
+<span class="font-label-sm text-label-sm bg-surface-container text-on-surface font-semibold px-1.5 py-0.5 rounded">Walk-in Lahore</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-body-md font-semibold text-on-surface leading-snug">Ayesha Siddiqua</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Schengen Visa Consultation + Spain Flight</p>
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Target Departure: Jan 2026</span>
+<div class="flex items-center gap-1">
+<div class="w-5 h-5 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center justify-center font-bold">UA</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Usman Ali</span>
+</div>
+</div>
+<div class="pt-space-xs border-t border-surface-container flex items-center justify-between">
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface font-semibold">PKR 480,000</span>
+<button class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container text-secondary hover:bg-surface-variant font-semibold">Generate Quote</button>
+</div>
+</div>
+</div>
+</div>
+<!-- ================= COLUMN 3 ================= -->
+<div class="flex flex-col bg-surface-container-low/60 rounded p-space-xs min-h-[750px]">
+<!-- Column Header -->
+<div class="p-space-sm rounded bg-surface-container-lowest shadow-sm mb-space-xs flex flex-col gap-1 border-t-2 border-primary">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-body-md font-bold text-on-surface">3. Quote Shared</span>
+<span class="font-label-sm text-label-sm bg-secondary-container text-on-secondary-container font-semibold px-1.5 py-0.5 rounded">5</span>
+</div>
+<div class="flex items-center justify-between font-data-mono-sm text-data-mono-sm text-on-surface-variant">
+<span>Client Evaluating</span>
+<span class="font-bold text-on-surface">PKR 9.8M</span>
+</div>
+</div>
+<!-- Cards Container -->
+<div class="flex flex-col gap-space-xs flex-1">
+<!-- Card 3A: Featured Multi-Tier Quote Card -->
+<div class="bg-surface-container-lowest p-space-sm rounded shadow-md border-l-4 border-l-secondary flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-data-mono-sm text-data-mono-sm text-secondary font-bold">#QUO-2025-0182</span>
+<span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-1.5 py-0.5 rounded">INQ-9340</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-body-md font-bold text-on-surface leading-tight">Haji M. Saeed &amp; Assoc. (8 Pax)</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Premium Umrah + Istanbul 12D Package</p>
+</div>
+<!-- Multi-tier mini cards -->
+<div class="flex flex-col gap-1.5 bg-surface-container-low p-2 rounded">
+<div class="flex items-center justify-between p-1.5 rounded bg-surface-container-lowest text-body-sm">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">Option A (Economy 4★)</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">Margin: 14.5%</span>
+</div>
+<span class="font-data-mono-sm text-data-mono-sm font-bold text-on-surface">PKR 3,600,000</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded bg-surface-container text-on-surface text-body-sm border-l-2 border-on-tertiary-container">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-bold text-on-surface flex items-center gap-1">
+                    Option B (Deluxe 5★ Kaaba)
+                    <span class="material-symbols-outlined text-xs text-on-tertiary-container">star</span>
+</span>
+<span class="font-data-mono-sm text-data-mono-sm text-secondary font-semibold">Client Favorite • Margin 18.2%</span>
+</div>
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface">PKR 4,850,000</span>
+</div>
+</div>
+<!-- Status Indicator -->
+<div class="flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span class="inline-flex items-center gap-1 text-on-tertiary-container font-semibold">
+<span class="material-symbols-outlined text-xs">visibility</span> Viewed 3x (Yesterday 16:30)
+              </span>
+<span class="font-data-mono-sm text-data-mono-sm text-secondary">Tariq Mansoor</span>
+</div>
+<p class="font-body-sm text-body-sm italic text-on-surface-variant bg-surface-container-lowest px-1">
+              "Reviewing Option B triple rooming layout."
+            </p>
+<div class="pt-space-xs border-t border-surface-container flex items-center justify-between gap-1">
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant" title="Resend Link">
+<span class="material-symbols-outlined text-base">send</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant" title="Adjust Margin">
+<span class="material-symbols-outlined text-base">tune</span>
+</button>
+<button class="flex items-center gap-1 px-2 py-1 rounded bg-secondary text-on-secondary font-label-sm text-label-sm hover:bg-on-secondary-container ml-auto">
+<span class="material-symbols-outlined text-xs">call</span>
+<span>Call Client</span>
+</button>
+</div>
+</div>
+<!-- Card 3B -->
+<div class="bg-surface-container-lowest p-space-sm rounded shadow-sm hover:shadow-md transition-shadow cursor-grab flex flex-col gap-space-xs border-l-4 border-l-error">
+<div class="flex items-center justify-between">
+<span class="font-data-mono-sm text-data-mono-sm text-secondary font-bold">#QUO-2025-0189</span>
+<span class="font-label-sm text-label-sm bg-error text-on-error font-bold px-1.5 py-0.5 rounded flex items-center gap-1">
+<span class="material-symbols-outlined text-xs animate-spin">alarm</span> 4h 15m TTL
+              </span>
+</div>
+<div>
+<h3 class="font-headline-sm text-body-md font-semibold text-on-surface leading-snug">Packages Limited Corp</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">10 Business Class LHE-DXB-JFK</p>
+</div>
+<div class="bg-error-container/40 p-1.5 rounded font-data-mono-sm text-data-mono-sm text-error flex items-center gap-1">
+<span class="material-symbols-outlined text-xs">info</span>
+<span>Sabre PNR hold expires at 18:30 PKT</span>
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface">PKR 5,100,000</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Sarah Khan</span>
+</div>
+<div class="pt-space-xs border-t border-surface-container flex items-center justify-between">
+<button class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container text-on-surface hover:bg-surface-variant">Extend Hold</button>
+<button class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-error text-on-error font-semibold hover:bg-on-error-container">Urgent Push</button>
+</div>
+</div>
+</div>
+</div>
+<!-- ================= COLUMN 4 ================= -->
+<div class="flex flex-col bg-surface-container-low/60 rounded p-space-xs min-h-[750px]">
+<!-- Column Header -->
+<div class="p-space-sm rounded bg-surface-container-lowest shadow-sm mb-space-xs flex flex-col gap-1 border-t-2 border-secondary-fixed-dim">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-body-md font-bold text-on-surface">4. Negotiation</span>
+<span class="font-label-sm text-label-sm bg-surface-container text-secondary font-semibold px-1.5 py-0.5 rounded">4</span>
+</div>
+<div class="flex items-center justify-between font-data-mono-sm text-data-mono-sm text-on-surface-variant">
+<span>Revisions &amp; Discounts</span>
+<span class="font-bold text-on-surface">PKR 5.4M</span>
+</div>
+</div>
+<!-- Cards Container -->
+<div class="flex flex-col gap-space-xs flex-1">
+<!-- Card 4A -->
+<div class="bg-surface-container-lowest p-space-sm rounded shadow-sm hover:shadow-md transition-shadow cursor-grab flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-data-mono-sm text-data-mono-sm text-secondary font-bold">#QUO-2025-0176</span>
+<span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-1.5 py-0.5 rounded">Rev v2</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-body-md font-semibold text-on-surface leading-snug">Malik Asif Enterprises</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Switzerland &amp; Austria Honeymoon (2 Pax)</p>
+</div>
+<div class="bg-surface-container-low p-2 rounded flex flex-col gap-1">
+<div class="flex items-center justify-between text-body-sm">
+<span class="line-through text-on-surface-variant font-data-mono-sm text-data-mono-sm">PKR 1,850,000</span>
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface">PKR 1,720,000</span>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant">Net Margin:</span>
+<span class="font-semibold text-on-tertiary-container">15.8% (PKR 272,000)</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+<strong class="font-medium text-on-surface">Note:</strong> Discount applied on 5★ Interlaken hotel bed bank rate.
+            </p>
+<div class="pt-space-xs border-t border-surface-container flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">2h ago</span>
+<button class="font-label-sm text-label-sm px-2.5 py-1 rounded bg-primary text-on-primary font-semibold hover:bg-inverse-surface">
+                Approve Revision
+              </button>
+</div>
+</div>
+<!-- Card 4B -->
+<div class="bg-surface-container-lowest p-space-sm rounded shadow-sm hover:shadow-md transition-shadow cursor-grab flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-data-mono-sm text-data-mono-sm text-secondary font-bold">#QUO-2025-0164</span>
+<span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-1.5 py-0.5 rounded">Docs Pending</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-body-md font-semibold text-on-surface leading-snug">Mrs. Shagufta Parveen (3 Pax)</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">UK Standard Visitor Visa + Qatar Airways</p>
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface">PKR 890,000</span>
+<span class="font-label-sm text-label-sm text-secondary">Usman Ali</span>
+</div>
+<div class="bg-surface-container p-1.5 rounded font-label-sm text-label-sm text-on-surface-variant">
+              Awaiting Husband CNIC &amp; Bank Stmt
+            </div>
+<div class="pt-space-xs border-t border-surface-container flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Follow-up today</span>
+<button class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container text-secondary font-semibold hover:bg-surface-variant">
+                Remind via WhatsApp
+              </button>
+</div>
+</div>
+</div>
+</div>
+<!-- ================= COLUMN 5 ================= -->
+<div class="flex flex-col bg-surface-container-low/60 rounded p-space-xs min-h-[750px]">
+<!-- Column Header -->
+<div class="p-space-sm rounded bg-surface-container-lowest shadow-sm mb-space-xs flex flex-col gap-1 border-t-2 border-on-tertiary-container">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-body-md font-bold text-on-surface">5. Ready / Pay Pending</span>
+<span class="font-label-sm text-label-sm bg-tertiary-fixed text-on-tertiary-fixed font-semibold px-1.5 py-0.5 rounded">3</span>
+</div>
+<div class="flex items-center justify-between font-data-mono-sm text-data-mono-sm text-on-surface-variant">
+<span>Approved for Booking</span>
+<span class="font-bold text-on-surface">PKR 8.6M</span>
+</div>
+</div>
+<!-- Cards Container -->
+<div class="flex flex-col gap-space-xs flex-1">
+<!-- Card 5A: Highlight Card ready for 1-click booking -->
+<div class="bg-surface-container-lowest p-space-sm rounded shadow-md border-l-4 border-l-on-tertiary-container flex flex-col gap-space-xs relative overflow-hidden">
+<div class="flex items-center justify-between">
+<span class="font-data-mono-sm text-data-mono-sm text-secondary font-bold">#QUO-2025-0160</span>
+<span class="font-label-sm text-label-sm bg-surface-container text-on-tertiary-container font-semibold px-1.5 py-0.5 rounded">Client Accepted</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-body-md font-bold text-on-surface leading-tight">Dr. Arshad Farooq &amp; Family (4 Pax)</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Umrah VIP + Istanbul Extension</p>
+</div>
+<!-- Ledger snapshot -->
+<div class="bg-surface-container-low p-2 rounded flex flex-col gap-1">
+<div class="flex items-center justify-between font-data-mono-sm text-data-mono-sm">
+<span class="text-on-surface-variant">Approved Total:</span>
+<span class="font-bold text-on-surface">PKR 2,850,000</span>
+</div>
+<div class="flex items-center justify-between font-data-mono-sm text-data-mono-sm text-on-tertiary-container">
+<span>Advance Paid (Cash):</span>
+<span class="font-bold">PKR 1,850,000</span>
+</div>
+<div class="flex items-center justify-between font-data-mono-sm text-data-mono-sm border-t border-surface-container pt-1">
+<span class="text-on-surface-variant">Balance Due:</span>
+<span class="font-bold text-error">PKR 1,000,000</span>
+</div>
+</div>
+<!-- 1-Click Convert Button -->
+<button class="w-full mt-1 flex items-center justify-center gap-1.5 py-2 px-2 rounded bg-tertiary-container text-on-tertiary-container font-label-md text-label-md hover:bg-primary-container transition-all shadow-sm">
+<span class="material-symbols-outlined text-base">check_circle</span>
+<span class="font-semibold">Convert to Central Booking</span>
+</button>
+<span class="font-data-mono-sm text-data-mono-sm text-center text-on-surface-variant">Generates #ALT-2025-0482 in Operations</span>
+</div>
+<!-- Card 5B -->
+<div class="bg-surface-container-lowest p-space-sm rounded shadow-sm hover:shadow-md transition-shadow cursor-grab flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-data-mono-sm text-data-mono-sm text-secondary font-bold">#QUO-2025-0171</span>
+<span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-1.5 py-0.5 rounded">Group Tour</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-body-md font-semibold text-on-surface leading-snug">Syed Hashim Raza</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Direct PIA Charter Umrah (15 Pax)</p>
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface">PKR 4,950,000</span>
+<span class="font-label-sm text-label-sm bg-surface-container text-secondary font-medium px-1.5 py-0.5 rounded">Pay-Order In Review</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Meezan Bank pay-order uploaded; accounts verification pending.
+            </p>
+<div class="pt-space-xs border-t border-surface-container flex items-center justify-between">
+<button class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container text-on-surface hover:bg-surface-variant">View Receipt</button>
+<button class="font-label-sm text-label-sm px-2.5 py-1 rounded bg-primary text-on-primary font-semibold hover:bg-inverse-surface">
+                Verify &amp; Issue
+              </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Drawer: Alamia AI Quotation Copilot -->
+<div class="w-full 2xl:w-80 shrink-0 flex flex-col gap-space-sm bg-surface-container-lowest rounded p-space-md shadow-sm" id="copilotDrawer">
+<!-- Drawer Header -->
+<div class="flex items-center justify-between pb-space-xs border-b border-surface-container">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-lg text-on-tertiary-container">auto_awesome</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">AI Sales Copilot</span>
+</div>
+<span class="font-label-sm text-label-sm bg-tertiary-container text-on-tertiary-container px-space-xs py-0.5 rounded font-semibold">Active</span>
+</div>
+<!-- Feature 1: Smart Rate Lookup -->
+<div class="bg-surface-container-low p-space-sm rounded flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">Smart Rate Intelligence</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">Sabre &amp; Bedsonline</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface">
+          Found 3 unbooked seats on SV-737 (LHE-JED) matching #INQ-9402 at PKR 162,000 net.
+        </p>
+<button class="flex items-center justify-center gap-1 py-1 rounded bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container text-secondary font-semibold transition-colors">
+<span>Apply to Draft Quote</span>
+<span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+<!-- Feature 2: Margin Optimizer -->
+<div class="bg-surface-container-low p-space-sm rounded flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-tertiary-container font-bold">Dynamic Margin Optimizer</span>
+<span class="font-data-mono-sm text-data-mono-sm font-semibold text-on-surface">Target 16.5%</span>
+</div>
+<div class="w-full bg-surface-container rounded-full h-2 overflow-hidden">
+<div class="bg-on-tertiary-container h-full rounded-full" style="width: 78%"></div>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+          Adjusting #QUO-0176 markup by +1.2% keeps quote below competitor benchmark while recovering PKR 28,000 margin.
+        </span>
+</div>
+<!-- Feature 3: Follow-Up WhatsApp Generator -->
+<div class="bg-surface-container-low p-space-sm rounded flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">WhatsApp Follow-Up Draft</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">For #QUO-0182</span>
+</div>
+<div class="bg-surface-container-lowest p-2 rounded text-body-sm font-body-sm text-on-surface border-l-2 border-on-tertiary-container italic">
+          "Assalam-o-Alaikum Haji Saeed Sahib, Option B includes Makkah Clock Tower suites directly facing the Kaaba with daily breakfast buffet. May I secure the current room rates before the 18:00 cutoff?"
+        </div>
+<div class="flex items-center gap-1">
+<button class="flex-1 flex items-center justify-center gap-1 py-1.5 rounded bg-on-tertiary-container text-on-primary font-label-md text-label-md hover:bg-tertiary-container transition-colors">
+<span class="material-symbols-outlined text-sm">send</span>
+<span>Send via WhatsApp API</span>
+</button>
+<button class="p-1.5 rounded bg-surface-container-lowest text-on-surface-variant hover:text-on-surface" title="Copy text">
+<span class="material-symbols-outlined text-sm">content_copy</span>
+</button>
+</div>
+</div>
+<!-- Recent Real-Time CRM Activity Stream -->
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Live CRM Activity</span>
+<div class="flex flex-col gap-2">
+<div class="flex items-start gap-2">
+<span class="material-symbols-outlined text-sm text-on-tertiary-container mt-0.5">visibility</span>
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm text-on-surface">Client viewed <strong>#QUO-0182</strong> Option B</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">3 mins ago • Lahore IP</span>
+</div>
+</div>
+<div class="flex items-start gap-2">
+<span class="material-symbols-outlined text-sm text-secondary mt-0.5">mark_chat_read</span>
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm text-on-surface">Inquiry <strong>#INQ-9402</strong> synced via API</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">12 mins ago • WhatsApp</span>
+</div>
+</div>
+<div class="flex items-start gap-2">
+<span class="material-symbols-outlined text-sm text-on-tertiary-container mt-0.5">payments</span>
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm text-on-surface">Deposit PKR 1.85M logged for <strong>#QUO-0160</strong></span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">42 mins ago • Tariq Mansoor</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Contextual Action Ribbon (Sticky Dock) -->
+<div class="mt-space-md bg-primary-container text-on-primary rounded p-space-sm flex flex-wrap items-center justify-between gap-space-md shadow-lg">
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-tertiary-fixed text-lg">bolt</span>
+<span class="font-label-md text-label-md font-bold tracking-wide">QUICK OPERATIONS:</span>
+</div>
+<div class="flex items-center gap-space-xs text-body-sm text-on-primary-container">
+<span>Selected: <strong class="text-on-primary">1 Quote</strong> (#QUO-2025-0160)</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="flex items-center gap-1 px-3 py-1.5 rounded bg-surface-container-highest/20 hover:bg-surface-container-highest/30 text-on-primary font-label-md text-label-md transition-colors">
+<span class="material-symbols-outlined text-sm">print</span>
+<span>Print Customer PDF</span>
+<kbd class="font-data-mono-sm text-data-mono-sm bg-surface-container-lowest/20 px-1 py-0.2 rounded text-xs ml-1">Ctrl+P</kbd>
+</button>
+<button class="flex items-center gap-1 px-3 py-1.5 rounded bg-surface-container-highest/20 hover:bg-surface-container-highest/30 text-on-primary font-label-md text-label-md transition-colors">
+<span class="material-symbols-outlined text-sm">forward_to_inbox</span>
+<span>Email Itinerary</span>
+</button>
+<button class="flex items-center gap-1.5 px-4 py-1.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-md text-label-md hover:bg-tertiary-fixed-dim transition-colors font-bold shadow-sm">
+<span class="material-symbols-outlined text-base">task_alt</span>
+<span>Issue Final Booking &amp; PNR</span>
+<kbd class="font-data-mono-sm text-data-mono-sm bg-tertiary-container text-on-tertiary-container px-1 py-0.2 rounded text-xs ml-1 font-bold">Shift+B</kbd>
+</button>
+</div>
+</div>
+</div>
+<script>
+  // Simple micro-interaction for toggling AI Copilot drawer on desktop / smaller widths
+  const toggleBtn = document.getElementById('toggleCopilotBtn');
+  const copilotDrawer = document.getElementById('copilotDrawer');
+  
+  if (toggleBtn && copilotDrawer) {
+    toggleBtn.addEventListener('click', () => {
+      copilotDrawer.classList.toggle('hidden');
+    });
+  }
+</script></main></div></body></html>

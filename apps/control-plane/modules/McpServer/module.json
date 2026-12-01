@@ -1,0 +1,32 @@
+{
+    "name": "McpServer",
+    "alias": "mcp-server",
+    "description": "McpServer Business Module for Alamia SaaS Platform",
+    "keywords": [
+        "alamia",
+        "module",
+        "mcp-server"
+    ],
+    "version": "1.0.0",
+    "active": 1,
+    "order": 1,
+    "requires": {
+        "kernel": "^1.0.0"
+    },
+    "permissions": [
+        "mcp_server.view",
+        "mcp_server.create",
+        "mcp_server.edit",
+        "mcp_server.delete"
+    ],
+    "feature_flags": [
+        "mcp_server"
+    ],
+    "billing_features": [
+        "mcp_server_access"
+    ],
+    "tenant_aware": true,
+    "providers": [
+        "Modules\\McpServer\\Providers\\McpServerServiceProvider"
+    ]
+}

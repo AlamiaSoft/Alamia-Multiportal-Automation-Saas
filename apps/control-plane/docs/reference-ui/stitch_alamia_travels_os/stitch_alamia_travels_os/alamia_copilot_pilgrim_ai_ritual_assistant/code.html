@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: 'class', theme: { extend: { colors: { 'tertiary-container': '#00201d', 'surface-tint': '#525f75', 'on-secondary-fixed-variant': '#29486d', 'secondary': '#426086', 'on-error-container': '#93000a', 'on-primary-container': '#77849c', 'secondary-container': '#b3d1fd', 'surface-container-lowest': '#ffffff', 'primary-fixed-dim': '#bac7e1', 'secondary-fixed-dim': '#aac9f4', 'inverse-on-surface': '#eaf1ff', 'on-secondary-fixed': '#001c38', 'on-error': '#ffffff', 'inverse-surface': '#213145', 'on-tertiary-container': '#0c9488', 'surface-container-low': '#eff4ff', 'on-primary-fixed': '#0e1c2f', 'tertiary-fixed': '#89f5e7', 'error': '#ba1a1a', 'outline': '#75777d', 'on-secondary': '#ffffff', 'on-tertiary-fixed-variant': '#005049', 'on-primary-fixed-variant': '#3a475c', 'on-background': '#0b1c30', 'surface': '#f8f9ff', 'on-tertiary-fixed': '#00201d', 'tertiary': '#000000', 'inverse-primary': '#bac7e1', 'on-secondary-container': '#3b5a7f', 'primary': '#000000', 'on-surface': '#0b1c30', 'surface-dim': '#cbdbf5', 'surface-container-high': '#dce9ff', 'tertiary-fixed-dim': '#6bd8cb', 'error-container': '#ffdad6', 'surface-container': '#e5eeff', 'primary-container': '#0e1c2f', 'on-surface-variant': '#44474c', 'primary-fixed': '#d6e3fe', 'surface-container-highest': '#d3e4fe', 'outline-variant': '#c5c6cd', 'on-primary': '#ffffff', 'surface-variant': '#d3e4fe', 'background': '#f8f9ff', 'surface-bright': '#f8f9ff', 'on-tertiary': '#ffffff', 'secondary-fixed': '#d3e4ff' }, borderRadius: { 'DEFAULT': '0.125rem', 'lg': '0.25rem', 'xl': '0.5rem', 'full': '0.75rem' }, spacing: { 'margin': '1.5rem', 'gutter-spacious': '1.5rem', 'space-lg': '1.25rem', 'space-xl': '2rem', 'margin-mobile': '0.75rem', 'space-xs': '0.25rem', 'space-sm': '0.5rem', 'gutter-compact': '0.5rem', 'space-md': '0.75rem', 'gutter': '1rem' }, fontFamily: { 'data-mono-md': ['Inter'], 'label-lg': ['Inter'], 'body-lg': ['Plus Jakarta Sans'], 'display-lg': ['Plus Jakarta Sans'], 'label-md': ['Inter'], 'headline-sm': ['Plus Jakarta Sans'], 'data-mono-sm': ['Inter'], 'headline-md': ['Plus Jakarta Sans'], 'headline-lg': ['Plus Jakarta Sans'], 'body-md': ['Plus Jakarta Sans'], 'body-sm': ['Plus Jakarta Sans'], 'label-sm': ['Inter'] }, fontSize: { 'data-mono-md': ['13px', { lineHeight: '18px', letterSpacing: '-0.01em', fontWeight: '500' }], 'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.01em', fontWeight: '600' }], 'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }], 'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '700' }], 'label-md': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '600' }], 'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.005em', fontWeight: '600' }], 'data-mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '600' }], 'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }], 'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.015em', fontWeight: '600' }], 'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }], 'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.005em', fontWeight: '400' }], 'label-sm': ['10px', { lineHeight: '12px', letterSpacing: '0.04em', fontWeight: '700' }] } } } };</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-20 px-margin-mobile flex flex-col justify-center gap-space-xs"><div class="flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-7 h-7 rounded-xl bg-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-primary-fixed text-[18px]">travel_explore</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface leading-tight tracking-tight">Alamia</span><span class="font-label-sm text-label-sm text-on-surface-variant -mt-0.5 uppercase tracking-wider">Companion OS</span></div></div><div class="flex items-center gap-space-xs"><button class="min-h-[44px] min-w-[44px] px-space-sm rounded-full bg-error-container text-on-error-container flex items-center justify-center gap-space-xs transition-opacity hover:opacity-90 active:scale-95" type="button"><span class="material-symbols-outlined text-[18px] text-error">sos</span><span class="font-label-md text-label-md uppercase text-error">SOS</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div><div class="flex items-center justify-between"><div class="inline-flex items-center gap-space-xs bg-surface-container px-space-sm py-0.5 rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container animate-pulse"></span><span class="font-label-sm text-label-sm text-on-surface-variant truncate max-w-[210px]">Umrah VIP + Istanbul 14D</span></div><span class="font-label-sm text-label-sm text-on-surface-variant">Vouchers</span></div></div></header><main class="flex flex-col relative w-full pt-20 pb-24 bg-surface min-h-screen"><div class="flex flex-col w-full pb-6 gap-space-md">
+<!-- Dynamic Copilot Status Banner -->
+<div class="px-margin-mobile">
+<div class="bg-surface-container-low rounded-xl p-space-md shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="relative flex items-center justify-center w-9 h-9 rounded-full bg-primary-container shrink-0">
+<span class="material-symbols-outlined text-primary-fixed text-[20px]" style="font-variation-settings: 'FILL' 1;">smart_toy</span>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-on-tertiary-container ring-2 ring-surface"></span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Alamia Copilot AI</span>
+<span class="px-1.5 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm text-on-tertiary-container">v3.4 Live</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Dr. Arshad Farooq • VIP #ALT-2025-0482</span>
+</div>
+</div>
+<div class="flex items-center gap-1 shrink-0 bg-surface-container px-2 py-1 rounded-full">
+<span class="material-symbols-outlined text-on-tertiary-container text-[14px]">offline_pin</span>
+<span class="font-label-sm text-label-sm text-on-surface">Offline Ready</span>
+</div>
+</div>
+</div>
+<!-- Segmented Assistant Mode Switcher -->
+<div class="px-margin-mobile">
+<div class="flex items-center gap-space-xs overflow-x-auto no-scrollbar py-1">
+<button class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-primary text-on-primary whitespace-nowrap shadow-sm transition-transform active:scale-95 shrink-0" id="mode-rituals">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">mosque</span>
+<span class="font-label-md text-label-md">Ritual Guide &amp; Tawaf</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-surface-container text-on-surface-variant whitespace-nowrap hover:bg-surface-container-high transition-colors shrink-0" id="mode-translate">
+<span class="material-symbols-outlined text-[16px]">translate</span>
+<span class="font-label-md text-label-md">Arabic ⇄ Urdu</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-surface-container text-on-surface-variant whitespace-nowrap hover:bg-surface-container-high transition-colors shrink-0" id="mode-group">
+<span class="material-symbols-outlined text-[16px]">groups</span>
+<span class="font-label-md text-label-md">Group Tour Lead</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-surface-container text-on-surface-variant whitespace-nowrap hover:bg-surface-container-high transition-colors shrink-0" id="mode-qa">
+<span class="material-symbols-outlined text-[16px]">psychology</span>
+<span class="font-label-md text-label-md">Ask Scholar</span>
+</button>
+</div>
+</div>
+<!-- Real-time Location & Holy Sanctuary Proximity Card -->
+<div class="px-margin-mobile">
+<div class="relative overflow-hidden bg-primary-container text-on-primary rounded-xl p-space-md shadow-md">
+<div class="absolute -right-8 -bottom-8 w-32 h-32 rounded-full bg-on-tertiary-container/10 pointer-events-none"></div>
+<div class="flex items-center justify-between gap-2 mb-space-sm">
+<div class="inline-flex items-center gap-1.5 bg-surface/10 px-2.5 py-1 rounded-full">
+<span class="material-symbols-outlined text-tertiary-fixed text-[14px]">near_me</span>
+<span class="font-label-sm text-label-sm text-on-primary tracking-wide">Makkah Al-Mukarramah</span>
+</div>
+<div class="flex items-center gap-1 text-tertiary-fixed font-data-mono-sm text-data-mono-sm">
+<span class="w-2 h-2 rounded-full bg-tertiary-fixed animate-ping"></span>
+<span>Haram Radar • 45% Dense</span>
+</div>
+</div>
+<div class="flex items-start justify-between">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-primary font-bold">Masjid al-Haram Mataf</h2>
+<p class="font-body-sm text-body-sm text-primary-fixed-dim mt-0.5">250m from King Abdulaziz Gate (Gate 1)</p>
+</div>
+<div class="text-right">
+<span class="font-label-sm text-label-sm text-primary-fixed block uppercase tracking-wider">Next Prayer</span>
+<span class="font-headline-sm text-headline-sm font-semibold text-on-primary">Fajr 05:08</span>
+</div>
+</div>
+<!-- Umrah Step Horizontal Stepper -->
+<div class="mt-space-md pt-space-sm bg-primary/40 rounded-lg p-space-sm">
+<div class="flex items-center justify-between text-center gap-1">
+<div class="flex flex-col items-center flex-1">
+<div class="w-6 h-6 rounded-full bg-on-tertiary-container flex items-center justify-center text-on-tertiary">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</div>
+<span class="font-label-sm text-label-sm mt-1 text-primary-fixed font-medium">Ihram</span>
+</div>
+<div class="h-0.5 flex-1 bg-on-tertiary-container"></div>
+<div class="flex flex-col items-center flex-1">
+<div class="w-6 h-6 rounded-full bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed font-bold text-label-sm">
+              2
+            </div>
+<span class="font-label-sm text-label-sm mt-1 text-tertiary-fixed font-bold">Tawaf</span>
+</div>
+<div class="h-0.5 flex-1 bg-surface/20"></div>
+<div class="flex flex-col items-center flex-1 opacity-70">
+<div class="w-6 h-6 rounded-full bg-surface/20 flex items-center justify-center text-on-primary text-label-sm">
+              3
+            </div>
+<span class="font-label-sm text-label-sm mt-1 text-primary-fixed-dim">Maqam</span>
+</div>
+<div class="h-0.5 flex-1 bg-surface/20"></div>
+<div class="flex flex-col items-center flex-1 opacity-70">
+<div class="w-6 h-6 rounded-full bg-surface/20 flex items-center justify-center text-on-primary text-label-sm">
+              4
+            </div>
+<span class="font-label-sm text-label-sm mt-1 text-primary-fixed-dim">Sa'i</span>
+</div>
+<div class="h-0.5 flex-1 bg-surface/20"></div>
+<div class="flex flex-col items-center flex-1 opacity-70">
+<div class="w-6 h-6 rounded-full bg-surface/20 flex items-center justify-center text-on-primary text-label-sm">
+              5
+            </div>
+<span class="font-label-sm text-label-sm mt-1 text-primary-fixed-dim">Halq</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Interactive Tawaf Counter & Audio Du'a Companion -->
+<div class="px-margin-mobile">
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-center justify-between pb-space-sm">
+<div class="flex items-center gap-space-xs">
+<div class="w-2 h-2 rounded-full bg-on-tertiary-container"></div>
+<span class="font-headline-sm text-headline-sm font-semibold text-on-surface">Active Tawaf Tracker</span>
+</div>
+<span class="font-data-mono-sm text-data-mono-sm text-secondary px-2 py-0.5 bg-surface-container rounded-full">Umrah Al-Mufradah</span>
+</div>
+<div class="grid grid-cols-12 gap-space-sm items-center mt-space-xs">
+<!-- Circular Progress Display -->
+<div class="col-span-5 flex flex-col items-center justify-center bg-surface-container-low rounded-xl p-space-md relative">
+<div class="relative w-24 h-24 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 100 100">
+<circle class="stroke-surface-container-high" cx="50" cy="50" fill="transparent" r="42" stroke-width="8"></circle>
+<circle class="stroke-on-tertiary-container transition-all duration-500 ease-out" cx="50" cy="50" fill="transparent" id="tawaf-ring" r="42" stroke-dasharray="264" stroke-dashoffset="151" stroke-linecap="round" stroke-width="8"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+<span class="font-display-lg text-display-lg font-bold text-on-surface leading-none" id="circuit-number">3</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase mt-0.5">of 7 Rounds</span>
+</div>
+</div>
+<div class="flex items-center gap-1 mt-2 text-on-tertiary-container font-label-sm text-label-sm font-medium">
+<span class="material-symbols-outlined text-[14px]">compass_calibration</span>
+<span>Kaaba on Left</span>
+</div>
+</div>
+<!-- Counter Controls & Minaret Light Guidance -->
+<div class="col-span-7 flex flex-col justify-between gap-space-sm h-full">
+<div class="bg-surface-container rounded-lg p-2.5 flex items-start gap-2">
+<span class="material-symbols-outlined text-on-tertiary-container text-[18px] shrink-0 mt-0.5">lightbulb</span>
+<div class="min-w-0">
+<p class="font-label-sm text-label-sm font-semibold text-on-surface">Hajar al-Aswad Indicator</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">Green laser beacon active. Raise right hand &amp; say "Bismillahi Allahu Akbar".</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="flex-1 py-2.5 px-3 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-semibold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all" id="btn-next-circuit">
+<span class="material-symbols-outlined text-[16px]">add_circle</span>
+<span>+ Next Round</span>
+</button>
+<button class="w-10 h-10 rounded-lg bg-surface-container text-on-surface-variant flex items-center justify-center hover:bg-surface-container-high transition-colors shrink-0" id="btn-reset-tawaf" title="Reset Counter">
+<span class="material-symbols-outlined text-[18px]">replay</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Round Du'a Audio Widget -->
+<div class="mt-space-sm bg-surface-container rounded-xl p-space-sm">
+<div class="flex items-center justify-between mb-1.5">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Round 3 Authentic Supplication (Sunnah)</span>
+<button class="flex items-center gap-1 text-on-tertiary-container font-label-sm text-label-sm font-semibold" id="btn-play-dua">
+<span class="material-symbols-outlined text-[16px]">play_circle</span>
+<span id="dua-play-text">Listen Audio</span>
+</button>
+</div>
+<p class="font-body-lg text-body-lg font-arabic text-right text-on-surface leading-loose py-1" dir="rtl">
+          رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ
+        </p>
+<p class="font-body-sm text-body-sm text-on-surface-variant italic mt-1">
+          "Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina 'adhaban-nar."
+        </p>
+<p class="font-body-sm text-body-sm text-secondary font-medium mt-0.5">
+          "اے ہمارے رب! ہمیں دنیا میں بھی بھلائی دے اور آخرت میں بھی بھلائی عطا فرما اور آگ کے عذاب سے بچا۔"
+        </p>
+</div>
+</div>
+</div>
+<!-- Real-time Speech & Phrasebook (Arabic ⇄ Urdu) -->
+<div class="px-margin-mobile">
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-center justify-between mb-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">record_voice_over</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Voice Translator</h3>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span>Urdu</span>
+<span class="material-symbols-outlined text-[14px]">sync_alt</span>
+<span>Arabic</span>
+</div>
+</div>
+<!-- Voice Trigger Action Dual Buttons -->
+<div class="grid grid-cols-2 gap-space-sm mb-space-sm">
+<button class="flex items-center justify-center gap-2 py-3 px-2 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface transition-transform active:scale-98">
+<span class="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-[16px]">mic</span>
+</span>
+<div class="text-left">
+<span class="block font-label-sm text-label-sm text-on-surface-variant leading-none">Speak Urdu</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">اردو بولیں</span>
+</div>
+</button>
+<button class="flex items-center justify-center gap-2 py-3 px-2 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface transition-transform active:scale-98">
+<span class="w-7 h-7 rounded-full bg-on-tertiary-container flex items-center justify-center text-on-tertiary">
+<span class="material-symbols-outlined text-[16px]">mic</span>
+</span>
+<div class="text-left">
+<span class="block font-label-sm text-label-sm text-on-surface-variant leading-none">Speak Arabic</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">تحدث بالعربية</span>
+</div>
+</button>
+</div>
+<!-- Real-time Audio Translation History Bubble -->
+<div class="bg-surface-container-low rounded-xl p-space-sm flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Last Translation (Haram Shuttle Bus)</span>
+<span class="font-data-mono-sm text-data-mono-sm text-secondary">2 min ago</span>
+</div>
+<div class="bg-surface-container-lowest rounded-lg p-2.5">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Dr. Arshad (Urdu):</span>
+<button class="text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[16px]">volume_up</span></button>
+</div>
+<p class="font-body-md text-body-md text-on-surface mt-0.5 text-right font-medium" dir="rtl">"کیا یہ بس کلاک ٹاور کے لیے ہے؟"</p>
+</div>
+<div class="bg-surface-container rounded-lg p-2.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-on-tertiary-container text-[16px]">translate</span>
+<span class="font-label-sm text-label-sm font-semibold text-on-tertiary-container">Arabic Translation:</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="text-on-tertiary-container hover:opacity-80"><span class="material-symbols-outlined text-[18px]">volume_up</span></button>
+<button class="text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[16px]">content_copy</span></button>
+</div>
+</div>
+<p class="font-headline-sm text-headline-sm text-on-surface mt-1 text-right" dir="rtl">"هل هذه الحافلة متجهة إلى برج الساعة؟"</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant italic mt-0.5">Hal hadhihi al-hafilah muttajiha ila Burj al-Sa'ah?</p>
+</div>
+</div>
+<!-- High-Frequency Pilgrimage Assistance Chips -->
+<div class="mt-space-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider block mb-1.5">Emergency Haram Assistance Chips</span>
+<div class="flex flex-wrap gap-1.5">
+<button class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-surface-container text-on-surface font-body-sm text-body-sm hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[14px] text-error">accessible</span>
+<span>Wheelchair (عربة لكبار السن)</span>
+</button>
+<button class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-surface-container text-on-surface font-body-sm text-body-sm hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[14px] text-secondary">explore</span>
+<span>Lost Gate 79 (تائه عند بوابة ۷۹)</span>
+</button>
+<button class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-surface-container text-on-surface font-body-sm text-body-sm hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[14px] text-on-tertiary-container">water_drop</span>
+<span>Zamzam Dispensary (زمزم)</span>
+</button>
+<button class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-surface-container text-on-surface font-body-sm text-body-sm hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[14px] text-error">local_pharmacy</span>
+<span>Pharmacy / Panadol (صيدلية)</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Contextual AI Assistant Dialogue Stream -->
+<div class="px-margin-mobile">
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-center justify-between pb-space-sm mb-space-sm">
+<div class="flex items-center gap-space-xs">
+<div class="w-7 h-7 rounded-lg bg-primary-container flex items-center justify-center text-primary-fixed">
+<span class="material-symbols-outlined text-[16px]">forum</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Fiqh &amp; Logistics Live AI</h3>
+<span class="font-label-sm text-label-sm text-on-tertiary-container flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span>
+              Verified Shariah Engine
+            </span>
+</div>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+<!-- Dialogue Thread Container -->
+<div class="flex flex-col gap-space-sm max-h-[360px] overflow-y-auto no-scrollbar pr-0.5" id="chat-stream">
+<!-- Message 1: AI Welcome & Context -->
+<div class="flex items-start gap-2">
+<div class="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-on-primary shrink-0 mt-1">
+<span class="material-symbols-outlined text-[12px]">smart_toy</span>
+</div>
+<div class="bg-surface-container-low rounded-2xl rounded-tl-sm p-3 max-w-[85%] text-on-surface">
+<p class="font-body-md text-body-md">
+<strong class="font-semibold text-primary">Assalam-o-Alaikum Dr. Arshad!</strong> You are currently at Swissôtel Makkah, 250m from King Abdulaziz Gate (Gate 1). The Mataf courtyard is currently moderately crowded (45% capacity). Fajr is at 05:08. Would you like me to guide your family through the Tawaf etiquette?
+            </p>
+<span class="font-label-sm text-label-sm text-on-surface-variant block text-right mt-1">04:12 AM</span>
+</div>
+</div>
+<!-- Message 2: Pilgrim Question -->
+<div class="flex items-start justify-end gap-2">
+<div class="bg-primary text-on-primary rounded-2xl rounded-tr-sm p-3 max-w-[82%]">
+<p class="font-body-md text-body-md">
+              Fatima is 8 years old. What is the ruling for children's Sa'i if she gets tired?
+            </p>
+<span class="font-label-sm text-label-sm text-primary-fixed-dim block text-right mt-1">04:15 AM</span>
+</div>
+<div class="w-6 h-6 rounded-full bg-secondary flex items-center justify-center text-on-secondary shrink-0 mt-1">
+<span class="material-symbols-outlined text-[12px]">person</span>
+</div>
+</div>
+<!-- Message 3: AI Verified Fiqh Response -->
+<div class="flex items-start gap-2">
+<div class="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-on-primary shrink-0 mt-1">
+<span class="material-symbols-outlined text-[12px]">smart_toy</span>
+</div>
+<div class="bg-surface-container-low rounded-2xl rounded-tl-sm p-3 max-w-[85%] text-on-surface">
+<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm text-on-tertiary-container mb-1.5 font-medium">
+<span class="material-symbols-outlined text-[12px]">verified</span>
+              Hanafi &amp; Shafi'i Verified
+            </div>
+<p class="font-body-md text-body-md">
+              For children, if fatigue sets in, pushing her in a designated Haram electric stroller or buggy (available at Ajyad / Safa Level 2) is completely permissible and valid in Hanafi/Shafi'i jurisprudence. Her Sa'i counts fully. You can collect a certified green stroller at Safa 1st floor counter #4.
+            </p>
+<div class="mt-2 pt-2 bg-surface-container rounded-lg p-2 flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-[16px]">pin_drop</span>
+<span class="font-body-sm text-body-sm font-medium">Stroller Counter #4 (Safa 1F)</span>
+</div>
+<button class="font-label-sm text-label-sm text-on-tertiary-container font-semibold">Map Route</button>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block text-right mt-1">04:16 AM</span>
+</div>
+</div>
+</div>
+<!-- Quick Contextual Prompt Pills -->
+<div class="mt-space-sm pt-space-xs flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+<button class="px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm whitespace-nowrap hover:bg-surface-container-high transition-colors shrink-0">
+          🔊 Recite Talbiyah audio
+        </button>
+<button class="px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm whitespace-nowrap hover:bg-surface-container-high transition-colors shrink-0">
+          ♿ Wheelchair booth Gate 1
+        </button>
+<button class="px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm whitespace-nowrap hover:bg-surface-container-high transition-colors shrink-0">
+          📞 Contact Maulana Zubair
+        </button>
+</div>
+</div>
+</div>
+<!-- Docked Interactive Input Dock & Sensory Controls -->
+<div class="px-margin-mobile">
+<div class="bg-surface-container-lowest rounded-xl p-space-xs shadow-md">
+<form class="flex items-center gap-space-xs" id="copilot-input-form" onsubmit="event.preventDefault(); window.sendPrompt();">
+<button class="w-10 h-10 rounded-lg bg-surface-container text-on-surface-variant flex items-center justify-center hover:text-on-surface hover:bg-surface-container-high transition-colors shrink-0" title="Scan Arabic Signboard" type="button">
+<span class="material-symbols-outlined text-[20px]">photo_camera</span>
+</button>
+<input class="flex-1 bg-surface-container-low text-on-surface placeholder:text-on-surface-variant px-3 py-2 rounded-lg font-body-md text-body-md outline-none focus:bg-surface-container transition-all" id="chat-input-field" placeholder="Ask Copilot in Urdu, English or Arabic..." type="text"/>
+<button class="w-10 h-10 rounded-lg bg-surface-container text-on-surface-variant flex items-center justify-center hover:text-on-surface hover:bg-surface-container-high transition-colors shrink-0" title="Speak to Copilot" type="button">
+<span class="material-symbols-outlined text-[20px]">mic</span>
+</button>
+<button class="w-10 h-10 rounded-lg bg-primary text-on-primary flex items-center justify-center active:scale-95 transition-transform shrink-0" title="Send Query" type="submit">
+<span class="material-symbols-outlined text-[18px]">send</span>
+</button>
+</form>
+</div>
+</div>
+</div>
+<script>
+  (function initCopilotInteractive() {
+    let currentRound = 3;
+    const maxRounds = 7;
+    const roundNumberEl = document.getElementById('circuit-number');
+    const ringEl = document.getElementById('tawaf-ring');
+    const nextBtn = document.getElementById('btn-next-circuit');
+    const resetBtn = document.getElementById('btn-reset-tawaf');
+    const duaBtn = document.getElementById('btn-play-dua');
+    const duaPlayText = document.getElementById('dua-play-text');
+    let isPlaying = false;
+
+    // Circumference = 2 * PI * 42 ~= 263.89
+    const circumference = 264;
+
+    function updateRing() {
+      if (!ringEl || !roundNumberEl) return;
+      roundNumberEl.textContent = currentRound;
+      const progress = currentRound / maxRounds;
+      const offset = circumference - (progress * circumference);
+      ringEl.style.strokeDashoffset = offset;
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        if (currentRound < maxRounds) {
+          currentRound += 1;
+        } else {
+          currentRound = 1;
+        }
+        updateRing();
+      });
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        currentRound = 1;
+        updateRing();
+      });
+    }
+
+    if (duaBtn && duaPlayText) {
+      duaBtn.addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        if (isPlaying) {
+          duaPlayText.textContent = 'Pause Recitation';
+          duaBtn.classList.add('text-primary');
+        } else {
+          duaPlayText.textContent = 'Listen Audio';
+          duaBtn.classList.remove('text-primary');
+        }
+      });
+    }
+
+    window.sendPrompt = function() {
+      const input = document.getElementById('chat-input-field');
+      const chatStream = document.getElementById('chat-stream');
+      if (!input || !chatStream || !input.value.trim()) return;
+
+      const userText = input.value.trim();
+      input.value = '';
+
+      // Append User message
+      const userMsgDiv = document.createElement('div');
+      userMsgDiv.className = 'flex items-start justify-end gap-2 animate-fadeIn';
+      userMsgDiv.innerHTML = `
+        <div class="bg-primary text-on-primary rounded-2xl rounded-tr-sm p-3 max-w-[82%]">
+          <p class="font-body-md text-body-md">${userText}</p>
+          <span class="font-label-sm text-label-sm text-primary-fixed-dim block text-right mt-1">Just now</span>
+        </div>
+        <div class="w-6 h-6 rounded-full bg-secondary flex items-center justify-center text-on-secondary shrink-0 mt-1">
+          <span class="material-symbols-outlined text-[12px]">person</span>
+        </div>
+      `;
+      chatStream.appendChild(userMsgDiv);
+      chatStream.scrollTop = chatStream.scrollHeight;
+
+      // Simulated AI Companion response
+      setTimeout(() => {
+        const aiMsgDiv = document.createElement('div');
+        aiMsgDiv.className = 'flex items-start gap-2 animate-fadeIn';
+        aiMsgDiv.innerHTML = `
+          <div class="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-on-primary shrink-0 mt-1">
+            <span class="material-symbols-outlined text-[12px]">smart_toy</span>
+          </div>
+          <div class="bg-surface-container-low rounded-2xl rounded-tl-sm p-3 max-w-[85%] text-on-surface">
+            <p class="font-body-md text-body-md">
+              JazakAllah Khair Dr. Arshad. I have logged this query for your family's Umrah record. If this pertains to Haram gates, Gate 1 (King Abdulaziz) escalator access is open now.
+            </p>
+            <span class="font-label-sm text-label-sm text-on-surface-variant block text-right mt-1">Just now</span>
+          </div>
+        `;
+        chatStream.appendChild(aiMsgDiv);
+        chatStream.scrollTop = chatStream.scrollHeight;
+      }, 700);
+    };
+
+    // Ensure bottom bar Copilot tab highlights correctly
+    try {
+      const navLinks = document.querySelectorAll('nav a');
+      navLinks.forEach(link => {
+        if (link.getAttribute('data-path') === 'copilot') {
+          link.classList.remove('text-on-surface-variant');
+          link.classList.add('text-primary', 'font-semibold');
+          const icon = link.querySelector('.material-symbols-outlined');
+          if (icon) {
+            icon.style.fontVariationSettings = "'FILL' 1";
+          }
+        }
+      });
+    } catch (e) {
+      // Graceful fallback
+    }
+  })();
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/85 backdrop-blur-xl shadow-[0_-2px_10px_rgba(0,0,0,0.03)]" data-active-classes="text-primary font-semibold"><div class="flex justify-around items-center h-16 px-space-xs"><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-1 py-1 text-on-surface-variant hover:text-on-surface transition-colors" data-path="trip" href="#"><span class="material-symbols-outlined text-[20px]">route</span><span class="font-label-sm text-label-sm mt-0.5 text-center">Trip</span></a><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-1 py-1 text-on-surface-variant hover:text-on-surface transition-colors" data-path="visas" href="#"><span class="material-symbols-outlined text-[20px]">badge</span><span class="font-label-sm text-label-sm mt-0.5 text-center">Visas</span></a><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-1 py-1 text-on-surface-variant hover:text-on-surface transition-colors" data-path="vouchers" href="#"><span class="material-symbols-outlined text-[20px]">confirmation_number</span><span class="font-label-sm text-label-sm mt-0.5 text-center">Vouchers</span></a><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-1 py-1 text-on-surface-variant hover:text-on-surface transition-colors" data-path="copilot" href="#"><span class="material-symbols-outlined text-[20px]">support_agent</span><span class="font-label-sm text-label-sm mt-0.5 text-center">Copilot</span></a><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-1 py-1 text-on-surface-variant hover:text-on-surface transition-colors" data-path="profile" href="#"><span class="material-symbols-outlined text-[20px]">account_circle</span><span class="font-label-sm text-label-sm mt-0.5 text-center">Profile</span></a></div></nav></body></html>

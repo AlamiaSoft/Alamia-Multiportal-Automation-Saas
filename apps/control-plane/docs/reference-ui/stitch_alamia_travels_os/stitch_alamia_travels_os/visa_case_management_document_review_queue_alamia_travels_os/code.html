@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-error-container":"#93000a","on-tertiary-fixed-variant":"#005049","on-error":"#ffffff","surface-tint":"#525f75","on-tertiary":"#ffffff","inverse-primary":"#bac7e1","outline":"#75777d","tertiary-container":"#00201d","surface-container-low":"#eff4ff","secondary-fixed":"#d3e4ff","secondary":"#426086","surface-container-high":"#dce9ff","surface-container-highest":"#d3e4fe","on-tertiary-fixed":"#00201d","error":"#ba1a1a","primary-fixed-dim":"#bac7e1","on-secondary-fixed-variant":"#29486d","surface-bright":"#f8f9ff","primary-container":"#0e1c2f","surface-variant":"#d3e4fe","inverse-surface":"#213145","tertiary-fixed-dim":"#6bd8cb","on-secondary-container":"#3b5a7f","primary":"#000000","tertiary":"#000000","on-primary":"#ffffff","secondary-fixed-dim":"#aac9f4","primary-fixed":"#d6e3fe","background":"#f8f9ff","on-primary-fixed":"#0e1c2f","surface":"#f8f9ff","inverse-on-surface":"#eaf1ff","on-secondary-fixed":"#001c38","on-secondary":"#ffffff","surface-dim":"#cbdbf5","error-container":"#ffdad6","on-primary-fixed-variant":"#3a475c","on-tertiary-container":"#0c9488","secondary-container":"#b3d1fd","on-primary-container":"#77849c","surface-container":"#e5eeff","on-surface-variant":"#44474c","on-surface":"#0b1c30","surface-container-lowest":"#ffffff","outline-variant":"#c5c6cd","tertiary-fixed":"#89f5e7","on-background":"#0b1c30"},borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},spacing:{"space-xl":"2rem","space-sm":"0.5rem","space-lg":"1.25rem","gutter-compact":"0.5rem","space-xs":"0.25rem","margin":"1.5rem","space-md":"0.75rem","gutter":"1rem","gutter-spacious":"1.5rem","margin-mobile":"0.75rem"},fontFamily:{"label-md":["Inter"],"headline-md":["Plus Jakarta Sans"],"label-lg":["Inter"],"headline-sm":["Plus Jakarta Sans"],"data-mono-md":["Inter"],"data-mono-sm":["Inter"],"label-sm":["Inter"],"body-sm":["Plus Jakarta Sans"],"display-lg":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"]},fontSize:{"label-md":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"600"}],"headline-md":["20px",{"lineHeight":"28px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-lg":["13px",{"lineHeight":"18px","letterSpacing":"0.01em","fontWeight":"600"}],"headline-sm":["16px",{"lineHeight":"24px","letterSpacing":"-0.005em","fontWeight":"600"}],"data-mono-md":["13px",{"lineHeight":"18px","letterSpacing":"-0.01em","fontWeight":"500"}],"data-mono-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"600"}],"label-sm":["10px",{"lineHeight":"12px","letterSpacing":"0.04em","fontWeight":"700"}],"body-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.005em","fontWeight":"400"}],"display-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-lg":["15px",{"lineHeight":"22px","letterSpacing":"0em","fontWeight":"400"}],"body-md":["13px",{"lineHeight":"18px","letterSpacing":"0em","fontWeight":"400"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}]}}}};</script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col min-h-0"><div class="h-16 px-space-md flex items-center gap-space-sm bg-surface-container-lowest shadow-[0_1px_4px_rgba(0,0,0,0.03)]"><div class="w-9 h-9 rounded bg-primary-container text-on-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-lg">flight_takeoff</span></div><div class="flex flex-col min-w-0 flex-1"><div class="flex items-center justify-between"><span class="font-headline-sm text-headline-sm text-on-surface truncate leading-none">AlamiaSoft</span><span class="font-label-sm text-label-sm bg-surface-container text-secondary px-space-xs rounded">v3.4</span></div><span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant truncate mt-space-xs">TRAVEL OS ENTERPRISE</span></div></div><div class="px-space-md py-space-sm overflow-y-auto flex-1"><nav class="flex flex-col gap-space-lg" data-active-classes="bg-primary-container text-on-primary font-label-md rounded"><div class="flex flex-col gap-space-xs"><span class="px-space-sm py-space-xs font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">OVERVIEW</span><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="executive-operations-command-dashboard" href="#"><span class="font-body-md text-body-md">Dashboard / Command</span></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="my-work-tasks" href="#"><span class="font-body-md text-body-md">My Work &amp; Tasks</span><span class="font-label-sm text-label-sm bg-secondary text-on-secondary px-space-xs rounded">5</span></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="departures-calendar" href="#"><span class="font-body-md text-body-md">Departures &amp; Calendar</span></a></div><div class="flex flex-col gap-space-xs"><span class="px-space-sm py-space-xs font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">SALES &amp; CRM</span><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="crm-leads-quotation-pipeline-board" href="#"><span class="font-body-md text-body-md">Leads &amp; Quotations</span><span class="font-label-sm text-label-sm bg-secondary-container text-on-secondary-container px-space-xs rounded">12</span></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="customers-directory" href="#"><span class="font-body-md text-body-md">Customers &amp; Directory</span></a></div><div class="flex flex-col gap-space-xs"><span class="px-space-sm py-space-xs font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">TRAVEL OPERATIONS</span><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="central-booking-workspace" href="#"><span class="font-body-md text-body-md">Central Bookings</span></a><a aria-current="page" class="flex items-center justify-between px-space-sm py-space-xs transition-colors bg-primary-container text-on-primary font-label-md rounded" data-path="visa-cases-consular" href="#"><span class="font-body-md text-body-md">Visas &amp; Consular</span><span class="font-label-sm text-label-sm bg-error-container text-on-error-container px-space-xs rounded">8</span></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="hajj-umrah-operations" href="#"><span class="font-body-md text-body-md">Hajj &amp; Umrah Operations</span></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="flights-gds-ticketing" href="#"><span class="font-body-md text-body-md">Flights &amp; GDS Ticketing</span></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="hotels-transfers" href="#"><span class="font-body-md text-body-md">Hotels &amp; Transfers</span></a></div><div class="flex flex-col gap-space-xs"><span class="px-space-sm py-space-xs font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">FINANCIALS &amp; LEDGER</span><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="invoices-receipts" href="#"><span class="font-body-md text-body-md">Invoices &amp; Receipts</span></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="supplier-payables-balances" href="#"><span class="font-body-md text-body-md">Supplier Payables</span></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="agent-commissions" href="#"><span class="font-body-md text-body-md">Agent Commissions</span></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="reports-profitability" href="#"><span class="font-body-md text-body-md">Reports &amp; Profitability</span></a></div><div class="flex flex-col gap-space-xs"><span class="px-space-sm py-space-xs font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">CONFIGURATION</span><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="agency-settings-staff-roles" href="#"><span class="font-body-md text-body-md">Agency &amp; Staff Roles</span></a><a class="flex items-center justify-between px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="document-voucher-templates" href="#"><span class="font-body-md text-body-md">Templates &amp; Vouchers</span></a></div></nav></div></div><div class="p-space-sm m-space-sm rounded bg-surface-container-lowest shadow-[0_1px_3px_rgba(0,0,0,0.03)] flex flex-col gap-space-xs"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-on-tertiary-container"></span><span class="font-data-mono-sm text-data-mono-sm text-on-surface truncate">GDS Sabre &amp; Amadeus Active</span></div><div class="flex items-center justify-between text-on-surface-variant"><span class="font-data-mono-sm text-data-mono-sm">ID #ALT-8842</span><span class="font-label-sm text-label-sm bg-surface-container px-space-xs rounded">SYS ONLINE</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/90 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 px-space-lg flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md min-w-0 max-w-sm"><div class="flex flex-col min-w-0"><div class="flex items-center gap-space-xs cursor-pointer"><span class="font-headline-sm text-headline-sm text-on-surface truncate">Al-Buraq Premier Travel</span><span class="material-symbols-outlined text-on-surface-variant text-base">unfold_more</span></div><div class="flex items-center gap-space-xs"><span class="font-label-sm text-label-sm bg-secondary-container text-on-secondary-container px-space-xs rounded">Falcon Branch - Lahore</span></div></div></div><div class="flex-1 max-w-xl"><div class="relative flex items-center bg-surface-container-lowest rounded px-space-sm py-space-xs shadow-[0_1px_3px_rgba(0,0,0,0.04)]"><span class="material-symbols-outlined text-on-surface-variant text-base mr-space-xs">search</span><input class="w-full bg-transparent font-body-sm text-body-sm text-on-surface outline-none placeholder:text-on-surface-variant/70" placeholder="Search customers, PNRs, booking refs, passport #, invoices..." type="text"/><kbd class="font-data-mono-sm text-data-mono-sm bg-surface-container text-on-surface-variant px-space-xs py-0.5 rounded">Ctrl+K</kbd></div></div><div class="flex items-center gap-space-md shrink-0"><button class="flex items-center gap-space-xs bg-primary text-on-primary px-space-sm py-space-xs rounded font-label-md text-label-md hover:bg-on-surface transition-colors shadow-[0_1px_3px_rgba(0,0,0,0.08)]"><span class="material-symbols-outlined text-base">add</span><span>Quick Action</span><span class="material-symbols-outlined text-sm">expand_more</span></button><div class="flex items-center bg-surface-container rounded px-space-xs py-0.5"><button class="font-data-mono-sm text-data-mono-sm px-space-xs py-0.5 rounded bg-surface-container-lowest text-on-surface shadow-[0_1px_2px_rgba(0,0,0,0.04)]">PKR</button><button class="font-data-mono-sm text-data-mono-sm px-space-xs py-0.5 text-on-surface-variant hover:text-on-surface">USD</button><button class="font-data-mono-sm text-data-mono-sm px-space-xs py-0.5 text-on-surface-variant hover:text-on-surface">SAR</button></div><button class="flex items-center gap-space-xs bg-tertiary-container text-on-tertiary-container px-space-sm py-space-xs rounded font-label-md text-label-md hover:bg-tertiary-container/90 transition-colors"><span class="material-symbols-outlined text-base text-tertiary-fixed">auto_awesome</span><span class="hidden xl:inline">Alamia AI Copilot</span></button><button class="relative p-space-xs rounded hover:bg-surface-container transition-colors text-on-surface-variant"><span class="material-symbols-outlined text-xl">notifications</span><span class="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-error border border-surface"></span></button><div class="flex items-center gap-space-sm pl-space-xs border-l border-outline-variant/30"><div class="flex flex-col text-right hidden lg:flex"><span class="font-label-md text-label-md text-on-surface">Tariq Mansoor</span><span class="font-label-sm text-label-sm text-on-surface-variant">Sr. Operations Lead</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="relative pt-16 w-full px-gutter bg-surface min-h-screen"><div class="flex flex-col w-full pb-16">
+<!-- Breadcrumbs & Operations Header -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md py-space-sm mb-space-sm">
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">
+<span>Travel Operations</span>
+<span class="material-symbols-outlined text-[13px]">chevron_right</span>
+<span>Visa Cases &amp; Consular</span>
+<span class="material-symbols-outlined text-[13px]">chevron_right</span>
+<span class="text-secondary font-semibold">Document Review &amp; Biometrics Queue</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Visa Case Management &amp; Consular Review Queue</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 max-w-3xl">Live consular pipeline, multi-jurisdiction document verification, biometrics scheduling, and embassy submission tracking.</p>
+</div>
+<!-- Action Buttons -->
+<div class="flex items-center gap-space-xs shrink-0 flex-wrap">
+<button class="flex items-center gap-space-xs bg-surface-container-low hover:bg-surface-container text-on-surface px-space-sm py-1.5 rounded font-label-md text-label-md shadow-sm transition-colors">
+<span class="material-symbols-outlined text-[16px] text-secondary">sync</span>
+<span>Batch VFS/Gerry's Sync</span>
+</button>
+<button class="flex items-center gap-space-xs bg-surface-container-low hover:bg-surface-container text-on-surface px-space-sm py-1.5 rounded font-label-md text-label-md shadow-sm transition-colors">
+<span class="material-symbols-outlined text-[16px] text-secondary">picture_as_pdf</span>
+<span>Export Consular Dossier</span>
+</button>
+<button class="flex items-center gap-space-xs bg-primary text-on-primary hover:bg-on-surface px-space-md py-1.5 rounded font-label-md text-label-md shadow-sm transition-colors">
+<span class="material-symbols-outlined text-[16px]">add_circle</span>
+<span>New Visa Case</span>
+</button>
+</div>
+</div>
+<!-- Top Metric & Status KPI Ribbon (4 High-Density Cards) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md mb-space-md">
+<!-- KPI 1 -->
+<div class="bg-surface-container-lowest rounded p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Active Visa Cases</span>
+<div class="flex items-baseline gap-space-xs mt-1">
+<span class="font-display-lg text-display-lg text-on-surface font-bold leading-none">74</span>
+<span class="font-label-md text-label-md text-secondary font-medium">In Progress</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm bg-surface-container text-secondary px-1.5 py-0.5 rounded font-bold">+12% This Mo</span>
+</div>
+<div class="mt-space-sm pt-space-xs flex items-center justify-between text-on-surface-variant bg-surface-container-low/60 p-space-xs rounded">
+<span class="font-data-mono-sm text-data-mono-sm truncate">32 Schengen • 18 UK • 14 Saudi • 10 Other</span>
+<span class="material-symbols-outlined text-[16px] text-secondary shrink-0">public</span>
+</div>
+</div>
+<!-- KPI 2 -->
+<div class="bg-surface-container-lowest rounded p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Document Verification</span>
+<div class="flex items-baseline gap-space-xs mt-1">
+<span class="font-display-lg text-display-lg text-on-surface font-bold leading-none">86.4%</span>
+<span class="font-label-md text-label-md text-on-tertiary-container font-medium">Compliance</span>
+</div>
+</div>
+<div class="w-7 h-7 rounded-full bg-secondary-container/40 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+</div>
+</div>
+<div class="mt-space-sm pt-space-xs flex items-center justify-between text-on-surface-variant bg-surface-container-low/60 p-space-xs rounded">
+<div class="flex items-center gap-1 min-w-0">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span class="font-data-mono-sm text-data-mono-sm truncate">18 Docs Pending</span>
+</div>
+<span class="font-label-sm text-label-sm text-error bg-error-container/60 px-1.5 py-0.2 rounded font-medium flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[12px]">warning</span> 3 Rejected
+        </span>
+</div>
+</div>
+<!-- KPI 3 -->
+<div class="bg-surface-container-lowest rounded p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Biometrics &amp; Appointments</span>
+<div class="flex items-baseline gap-space-xs mt-1">
+<span class="font-display-lg text-display-lg text-on-surface font-bold leading-none">11</span>
+<span class="font-label-md text-label-md text-secondary font-medium">Next 7 Days</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm bg-error-container text-on-error-container px-1.5 py-0.5 rounded font-bold animate-pulse">2 in &lt;48h</span>
+</div>
+<div class="mt-space-sm pt-space-xs flex items-center justify-between text-on-surface-variant bg-surface-container-low/60 p-space-xs rounded">
+<span class="font-data-mono-sm text-data-mono-sm truncate">4 VFS LHE • 5 Gerry's ISB • 2 Etimad</span>
+<span class="material-symbols-outlined text-[16px] text-secondary shrink-0">calendar_month</span>
+</div>
+</div>
+<!-- KPI 4 -->
+<div class="bg-surface-container-lowest rounded p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Passports in Safe Vault</span>
+<div class="flex items-baseline gap-space-xs mt-1">
+<span class="font-display-lg text-display-lg text-on-surface font-bold leading-none">42</span>
+<span class="font-label-md text-label-md text-secondary font-medium">Custody Units</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm bg-surface-container text-on-tertiary-container px-1.5 py-0.5 rounded font-semibold">Audited 100%</span>
+</div>
+<div class="mt-space-sm pt-space-xs flex items-center justify-between text-on-surface-variant bg-surface-container-low/60 p-space-xs rounded">
+<span class="font-data-mono-sm text-data-mono-sm truncate">Drawer B-04 • Ref #ALT-SEC-891</span>
+<span class="material-symbols-outlined text-[16px] text-secondary shrink-0">lock</span>
+</div>
+</div>
+</div>
+<!-- Secondary Controls & Filter Bar -->
+<div class="bg-surface-container-lowest rounded p-space-sm shadow-sm mb-space-md flex flex-col gap-space-sm">
+<!-- View Switcher Tabs -->
+<div class="flex items-center gap-1 overflow-x-auto pb-1 scrollbar-none">
+<button class="px-space-sm py-1.5 rounded bg-primary-container text-on-primary font-label-md text-label-md flex items-center gap-space-xs shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[15px]">fact_check</span>
+<span>Document Review Queue</span>
+<span class="bg-surface-container-lowest/20 px-1.5 py-0.2 rounded text-[10px]">18</span>
+</button>
+<button class="px-space-sm py-1.5 rounded hover:bg-surface-container-low text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex items-center gap-space-xs shrink-0 transition-colors">
+<span class="material-symbols-outlined text-[15px]">folder_shared</span>
+<span>All Visa Cases</span>
+<span class="bg-surface-container px-1.5 py-0.2 rounded text-[10px] text-on-surface">74</span>
+</button>
+<button class="px-space-sm py-1.5 rounded hover:bg-surface-container-low text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex items-center gap-space-xs shrink-0 transition-colors">
+<span class="material-symbols-outlined text-[15px]">fingerprint</span>
+<span>Biometrics &amp; Appointments</span>
+<span class="bg-surface-container px-1.5 py-0.2 rounded text-[10px] text-on-surface">11</span>
+</button>
+<button class="px-space-sm py-1.5 rounded hover:bg-surface-container-low text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex items-center gap-space-xs shrink-0 transition-colors">
+<span class="material-symbols-outlined text-[15px]">outgoing_mail</span>
+<span>Embassy Submission Batches</span>
+<span class="bg-surface-container px-1.5 py-0.2 rounded text-[10px] text-on-surface">6</span>
+</button>
+<button class="px-space-sm py-1.5 rounded hover:bg-surface-container-low text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex items-center gap-space-xs shrink-0 transition-colors">
+<span class="material-symbols-outlined text-[15px]">safety_check</span>
+<span>Passport Custody Vault</span>
+<span class="bg-surface-container px-1.5 py-0.2 rounded text-[10px] text-on-surface">42</span>
+</button>
+</div>
+<!-- Filter Fields Row -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-space-xs items-center pt-space-xs bg-surface-container-low/40 p-space-xs rounded">
+<!-- Search Input -->
+<div class="md:col-span-4 relative flex items-center bg-surface-container-lowest rounded px-space-sm py-1 shadow-xs">
+<span class="material-symbols-outlined text-on-surface-variant text-[17px] mr-space-xs">search</span>
+<input class="w-full bg-transparent font-body-sm text-body-sm text-on-surface outline-none placeholder:text-on-surface-variant/70" placeholder="Search by applicant name, passport #, REF, tracking..." type="text"/>
+</div>
+<!-- Destination Filter -->
+<div class="md:col-span-2">
+<select class="w-full bg-surface-container-lowest text-on-surface font-body-sm text-body-sm rounded px-space-xs py-1.5 outline-none cursor-pointer shadow-xs">
+<option>Destination: All (Schengen, UK, KSA...)</option>
+<option>Schengen Area (Spain, France, DE)</option>
+<option>United Kingdom (UKVI)</option>
+<option>Saudi Arabia (e-Visa / Umrah)</option>
+<option>United States (B1/B2)</option>
+<option>United Arab Emirates</option>
+<option>Canada (TRV)</option>
+</select>
+</div>
+<!-- Visa Category Filter -->
+<div class="md:col-span-2">
+<select class="w-full bg-surface-container-lowest text-on-surface font-body-sm text-body-sm rounded px-space-xs py-1.5 outline-none cursor-pointer shadow-xs">
+<option>Category: All (Tourist, Business...)</option>
+<option>Tourist / Leisure</option>
+<option>Umrah &amp; Religious</option>
+<option>Business / Commercial</option>
+<option>Family Visit / Dependent</option>
+<option>Student / Study Visa</option>
+</select>
+</div>
+<!-- Stage Filter -->
+<div class="md:col-span-2">
+<select class="w-full bg-surface-container-lowest text-on-surface font-body-sm text-body-sm rounded px-space-xs py-1.5 outline-none cursor-pointer shadow-xs">
+<option>Status: Docs Under Review (18)</option>
+<option>All Stages</option>
+<option>Biometrics Booked</option>
+<option>Embassy Submitted</option>
+<option>Decided / Stamped</option>
+<option>Needs Applicant Action</option>
+</select>
+</div>
+<!-- Assigned Consultant & Reset -->
+<div class="md:col-span-2 flex items-center gap-space-xs">
+<select class="w-full bg-surface-container-lowest text-on-surface font-body-sm text-body-sm rounded px-space-xs py-1.5 outline-none cursor-pointer shadow-xs">
+<option>Consultant: All</option>
+<option>Sarah Khan</option>
+<option>Usman Ali</option>
+<option>Tariq Mansoor</option>
+</select>
+<button class="p-1.5 rounded bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant hover:text-on-surface shadow-xs transition-colors shrink-0" title="Reset Filters">
+<span class="material-symbols-outlined text-[17px]">restart_alt</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Main Split-Screen Workspace (2-Column Grid) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md items-start">
+<!-- LEFT COLUMN (60%): Case Worklist & Document Checklist Matrix -->
+<div class="lg:col-span-7 flex flex-col gap-space-md">
+<!-- List Controls & Batch Ribbon -->
+<div class="flex items-center justify-between px-space-xs">
+<div class="flex items-center gap-space-sm">
+<label class="flex items-center gap-space-xs cursor-pointer">
+<input checked="" class="rounded w-4 h-4 text-primary accent-primary cursor-pointer" type="checkbox"/>
+<span class="font-label-md text-label-md text-on-surface">Select Visible (4)</span>
+</label>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">Queue: 18 Files Requiring Verification</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="flex items-center gap-1 bg-surface-container hover:bg-surface-container-high text-on-surface px-space-xs py-1 rounded font-label-sm text-label-sm transition-colors">
+<span class="material-symbols-outlined text-[14px] text-on-tertiary-container">done_all</span>
+<span>Bulk Approve Checked</span>
+</button>
+<button class="flex items-center gap-1 bg-surface-container hover:bg-surface-container-high text-on-surface px-space-xs py-1 rounded font-label-sm text-label-sm transition-colors">
+<span class="material-symbols-outlined text-[14px] text-secondary">chat</span>
+<span>WhatsApp Reminders</span>
+</button>
+</div>
+</div>
+<!-- CARD 1 (Active/Selected Case Item) -->
+<div class="bg-surface-container-lowest rounded p-space-md shadow-sm relative overflow-hidden bg-gradient-to-r from-surface-container-low/40 via-surface-container-lowest to-surface-container-lowest">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-primary"></div>
+<!-- Card 1 Header -->
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-space-xs pl-space-xs">
+<div class="flex items-start gap-space-sm min-w-0">
+<input checked="" class="rounded w-4 h-4 mt-1 accent-primary" type="checkbox"/>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface">#VSA-2025-0841</span>
+<span class="font-label-sm text-label-sm bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded font-semibold">Schengen (Spain Short-Stay Tourist C-Type)</span>
+<span class="font-label-sm text-label-sm bg-error-container text-on-error-container px-2 py-0.5 rounded font-bold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[12px]">alarm</span> Urgent: Departs in 18d
+                </span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold mt-1 truncate">
+                Ayesha Siddiqua <span class="font-body-sm text-body-sm font-normal text-on-surface-variant">(34y, Female) — Family Group Leader</span>
+</h2>
+<div class="flex items-center gap-space-sm text-on-surface-variant font-data-mono-sm text-data-mono-sm mt-0.5 flex-wrap">
+<span>Passport #PK-9912048</span>
+<span>•</span>
+<span>Linked Booking: <a class="text-secondary underline font-medium" href="#">#ALT-0482</a></span>
+<span>•</span>
+<span>CRM Lead: <a class="text-secondary underline font-medium" href="#">#INQ-9394</a></span>
+<span>•</span>
+<span>BLS Center: Lahore</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col items-end gap-1 shrink-0 pl-space-xs sm:pl-0">
+<span class="font-label-sm text-label-sm bg-surface-container text-on-secondary-container px-2 py-1 rounded font-semibold">Under Document Review (4/6 Verified)</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">Consultant: <strong class="text-on-surface">Sarah Khan</strong></span>
+</div>
+</div>
+<!-- Embedded Document Verification Checklist Matrix -->
+<div class="mt-space-md pl-space-xs">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Embassy Verification Ledger (BLS Spain Guidelines)</span>
+<span class="font-data-mono-sm text-data-mono-sm text-secondary font-semibold">Compliance Rating: 66.7%</span>
+</div>
+<div class="grid grid-cols-1 gap-1.5 bg-surface-container-low/50 p-space-xs rounded">
+<!-- Doc Item 1 -->
+<div class="flex items-center justify-between bg-surface-container-lowest p-space-xs rounded shadow-2xs hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-space-xs min-w-0">
+<span class="material-symbols-outlined text-[18px] text-on-tertiary-container shrink-0">check_circle</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium truncate">1. Passport Bio Page &amp; Historical Visas</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant shrink-0 hidden sm:inline">(Exp: Nov 2029 • 2 Prior Schengen Validated)</span>
+</div>
+<div class="flex items-center gap-space-xs shrink-0">
+<span class="font-label-sm text-label-sm bg-surface-container text-on-tertiary-container px-1.5 py-0.2 rounded font-semibold">Verified OK</span>
+<button class="p-1 text-on-surface-variant hover:text-on-surface" title="Preview Document">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+</button>
+</div>
+</div>
+<!-- Doc Item 2 -->
+<div class="flex items-center justify-between bg-surface-container-lowest p-space-xs rounded shadow-2xs hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-space-xs min-w-0">
+<span class="material-symbols-outlined text-[18px] text-on-tertiary-container shrink-0">check_circle</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium truncate">2. 6-Month Bank Statement (Habib Bank Ltd)</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant shrink-0 hidden sm:inline">(PKR 4,280,000 Closing • Stamped &amp; Signed)</span>
+</div>
+<div class="flex items-center gap-space-xs shrink-0">
+<span class="font-label-sm text-label-sm bg-surface-container text-on-tertiary-container px-1.5 py-0.2 rounded font-semibold">Verified OK</span>
+<button class="p-1 text-on-surface-variant hover:text-on-surface" title="Preview Document">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+</button>
+</div>
+</div>
+<!-- Doc Item 3 -->
+<div class="flex items-center justify-between bg-surface-container-lowest p-space-xs rounded shadow-2xs hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-space-xs min-w-0">
+<span class="material-symbols-outlined text-[18px] text-on-tertiary-container shrink-0">check_circle</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium truncate">3. FBR Tax Returns &amp; Active Taxpayer List (ATL)</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant shrink-0 hidden sm:inline">(Tax Year 2023-2024 • NTN #481920-1 Verified)</span>
+</div>
+<div class="flex items-center gap-space-xs shrink-0">
+<span class="font-label-sm text-label-sm bg-surface-container text-on-tertiary-container px-1.5 py-0.2 rounded font-semibold">Verified OK</span>
+<button class="p-1 text-on-surface-variant hover:text-on-surface" title="Preview Document">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+</button>
+</div>
+</div>
+<!-- Doc Item 4 (EXCEPTION / ACTION REQUIRED) -->
+<div class="flex items-center justify-between bg-surface-container-lowest p-space-xs rounded shadow-2xs bg-error-container/10">
+<div class="flex items-center gap-space-xs min-w-0">
+<span class="material-symbols-outlined text-[18px] text-error shrink-0">error</span>
+<span class="font-body-sm text-body-sm text-on-surface font-bold truncate">4. Chamber of Commerce / Employment Letter</span>
+<span class="font-data-mono-sm text-data-mono-sm text-error shrink-0 hidden sm:inline">(Outdated: Issued Oct 12 &gt; 30d Rule • Missing QR)</span>
+</div>
+<div class="flex items-center gap-space-xs shrink-0">
+<span class="font-label-sm text-label-sm bg-error-container text-on-error-container px-2 py-0.5 rounded font-bold">Action Required</span>
+<button class="bg-primary text-on-primary text-[10px] font-label-sm px-2 py-1 rounded hover:bg-on-surface transition-colors">
+                  Inspect in Copilot
+                </button>
+</div>
+</div>
+<!-- Doc Item 5 -->
+<div class="flex items-center justify-between bg-surface-container-lowest p-space-xs rounded shadow-2xs hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-space-xs min-w-0">
+<span class="material-symbols-outlined text-[18px] text-on-tertiary-container shrink-0">check_circle</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium truncate">5. Return Flight Reservation (Sabre PNR #PK-88291)</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant shrink-0 hidden sm:inline">(PK-711 LHE-BCN-MAD-LHE • Matches 14d Itinerary)</span>
+</div>
+<div class="flex items-center gap-space-xs shrink-0">
+<span class="font-label-sm text-label-sm bg-surface-container text-on-tertiary-container px-1.5 py-0.2 rounded font-semibold">Verified OK</span>
+<button class="p-1 text-on-surface-variant hover:text-on-surface" title="Preview Document">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+</button>
+</div>
+</div>
+<!-- Doc Item 6 -->
+<div class="flex items-center justify-between bg-surface-container-lowest p-space-xs rounded shadow-2xs hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-space-xs min-w-0">
+<span class="material-symbols-outlined text-[18px] text-on-tertiary-container shrink-0">check_circle</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium truncate">6. Schengen Travel Health Insurance Policy</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant shrink-0 hidden sm:inline">(EUR 50,000 Medical Coverage • Allianz Worldwide)</span>
+</div>
+<div class="flex items-center gap-space-xs shrink-0">
+<span class="font-label-sm text-label-sm bg-surface-container text-on-tertiary-container px-1.5 py-0.2 rounded font-semibold">Verified OK</span>
+<button class="p-1 text-on-surface-variant hover:text-on-surface" title="Preview Document">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Case Actions Toolbar -->
+<div class="mt-space-md pt-space-xs flex items-center justify-between gap-space-sm pl-space-xs flex-wrap">
+<div class="flex items-center gap-space-xs">
+<button class="bg-surface-container text-on-surface hover:bg-surface-container-high px-space-sm py-1.5 rounded font-label-md text-label-md flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[16px] text-error">flag</span>
+<span>Flag Incomplete</span>
+</button>
+<button class="bg-surface-container text-on-surface hover:bg-surface-container-high px-space-sm py-1.5 rounded font-label-md text-label-md flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[16px] text-secondary">forum</span>
+<span>Client WhatsApp</span>
+</button>
+</div>
+<button class="bg-on-tertiary-container text-on-tertiary px-space-md py-1.5 rounded font-label-md text-label-md flex items-center gap-1.5 hover:opacity-95 shadow-xs transition-opacity">
+<span class="material-symbols-outlined text-[17px]">task_alt</span>
+<span>Approve File For Submission</span>
+</button>
+</div>
+</div>
+<!-- CARD 2: UK Standard Visitor -->
+<div class="bg-surface-container-lowest rounded p-space-md shadow-sm">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-space-xs">
+<div class="flex items-start gap-space-sm min-w-0">
+<input class="rounded w-4 h-4 mt-1 accent-primary" type="checkbox"/>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface">#VSA-2025-0839</span>
+<span class="font-label-sm text-label-sm bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded font-semibold">UK Standard Visitor (6 Months)</span>
+<span class="font-label-sm text-label-sm bg-surface-container text-secondary px-2 py-0.5 rounded font-bold">Priority Processing</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold mt-1 truncate">
+                Mrs. Shagufta Parveen (52y) &amp; Maryam Bilal (22y)
+              </h2>
+<div class="flex items-center gap-space-sm text-on-surface-variant font-data-mono-sm text-data-mono-sm mt-0.5 flex-wrap">
+<span>Family Dependent Application</span>
+<span>•</span>
+<span>VFS Global Gerry's Lahore</span>
+<span>•</span>
+<span>GWF Ref #099238120</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col items-end gap-1 shrink-0">
+<span class="font-label-sm text-label-sm bg-surface-container text-on-tertiary-container px-2 py-1 rounded font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">event_available</span> Biometrics: Nov 24 @ 10:30 AM
+            </span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">Consultant: <strong class="text-on-surface">Usman Ali</strong></span>
+</div>
+</div>
+<div class="mt-space-sm bg-surface-container-low/50 p-space-xs rounded flex items-center justify-between flex-wrap gap-space-xs">
+<div class="flex items-center gap-space-xs font-data-mono-sm text-data-mono-sm text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-on-tertiary-container">verified</span>
+<span>All 7 Mandatory Documents Approved</span>
+<span class="text-on-surface-variant">| Appointment Slip Generated &amp; SMS Dispatched</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="bg-surface-container-lowest hover:bg-surface-container text-on-surface px-space-xs py-1 rounded font-label-sm text-label-sm shadow-2xs transition-colors">
+              View VFS Appointment Slip
+            </button>
+<button class="bg-surface-container-lowest hover:bg-surface-container text-on-surface px-space-xs py-1 rounded font-label-sm text-label-sm shadow-2xs transition-colors">
+              Track Passport Return
+            </button>
+</div>
+</div>
+</div>
+<!-- CARD 3: Saudi Tourist e-Visa / Umrah -->
+<div class="bg-surface-container-lowest rounded p-space-md shadow-sm">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-space-xs">
+<div class="flex items-start gap-space-sm min-w-0">
+<input class="rounded w-4 h-4 mt-1 accent-primary" type="checkbox"/>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface">#VSA-2025-0844</span>
+<span class="font-label-sm text-label-sm bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded font-semibold">Saudi Tourist e-Visa (1 Year Multi-Entry)</span>
+<span class="font-label-sm text-label-sm bg-error-container text-on-error-container px-2 py-0.5 rounded font-bold animate-pulse">Critical: &lt;24h TTL</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold mt-1 truncate">
+                Fatima Farooq (Child, 8y)
+              </h2>
+<div class="flex items-center gap-space-sm text-on-surface-variant font-data-mono-sm text-data-mono-sm mt-0.5 flex-wrap">
+<span>Linked Guardian: Dr. Arshad Farooq (#ALT-2025-0482)</span>
+<span>•</span>
+<span>Passport #PK-8820199</span>
+<span>•</span>
+<span>Etimad Lahore</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col items-end gap-1 shrink-0">
+<span class="font-label-sm text-label-sm bg-surface-container text-secondary px-2 py-1 rounded font-semibold">Saudi Etimad Biometrics Required</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">Consultant: <strong class="text-on-surface">Sarah Khan</strong></span>
+</div>
+</div>
+<!-- Alert Notification Box -->
+<div class="mt-space-sm bg-surface-container p-space-xs rounded flex items-center justify-between gap-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[17px] text-secondary">info</span>
+<p class="font-body-sm text-body-sm text-on-surface">Biometrics center slot allocated at <strong>Etimad Lahore for Nov 24, 09:15 AM</strong>. Guardian consent affidavit verified.</p>
+</div>
+<div class="flex items-center gap-space-xs shrink-0">
+<button class="bg-surface-container-lowest hover:bg-surface-container text-on-surface px-space-xs py-1 rounded font-label-sm text-label-sm shadow-2xs transition-colors">
+              Re-send Token SMS
+            </button>
+<button class="bg-primary text-on-primary hover:bg-on-surface px-space-xs py-1 rounded font-label-sm text-label-sm shadow-2xs transition-colors">
+              Confirm Etimad Token
+            </button>
+</div>
+</div>
+</div>
+<!-- CARD 4: USA B1/B2 Visa -->
+<div class="bg-surface-container-lowest rounded p-space-md shadow-sm">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-space-xs">
+<div class="flex items-start gap-space-sm min-w-0">
+<input class="rounded w-4 h-4 mt-1 accent-primary" type="checkbox"/>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface">#VSA-2025-0832</span>
+<span class="font-label-sm text-label-sm bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded font-semibold">USA B1/B2 Visitor Visa</span>
+<span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-2 py-0.5 rounded font-semibold">Standard Priority</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold mt-1 truncate">
+                Engr. Bilal Masood (38y)
+              </h2>
+<div class="flex items-center gap-space-sm text-on-surface-variant font-data-mono-sm text-data-mono-sm mt-0.5 flex-wrap">
+<span>Software Architect • Business Conference</span>
+<span>•</span>
+<span>Passport #PK-5510291</span>
+<span>•</span>
+<span>US Embassy Islamabad</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col items-end gap-1 shrink-0">
+<span class="font-label-sm text-label-sm bg-surface-container text-secondary px-2 py-1 rounded font-semibold">DS-160 Form Review</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">Consultant: <strong class="text-on-surface">Tariq Mansoor</strong></span>
+</div>
+</div>
+<div class="mt-space-sm bg-surface-container-low/50 p-space-xs rounded flex items-center justify-between flex-wrap gap-space-xs">
+<div class="flex items-center gap-space-xs font-data-mono-sm text-data-mono-sm text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-on-tertiary-container">receipt_long</span>
+<span>DS-160 Draft Complete (CEAC Barcode #AA00C49821)</span>
+<span class="text-on-surface-variant">| MRV Fee Paid PKR 54,000 (Allied Bank Slip #ABL-8941)</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="bg-surface-container-lowest hover:bg-surface-container text-on-surface px-space-xs py-1 rounded font-label-sm text-label-sm shadow-2xs transition-colors">
+              Lock DS-160 &amp; Submit
+            </button>
+<button class="bg-surface-container-lowest hover:bg-surface-container text-on-surface px-space-xs py-1 rounded font-label-sm text-label-sm shadow-2xs transition-colors">
+              Appointment Radar
+            </button>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN (40%): Inspector & Consular Compliance Copilot Drawer -->
+<div class="lg:col-span-5 flex flex-col gap-space-md sticky top-20">
+<!-- TOP INSPECTOR SECTION: Live Document Inspector & OCR Check -->
+<div class="bg-surface-container-lowest rounded p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-secondary">document_scanner</span>
+<span class="font-label-lg text-label-lg text-on-surface font-bold">Document Inspector &amp; OCR Engine</span>
+</div>
+<span class="font-label-sm text-label-sm bg-error-container text-on-error-container px-2 py-0.5 rounded font-bold">Flagged File</span>
+</div>
+<!-- Target Document Context -->
+<div class="p-space-xs bg-surface-container-low rounded flex items-center justify-between">
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Current Item In Focus</span>
+<span class="font-body-sm text-body-sm text-on-surface font-bold truncate">Chamber Recommendation Letter.pdf</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">Case: #VSA-2025-0841 (Ayesha Siddiqua)</span>
+</div>
+<span class="font-data-mono-sm text-data-mono-sm bg-surface-container-lowest text-on-surface px-2 py-1 rounded shadow-2xs">300 DPI • 1.8 MB</span>
+</div>
+<!-- Document Preview Canvas Snippet -->
+<div class="relative bg-surface-container rounded p-space-sm overflow-hidden min-h-[140px] flex flex-col justify-between">
+<div class="flex items-center justify-between opacity-80">
+<div class="flex items-center gap-1">
+<span class="w-2.5 h-2.5 rounded-full bg-error"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-surface-tint"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+</div>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">Uploaded via Client Portal 2h ago</span>
+</div>
+<div class="bg-surface-container-lowest p-space-sm rounded shadow-sm text-on-surface space-y-1">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm font-bold tracking-wider">LAHORE CHAMBER OF COMMERCE</span>
+<span class="font-label-sm text-label-sm bg-surface-container px-1 py-0.5 rounded">REF: LCCI/EXP/2025/89</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-tight">
+              "This is to certify that M/S Siddiqua Textile Imports (Pvt) Ltd is a registered member. Director Ms. Ayesha Siddiqua is scheduled to visit Barcelona for trade expo..."
+            </p>
+<div class="flex items-center justify-between pt-1">
+<span class="font-data-mono-sm text-data-mono-sm text-error font-bold">Dated: 12-October-2025</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant italic">[Physical Seal Missing QR Attestation]</span>
+</div>
+</div>
+</div>
+<!-- Automated AI Inspection Checklist -->
+<div class="flex flex-col gap-1.5 pt-space-xs">
+<div class="flex items-start gap-space-xs bg-surface-container-low/60 p-space-xs rounded">
+<span class="material-symbols-outlined text-[16px] text-on-tertiary-container mt-0.5">check_circle</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">OCR Name &amp; Entity Match: Passed</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Applicant name and NTN precisely match passport #PK-9912048 records.</span>
+</div>
+</div>
+<div class="flex items-start gap-space-xs bg-error-container/20 p-space-xs rounded">
+<span class="material-symbols-outlined text-[16px] text-error mt-0.5">warning</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-error font-semibold">Embassy Validity Rule: Warning (Expired Validity)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Spain BLS requires employment/chamber letters dated within 30 days of appointment. This file is &gt;38 days old.</span>
+</div>
+</div>
+<div class="flex items-start gap-space-xs bg-error-container/20 p-space-xs rounded">
+<span class="material-symbols-outlined text-[16px] text-error mt-0.5">cancel</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-error font-semibold">Stamp &amp; Verification: Missing QR Barcode Sticker</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">BLS requires electronic e-verification barcode on chamber letters from Pakistan.</span>
+</div>
+</div>
+</div>
+<!-- Inspector Action Buttons -->
+<div class="grid grid-cols-2 gap-space-xs pt-space-xs">
+<button class="bg-surface-container hover:bg-surface-container-high text-on-surface py-2 rounded font-label-md text-label-md transition-colors text-center">
+            Accept with Exception
+          </button>
+<button class="bg-error text-on-error hover:bg-on-surface py-2 rounded font-label-md text-label-md transition-colors text-center flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[15px]">send_and_archive</span>
+<span>Reject &amp; WhatsApp Client</span>
+</button>
+</div>
+</div>
+<!-- MIDDLE SECTION: Consular Appointment Radar -->
+<div class="bg-surface-container-lowest rounded p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-secondary">radar</span>
+<span class="font-label-lg text-label-lg text-on-surface font-bold">Consular Appointment Radar</span>
+</div>
+<span class="font-label-sm text-label-sm bg-surface-container text-secondary px-2 py-0.5 rounded font-semibold">4 Scheduled</span>
+</div>
+<div class="flex flex-col gap-1.5">
+<!-- Slot 1 -->
+<div class="flex items-center justify-between p-space-xs bg-surface-container-low/40 rounded hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-space-xs min-w-0">
+<div class="flex flex-col items-center bg-surface-container-lowest px-2 py-1 rounded shadow-2xs shrink-0 text-center">
+<span class="font-label-sm text-label-sm uppercase text-secondary font-bold">Nov</span>
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface leading-tight">24</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-sm text-body-sm text-on-surface font-bold truncate">Fatima Farooq (8y)</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">Saudi Etimad Lahore • 09:15 AM</span>
+</div>
+</div>
+<span class="font-data-mono-sm text-data-mono-sm bg-surface-container text-on-surface px-1.5 py-0.5 rounded">Token #ETM-981</span>
+</div>
+<!-- Slot 2 -->
+<div class="flex items-center justify-between p-space-xs bg-surface-container-low/40 rounded hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-space-xs min-w-0">
+<div class="flex flex-col items-center bg-surface-container-lowest px-2 py-1 rounded shadow-2xs shrink-0 text-center">
+<span class="font-label-sm text-label-sm uppercase text-secondary font-bold">Nov</span>
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface leading-tight">24</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-sm text-body-sm text-on-surface font-bold truncate">Mrs. Shagufta Parveen</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">VFS UK Lahore • 10:30 AM</span>
+</div>
+</div>
+<span class="font-data-mono-sm text-data-mono-sm bg-surface-container text-on-surface px-1.5 py-0.5 rounded">Ref #GWF-099</span>
+</div>
+<!-- Slot 3 -->
+<div class="flex items-center justify-between p-space-xs bg-surface-container-low/40 rounded hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-space-xs min-w-0">
+<div class="flex flex-col items-center bg-surface-container-lowest px-2 py-1 rounded shadow-2xs shrink-0 text-center">
+<span class="font-label-sm text-label-sm uppercase text-secondary font-bold">Nov</span>
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface leading-tight">26</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-sm text-body-sm text-on-surface font-bold truncate">Ayesha Siddiqua</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">BLS Spain Lahore • 11:00 AM</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm bg-error-container text-on-error-container px-1.5 py-0.5 rounded font-bold">Slot Pending</span>
+</div>
+<!-- Slot 4 -->
+<div class="flex items-center justify-between p-space-xs bg-surface-container-low/40 rounded hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-space-xs min-w-0">
+<div class="flex flex-col items-center bg-surface-container-lowest px-2 py-1 rounded shadow-2xs shrink-0 text-center">
+<span class="font-label-sm text-label-sm uppercase text-secondary font-bold">Dec</span>
+<span class="font-data-mono-md text-data-mono-md font-bold text-on-surface leading-tight">02</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-sm text-body-sm text-on-surface font-bold truncate">Dr. Mansoor Ul Haq</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">US Embassy Islamabad • 08:30 AM</span>
+</div>
+</div>
+<span class="font-data-mono-sm text-data-mono-sm bg-surface-container text-on-tertiary-container px-1.5 py-0.5 rounded font-bold">MRV Confirmed</span>
+</div>
+</div>
+</div>
+<!-- BOTTOM SECTION: Alamia Consular Copilot & Regulatory Feed -->
+<div class="bg-surface-container-lowest rounded p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-on-tertiary-container">auto_awesome</span>
+<span class="font-label-lg text-label-lg text-on-surface font-bold">Consular Copilot &amp; Regulatory Feed</span>
+</div>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">Live Feed</span>
+</div>
+<div class="space-y-2">
+<div class="p-space-xs bg-surface-container-low rounded">
+<div class="flex items-center gap-1 font-label-sm text-label-sm text-on-surface font-semibold mb-0.5">
+<span class="material-symbols-outlined text-[14px] text-secondary">campaign</span>
+<span>Spain Consulate Islamabad Update</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Minimum financial threshold updated to <strong>€113.40/day per person</strong> (approx PKR 34,500/day). Bank statements must reflect at least 90 days of consistent ledger entries.</p>
+</div>
+<div class="p-space-xs bg-surface-container-low rounded">
+<div class="flex items-center gap-1 font-label-sm text-label-sm text-on-surface font-semibold mb-0.5">
+<span class="material-symbols-outlined text-[14px] text-secondary">speed</span>
+<span>UKVI Priority Turnaround Alert</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">UKVI Islamabad running standard decisions in 14 working days, Priority Service averaging 5 days. No biometrics backlog currently.</p>
+</div>
+</div>
+<!-- AI Assistant Action Triggers -->
+<div class="flex flex-col gap-1.5 pt-space-xs">
+<button class="flex items-center justify-between p-space-xs rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-body-sm text-body-sm transition-colors text-left">
+<span class="flex items-center gap-space-xs truncate">
+<span class="material-symbols-outlined text-[16px] text-secondary">edit_note</span>
+<span>Draft Consular Cover Letter (Bilingual)</span>
+</span>
+<span class="material-symbols-outlined text-[15px] text-on-surface-variant">arrow_forward</span>
+</button>
+<button class="flex items-center justify-between p-space-xs rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-body-sm text-body-sm transition-colors text-left">
+<span class="flex items-center gap-space-xs truncate">
+<span class="material-symbols-outlined text-[16px] text-secondary">calculate</span>
+<span>Auto-Calculate Family Financial Guarantee</span>
+</span>
+<span class="material-symbols-outlined text-[15px] text-on-surface-variant">arrow_forward</span>
+</button>
+<button class="flex items-center justify-between p-space-xs rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-body-sm text-body-sm transition-colors text-left">
+<span class="flex items-center gap-space-xs truncate">
+<span class="material-symbols-outlined text-[16px] text-secondary">inventory_2</span>
+<span>Generate Safe Vault Custody Tag &amp; Barcode</span>
+</span>
+<span class="material-symbols-outlined text-[15px] text-on-surface-variant">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Docked Contextual Bottom Quick Bar -->
+<div class="fixed bottom-3 left-76 right-4 lg:left-80 lg:right-6 bg-primary-container text-on-primary rounded p-space-sm shadow-xl z-30 flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded bg-surface-container-lowest/15 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px] text-tertiary-fixed">rule_folder</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-md text-label-md text-on-primary font-bold">1 Case Selected</span>
+<span class="font-data-mono-sm text-data-mono-sm bg-surface-container-lowest/20 px-1.5 rounded">#VSA-2025-0841</span>
+<span class="font-label-sm text-label-sm text-tertiary-fixed font-semibold truncate hidden md:inline">Ayesha Siddiqua (Spain Tourist)</span>
+</div>
+<span class="font-data-mono-sm text-data-mono-sm text-on-primary-container">Associated PNR: #PK-88291 • Central Booking: #ALT-0482</span>
+</div>
+</div>
+<!-- Quick Buttons on Docked Bar -->
+<div class="flex items-center gap-space-xs shrink-0 flex-wrap">
+<button class="bg-surface-container-lowest/15 hover:bg-surface-container-lowest/25 text-on-primary px-space-xs py-1 rounded font-label-sm text-label-sm flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[14px]">print</span>
+<span>Print Dossier</span>
+</button>
+<button class="bg-surface-container-lowest/15 hover:bg-surface-container-lowest/25 text-on-primary px-space-xs py-1 rounded font-label-sm text-label-sm flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[14px]">archive</span>
+<span>Download .ZIP</span>
+</button>
+<button class="bg-surface-container-lowest/15 hover:bg-surface-container-lowest/25 text-on-primary px-space-xs py-1 rounded font-label-sm text-label-sm flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[14px]">description</span>
+<span>Cover Letter</span>
+</button>
+<button class="bg-on-tertiary-container hover:opacity-95 text-on-tertiary px-space-sm py-1 rounded font-label-sm text-label-sm flex items-center gap-1 transition-opacity shadow-xs">
+<span class="material-symbols-outlined text-[14px]">sync</span>
+<span>Sync Central #ALT-0482</span>
+</button>
+</div>
+</div>
+</div></main></div></body></html>

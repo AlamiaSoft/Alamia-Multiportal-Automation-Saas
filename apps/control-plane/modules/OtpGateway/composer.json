@@ -1,0 +1,22 @@
+{
+    "name": "alamia/otp-gateway-module",
+    "description": "Alamia SaaS Platform OTP Webhook & Per-Mailbox Channel Lock Module (Email + Android SMS Gateway).",
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\OtpGateway\\": ["app/", "src/"],
+            "Modules\\OtpGateway\\Database\\Factories\\": "database/factories/",
+            "Modules\\OtpGateway\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\OtpGateway\\Tests\\": "tests/"
+        }
+    }
+}

@@ -1,0 +1,28 @@
+services:
+  control-plane:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: alamia-control-plane
+    restart: unless-stopped
+    ports:
+      - "${CONTROL_PLANE_PORT:-8000}:8000"
+    environment:
+      APP_ENV: local
+      APP_URL: http://127.0.0.1:${CONTROL_PLANE_PORT:-8000}
+      DB_CONNECTION: sqlite
+      ALAMIA_DOMAINS_PATH: /var/www/domains
+    volumes:
+      # Live bind-mount of Laravel app so source edits apply immediately without rebuilding image
+      - .:/var/www/html
+      # Linux-native vendor volume so Composer path symlinks (packages/alamia-core) work cleanly on Windows hosts
+      - control-plane-vendor:/var/www/html/vendor
+      # Read-only mount of repo domain packs so `php artisan alamia:sync-playbooks` reads live route.json + playbooks
+      - ../../domains:/var/www/domains:ro
+    command: >
+      sh -c "if [ ! -f vendor/autoload.php ]; then composer install --no-interaction --prefer-dist; fi &&
+      php artisan package:discover --ansi &&
+      php artisan serve --host=0.0.0.0 --port=8000"
+
+volumes:
+  control-plane-vendor:

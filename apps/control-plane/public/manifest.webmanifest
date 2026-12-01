@@ -1,0 +1,25 @@
+{
+  "name": "Alamia Automation Control Plane",
+  "short_name": "Alamia Control",
+  "description": "Multi-portal automation quotas, OTP gateway, and live country booking playbooks.",
+  "start_url": "/playbooks",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#f59e0b",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/apple-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/alamia-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

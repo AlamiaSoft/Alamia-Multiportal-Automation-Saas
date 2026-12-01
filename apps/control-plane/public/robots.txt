@@ -1,0 +1,5 @@
+# Indexing disabled during private pilot phase.
+# When ready for public launch, switch to allowing public marketing pages
+# while keeping Disallow: /admin, /app/, /api/.
+User-agent: *
+Disallow: /

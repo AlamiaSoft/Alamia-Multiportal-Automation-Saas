@@ -1,0 +1,67 @@
+parameters:
+  paths:
+    - packages/alamia-core/src
+    - app
+    - modules/TravelOS/src
+
+  layers:
+    - name: App
+      collectors:
+        - type: directory
+          value: app/.*
+    - name: ModuleTravelOS
+      collectors:
+        - type: directory
+          value: modules/TravelOS/src/.*
+    - name: DomainBilling
+      collectors:
+        - type: directory
+          value: packages/alamia-core/src/Billing/.*
+    - name: DomainIdentity
+      collectors:
+        - type: directory
+          value: packages/alamia-core/src/Identity/.*
+    - name: DomainTenant
+      collectors:
+        - type: directory
+          value: packages/alamia-core/src/Tenant/.*
+    - name: DomainKernel
+      collectors:
+        - type: directory
+          value: packages/alamia-core/src/Kernel/.*
+    - name: DomainPlatform
+      collectors:
+        - type: directory
+          value: packages/alamia-core/src/Platform/.*
+
+  ruleset:
+    App:
+      - DomainBilling
+      - DomainIdentity
+      - DomainTenant
+      - DomainPlatform
+      - DomainKernel
+      - ModuleTravelOS
+    ModuleTravelOS:
+      - App
+      - DomainTenant
+      - DomainKernel
+      - DomainPlatform
+    DomainBilling:
+      - DomainKernel
+      - DomainPlatform
+    DomainIdentity:
+      - DomainKernel
+      - DomainPlatform
+      - App
+    DomainTenant:
+      - DomainKernel
+      - DomainPlatform
+      - App
+    DomainPlatform:
+      - DomainKernel
+    DomainKernel:
+      - App
+      - DomainPlatform
+      - DomainTenant
+    # Add explicit rules preventing unauthorized cross-domain access

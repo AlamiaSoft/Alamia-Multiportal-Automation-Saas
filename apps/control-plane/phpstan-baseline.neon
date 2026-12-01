@@ -1,0 +1,2749 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Copilot/TravelOSAlamia360Bridge.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: modules/TravelOS/src/Copilot/TravelOSAlamia360Bridge.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: modules/TravelOS/src/Copilot/TravelOSAlamia360Bridge.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Modules\\TravelOS\\Models\\Branch\>\|Modules\\TravelOS\\Models\\Branch\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/AirTicketController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\AirTicket\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 5
+			path: modules/TravelOS/src/Http/Controllers/AirTicketController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Appointment\:\:\$cancellation_reason\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/AppointmentController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Appointment\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 3
+			path: modules/TravelOS/src/Http/Controllers/AppointmentController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Modules\\TravelOS\\Models\\Branch\>\|Modules\\TravelOS\\Models\\Branch\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/BookingController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/BookingController.php
+
+		-
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
+			count: 2
+			path: modules/TravelOS/src/Http/Controllers/CopilotMcpController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\HajjUmrahGroup\:\:\$branch_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Http/Controllers/HajjGroupController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Lead\:\:\$branch_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/LeadController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Lead\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/LeadController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Lead\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/LeadController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Lead\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/LeadController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Lead\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/LeadController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Modules\\TravelOS\\Models\\Branch\>\|Modules\\TravelOS\\Models\\Branch\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/PackageController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Modules\\TravelOS\\Models\\Branch\>\|Modules\\TravelOS\\Models\\Branch\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/SupplierController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Supplier\:\:\$branch_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/SupplierController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Supplier\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/SupplierController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Branch\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSExpenseController.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 2
+			path: modules/TravelOS/src/Http/Controllers/TravelOSExpenseController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Pagination\\AbstractPaginator\<int,Modules\\TravelOS\\Models\\Expense\>\:\:through\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSExpenseController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\|Carbon\\CarbonImmutable\|string\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: modules/TravelOS/src/Http/Controllers/TravelOSExpenseController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: modules/TravelOS/src/Http/Controllers/TravelOSExpenseController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>is_owner" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSFinancialsController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>role" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSFinancialsController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$amount\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSInvoiceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Http/Controllers/TravelOSInvoiceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_lead_passenger\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSInvoiceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$method\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSInvoiceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSInvoiceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nationality\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSInvoiceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$paid_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSInvoiceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$passport_number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSInvoiceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$reference_no\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSInvoiceController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Branch\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Http/Controllers/TravelOSInvoiceController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSInvoiceController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Http/Controllers/TravelOSInvoiceController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$passport_number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSInvoiceController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Http/Controllers/TravelOSInvoiceController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSInvoiceController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: modules/TravelOS/src/Http/Controllers/TravelOSInvoiceController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 6
+			path: modules/TravelOS/src/Http/Controllers/TravelOSInvoiceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Modules\\TravelOS\\Models\\Customer\>\|Modules\\TravelOS\\Models\\Customer\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSSalesController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Modules\\TravelOS\\Models\\Customer\>\|Modules\\TravelOS\\Models\\Customer\:\:\$passport_expiry\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSSalesController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Modules\\TravelOS\\Models\\Customer\>\|Modules\\TravelOS\\Models\\Customer\:\:\$passport_number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSSalesController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$amount\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSSalesController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Http/Controllers/TravelOSSalesController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_lead_passenger\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSSalesController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$method\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSSalesController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSSalesController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$paid_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSSalesController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$passport_expiry\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSSalesController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Branch\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSSalesController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Http/Controllers/TravelOSSalesController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSSalesController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$duration_days\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSSalesController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Http/Controllers/TravelOSSalesController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$price\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSSalesController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSSalesController.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSSalesController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: modules/TravelOS/src/Http/Controllers/TravelOSSalesController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Pagination\\AbstractPaginator\<int,Modules\\TravelOS\\Models\\Booking\>\:\:through\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSSalesController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 5
+			path: modules/TravelOS/src/Http/Controllers/TravelOSSalesController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>phone" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSSalesController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Modules\\TravelOS\\Models\\Customer\>\|Modules\\TravelOS\\Models\\Customer\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Modules\\TravelOS\\Models\\Customer\>\|Modules\\TravelOS\\Models\\Customer\:\:\$passport_expiry\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Modules\\TravelOS\\Models\\Customer\>\|Modules\\TravelOS\\Models\\Customer\:\:\$passport_number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Modules\\TravelOS\\Models\\TravelPackage\>\|Modules\\TravelOS\\Models\\TravelPackage\:\:\$price\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$airline\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$amount\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$arrival\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$class\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$departure\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$departure_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$embassy_reference\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$flight_number\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 4
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_lead_passenger\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$method\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$paid_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$pnr\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$reference_no\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$return_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 3
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\BookingPassenger\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Branch\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$is_vip\.$#'
+			identifier: property.notFound
+			count: 3
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 6
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$nationality\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$available_seats\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$capacity\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$departure_date\.$#'
+			identifier: property.notFound
+			count: 4
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$duration_days\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 4
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$price\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$return_date\.$#'
+			identifier: property.notFound
+			count: 3
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 3
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 3
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Modules\\TravelOS\\Models\\Booking\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Modules\\TravelOS\\Models\\Customer\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Modules\\TravelOS\\Models\\TravelPackage\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>embassy_reference" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>is_vip" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 6
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>nationality" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>phone" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>pnr" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>status" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/TravelOSWorkspaceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Modules\\TravelOS\\Models\\Branch\>\|Modules\\TravelOS\\Models\\Branch\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/VisaApplicationController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\VisaApplication\:\:\$embassy_reference\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Http/Controllers/VisaApplicationController.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\VisaApplication\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 5
+			path: modules/TravelOS/src/Http/Controllers/VisaApplicationController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Models/AirTicket.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\AirTicket\:\:\$cost\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Models/AirTicket.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\AirTicket\:\:\$selling_price\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Models/AirTicket.php
+
+		-
+			message: '#^Method Hidehalo\\Nanoid\\Client\:\:generateId\(\) invoked with 3 parameters, 0\-2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/TravelOS/src/Models/AirTicket.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Models/Appointment.php
+
+		-
+			message: '#^Method Hidehalo\\Nanoid\\Client\:\:generateId\(\) invoked with 3 parameters, 0\-2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/TravelOS/src/Models/Appointment.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Models/Booking.php
+
+		-
+			message: '#^Method Hidehalo\\Nanoid\\Client\:\:generateId\(\) invoked with 3 parameters, 0\-2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/TravelOS/src/Models/Booking.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Models/Branch.php
+
+		-
+			message: '#^Method Hidehalo\\Nanoid\\Client\:\:generateId\(\) invoked with 3 parameters, 0\-2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/TravelOS/src/Models/Branch.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Models/Customer.php
+
+		-
+			message: '#^Method Hidehalo\\Nanoid\\Client\:\:generateId\(\) invoked with 3 parameters, 0\-2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/TravelOS/src/Models/Customer.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Models/Expense.php
+
+		-
+			message: '#^Method Hidehalo\\Nanoid\\Client\:\:generateId\(\) invoked with 3 parameters, 0\-2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/TravelOS/src/Models/Expense.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Models/HajjUmrahGroup.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\HajjUmrahGroup\:\:\$capacity\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Models/HajjUmrahGroup.php
+
+		-
+			message: '#^Method Hidehalo\\Nanoid\\Client\:\:generateId\(\) invoked with 3 parameters, 0\-2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/TravelOS/src/Models/HajjUmrahGroup.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Models/Lead.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Lead\:\:\$converted_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Models/Lead.php
+
+		-
+			message: '#^Method Hidehalo\\Nanoid\\Client\:\:generateId\(\) invoked with 3 parameters, 0\-2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/TravelOS/src/Models/Lead.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Models/Payment.php
+
+		-
+			message: '#^Method Hidehalo\\Nanoid\\Client\:\:generateId\(\) invoked with 3 parameters, 0\-2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/TravelOS/src/Models/Payment.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Models/Pilgrim.php
+
+		-
+			message: '#^Method Hidehalo\\Nanoid\\Client\:\:generateId\(\) invoked with 3 parameters, 0\-2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/TravelOS/src/Models/Pilgrim.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Models/Supplier.php
+
+		-
+			message: '#^Method Hidehalo\\Nanoid\\Client\:\:generateId\(\) invoked with 3 parameters, 0\-2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/TravelOS/src/Models/Supplier.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Models/SupplierInvoice.php
+
+		-
+			message: '#^Method Hidehalo\\Nanoid\\Client\:\:generateId\(\) invoked with 3 parameters, 0\-2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/TravelOS/src/Models/SupplierInvoice.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Models/TravelPackage.php
+
+		-
+			message: '#^Method Hidehalo\\Nanoid\\Client\:\:generateId\(\) invoked with 3 parameters, 0\-2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/TravelOS/src/Models/TravelPackage.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Models/VisaApplication.php
+
+		-
+			message: '#^Method Hidehalo\\Nanoid\\Client\:\:generateId\(\) invoked with 3 parameters, 0\-2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: modules/TravelOS/src/Models/VisaApplication.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$airline\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingActivityQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$amount\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingActivityQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$arrival\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingActivityQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 3
+			path: modules/TravelOS/src/Queries/BookingActivityQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$departure\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingActivityQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$destination_country\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingActivityQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$embassy_reference\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingActivityQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$flight_number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingActivityQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$method\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingActivityQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$notes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingActivityQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$paid_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingActivityQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$pnr\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingActivityQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$reference_no\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingActivityQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingActivityQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ticket_number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingActivityQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$visa_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingActivityQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Queries/BookingActivityQuery.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: modules/TravelOS/src/Queries/BookingActivityQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: modules/TravelOS/src/Queries/BookingAttentionQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$passport_expiry\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingAttentionQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$passport_number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingAttentionQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 4
+			path: modules/TravelOS/src/Queries/BookingAttentionQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 3
+			path: modules/TravelOS/src/Queries/BookingAttentionQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$departure_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingAttentionQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: modules/TravelOS/src/Queries/BookingAttentionQuery.php
+
+		-
+			message: '#^Offset ''critical''\|''high''\|''medium'' on array\{critical\: 1, high\: 2, medium\: 3\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: modules/TravelOS/src/Queries/BookingAttentionQuery.php
+
+		-
+			message: '#^Parameter \#1 \$array of function usort contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingAttentionQuery.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function usort contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingAttentionQuery.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 4
+			path: modules/TravelOS/src/Queries/BookingAttentionQuery.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type Modules\\TravelOS\\Models\\TravelPackage\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: modules/TravelOS/src/Queries/BookingAttentionQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingSearchQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingSearchQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$departure_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingSearchQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingSearchQuery.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Modules\\TravelOS\\Models\\Booking\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingSearchQuery.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingSearchQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_lead_passenger\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$passport_expiry\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$passport_number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$is_vip\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$passport_number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$departure_date\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Queries/BookingSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$destination\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$return_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingSummaryQuery.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: modules/TravelOS/src/Queries/BookingSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$budget\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/CustomerSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/CustomerSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: modules/TravelOS/src/Queries/CustomerSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$interest\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/CustomerSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/CustomerSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$notes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/CustomerSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$package\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Queries/CustomerSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$paid_amount\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/CustomerSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$reference_no\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/CustomerSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$scheduled_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/CustomerSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Queries/CustomerSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$total_amount\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/CustomerSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/CustomerSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$branch_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/CustomerSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/CustomerSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/CustomerSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$is_vip\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/CustomerSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/CustomerSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$nationality\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/CustomerSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$passport_expiry\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/CustomerSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$passport_number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/CustomerSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/CustomerSummaryQuery.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 3
+			path: modules/TravelOS/src/Queries/CustomerSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/DailyCashRegisterQuery.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: modules/TravelOS/src/Queries/DailyCashRegisterQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Queries/MyWorkQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Queries/MyWorkQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Appointment\:\:\$duration_minutes\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Queries/MyWorkQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Appointment\:\:\$notes\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Queries/MyWorkQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Appointment\:\:\$scheduled_at\.$#'
+			identifier: property.notFound
+			count: 4
+			path: modules/TravelOS/src/Queries/MyWorkQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Appointment\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Queries/MyWorkQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Lead\:\:\$budget\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/MyWorkQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Lead\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/MyWorkQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Lead\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/MyWorkQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Lead\:\:\$interest\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/MyWorkQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Lead\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/MyWorkQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Lead\:\:\$notes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/MyWorkQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Lead\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/MyWorkQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Lead\:\:\$source\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/MyWorkQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Lead\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/MyWorkQuery.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Modules\\TravelOS\\Models\\Appointment\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: modules/TravelOS/src/Queries/MyWorkQuery.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Modules\\TravelOS\\Models\\Lead\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: modules/TravelOS/src/Queries/MyWorkQuery.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: modules/TravelOS/src/Queries/MyWorkQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Branch\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Queries/OutstandingBalancesQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/OutstandingBalancesQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/OutstandingBalancesQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Supplier\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/OutstandingBalancesQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Supplier\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/OutstandingBalancesQuery.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Modules\\TravelOS\\Models\\Booking\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: modules/TravelOS/src/Queries/OutstandingBalancesQuery.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Modules\\TravelOS\\Models\\SupplierInvoice\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: modules/TravelOS/src/Queries/OutstandingBalancesQuery.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: modules/TravelOS/src/Queries/OutstandingBalancesQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Support\\HigherOrderCollectionProxy\<string, Illuminate\\Database\\Eloquent\\Model, Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\>\:\:\$payments\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/PaymentSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Queries/PaymentSummaryQuery.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{payment_id\: int, reference_no\: string, amount\: float, method\: string, status\: string, paid_at\: string\|null, received_by\: string, notes\: string\|null\}, Closure\(Modules\\TravelOS\\Models\\Payment\)\: array\{payment_id\: int, reference_no\: string, amount\: float, method\: string, status\: string, paid_at\: string\|null, received_by\: string, notes\: string\|null\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: modules/TravelOS/src/Queries/PaymentSummaryQuery.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: modules/TravelOS/src/Queries/PaymentSummaryQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Branch\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/RevenueReportQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Supplier\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/RevenueReportQuery.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<\(int\|string\),mixed\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: modules/TravelOS/src/Queries/RevenueReportQuery.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: modules/TravelOS/src/Queries/RevenueReportQuery.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>type" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: modules/TravelOS/src/Queries/RevenueReportQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$branch\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/SalesReportQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$package\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/SalesReportQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Branch\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/SalesReportQuery.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: modules/TravelOS/src/Queries/SalesReportQuery.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: modules/TravelOS/src/Queries/SalesReportQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$customer\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$reference_no\.$#'
+			identifier: property.notFound
+			count: 3
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\AirTicket\:\:\$airline\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\AirTicket\:\:\$arrival\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\AirTicket\:\:\$departure\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\AirTicket\:\:\$departure_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\AirTicket\:\:\$flight_number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Appointment\:\:\$notes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Appointment\:\:\$scheduled_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Appointment\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Appointment\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\BookingPassenger\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\BookingPassenger\:\:\$passport_expiry\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\BookingPassenger\:\:\$passport_number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Branch\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Lead\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Lead\:\:\$source\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Lead\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$available_seats\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$capacity\.$#'
+			identifier: property.notFound
+			count: 3
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$departure_date\.$#'
+			identifier: property.notFound
+			count: 2
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 4
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\TravelPackage\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\VisaApplication\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Modules\\TravelOS\\Models\\AirTicket\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Modules\\TravelOS\\Models\\Appointment\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Modules\\TravelOS\\Models\\Booking\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 3
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Modules\\TravelOS\\Models\\BookingPassenger\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Modules\\TravelOS\\Models\\Branch\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Modules\\TravelOS\\Models\\Lead\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Modules\\TravelOS\\Models\\TravelPackage\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Modules\\TravelOS\\Models\\VisaApplication\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:sortByDesc\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 10
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>phone" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>reference_no" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>status" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: modules/TravelOS/src/Queries/TenantDashboardQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/VisaStatusQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$passport_number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/VisaStatusQuery.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$reference_no\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/VisaStatusQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\BookingPassenger\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/VisaStatusQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\BookingPassenger\:\:\$passport_expiry\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/VisaStatusQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/VisaStatusQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$passport_expiry\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/VisaStatusQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\Customer\:\:\$passport_number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/VisaStatusQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\VisaApplication\:\:\$booking_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/VisaStatusQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\VisaApplication\:\:\$destination_country\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/VisaStatusQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\VisaApplication\:\:\$embassy_reference\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/VisaStatusQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\VisaApplication\:\:\$expected_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/VisaStatusQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\VisaApplication\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/VisaStatusQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\VisaApplication\:\:\$notes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/VisaStatusQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\VisaApplication\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/VisaStatusQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\VisaApplication\:\:\$submission_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/VisaStatusQuery.php
+
+		-
+			message: '#^Access to an undefined property Modules\\TravelOS\\Models\\VisaApplication\:\:\$visa_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: modules/TravelOS/src/Queries/VisaStatusQuery.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Modules\\TravelOS\\Models\\VisaApplication\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: modules/TravelOS/src/Queries/VisaStatusQuery.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: modules/TravelOS/src/Queries/VisaStatusQuery.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>passport_expiry" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: modules/TravelOS/src/Queries/VisaStatusQuery.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Audit\\Http\\Resources\\AuditLogResource\:\:\$action\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Audit/Http/Resources/AuditLogResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Audit\\Http\\Resources\\AuditLogResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Audit/Http/Resources/AuditLogResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Audit\\Http\\Resources\\AuditLogResource\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Audit/Http/Resources/AuditLogResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Audit\\Http\\Resources\\AuditLogResource\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: packages/alamia-core/src/Audit/Http/Resources/AuditLogResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Audit\\Http\\Resources\\AuditLogResource\:\:\$ip_address\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Audit/Http/Resources/AuditLogResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Audit\\Http\\Resources\\AuditLogResource\:\:\$resource_external_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Audit/Http/Resources/AuditLogResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Audit\\Http\\Resources\\AuditLogResource\:\:\$resource_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Audit/Http/Resources/AuditLogResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Audit\\Http\\Resources\\AuditLogResource\:\:\$resource_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Audit/Http/Resources/AuditLogResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Audit\\Http\\Resources\\AuditLogResource\:\:\$tenant\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Audit/Http/Resources/AuditLogResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Audit\\Http\\Resources\\AuditLogResource\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Audit/Http/Resources/AuditLogResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Audit\\Http\\Resources\\AuditLogResource\:\:\$user_agent\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Audit/Http/Resources/AuditLogResource.php
+
+		-
+			message: '#^Call to an undefined method Alamia\\Core\\Audit\\Http\\Resources\\AuditLogResource\:\:getChanges\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: packages/alamia-core/src/Audit/Http/Resources/AuditLogResource.php
+
+		-
+			message: '#^Call to an undefined method Alamia\\Core\\Audit\\Http\\Resources\\AuditLogResource\:\:isCreate\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: packages/alamia-core/src/Audit/Http/Resources/AuditLogResource.php
+
+		-
+			message: '#^Call to an undefined method Alamia\\Core\\Audit\\Http\\Resources\\AuditLogResource\:\:isDelete\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: packages/alamia-core/src/Audit/Http/Resources/AuditLogResource.php
+
+		-
+			message: '#^Call to an undefined method Alamia\\Core\\Audit\\Http\\Resources\\AuditLogResource\:\:isUpdate\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: packages/alamia-core/src/Audit/Http/Resources/AuditLogResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Audit\\Models\\AuditLog\:\:\$action\.$#'
+			identifier: property.notFound
+			count: 3
+			path: packages/alamia-core/src/Audit/Models/AuditLog.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Audit\\Models\\AuditLog\:\:\$new_values\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Audit/Models/AuditLog.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Audit\\Models\\AuditLog\:\:\$old_values\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Audit/Models/AuditLog.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Audit/Models/AuditLog.php
+
+		-
+			message: '#^Method Hidehalo\\Nanoid\\Client\:\:generateId\(\) invoked with 3 parameters, 0\-2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: packages/alamia-core/src/Audit/Models/AuditLog.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Authorization\\Models\\SuperAdmin\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Authorization/Commands/CreateSuperAdminCommand.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Authorization/Http/Middleware/SuperAdminOnly.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Authorization\\Http\\Resources\\RoleResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Authorization/Http/Resources/RoleResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Authorization\\Http\\Resources\\RoleResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: packages/alamia-core/src/Authorization/Http/Resources/RoleResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Authorization\\Http\\Resources\\RoleResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: packages/alamia-core/src/Authorization/Http/Resources/RoleResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Authorization\\Http\\Resources\\RoleResource\:\:\$permissions\.$#'
+			identifier: property.notFound
+			count: 3
+			path: packages/alamia-core/src/Authorization/Http/Resources/RoleResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Authorization\\Http\\Resources\\RoleResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Authorization/Http/Resources/RoleResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Authorization\\Http\\Resources\\SuperAdminResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Authorization/Http/Resources/SuperAdminResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Authorization\\Http\\Resources\\SuperAdminResource\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Authorization/Http/Resources/SuperAdminResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Authorization\\Http\\Resources\\SuperAdminResource\:\:\$email_verified_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Authorization/Http/Resources/SuperAdminResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Authorization\\Http\\Resources\\SuperAdminResource\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: packages/alamia-core/src/Authorization/Http/Resources/SuperAdminResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Authorization\\Http\\Resources\\SuperAdminResource\:\:\$last_login_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Authorization/Http/Resources/SuperAdminResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Authorization\\Http\\Resources\\SuperAdminResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Authorization/Http/Resources/SuperAdminResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Authorization\\Http\\Resources\\SuperAdminResource\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Authorization/Http/Resources/SuperAdminResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Authorization\\Http\\Resources\\SuperAdminResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Authorization/Http/Resources/SuperAdminResource.php
+
+		-
+			message: '#^Call to an undefined method Alamia\\Core\\Authorization\\Http\\Resources\\SuperAdminResource\:\:canImpersonate\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: packages/alamia-core/src/Authorization/Http/Resources/SuperAdminResource.php
+
+		-
+			message: '#^Call to an undefined method Alamia\\Core\\Authorization\\Http\\Resources\\SuperAdminResource\:\:isActive\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: packages/alamia-core/src/Authorization/Http/Resources/SuperAdminResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Authorization\\Http\\Resources\\UserResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Authorization/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Authorization\\Http\\Resources\\UserResource\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Authorization/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Authorization\\Http\\Resources\\UserResource\:\:\$email_verified_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Authorization/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Authorization\\Http\\Resources\\UserResource\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: packages/alamia-core/src/Authorization/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Authorization\\Http\\Resources\\UserResource\:\:\$last_login_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Authorization/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Authorization\\Http\\Resources\\UserResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Authorization/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Authorization\\Http\\Resources\\UserResource\:\:\$roles\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Authorization/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Authorization\\Http\\Resources\\UserResource\:\:\$tenants\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Authorization/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Authorization\\Http\\Resources\\UserResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Authorization/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Authorization\\Models\\SuperAdmin\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 2
+			path: packages/alamia-core/src/Authorization/Models/SuperAdmin.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Authorization/Models/SuperAdmin.php
+
+		-
+			message: '#^Method Hidehalo\\Nanoid\\Client\:\:generateId\(\) invoked with 3 parameters, 0\-2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: packages/alamia-core/src/Authorization/Models/SuperAdmin.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Billing\\Http\\Resources\\PlanResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Billing/Http/Resources/PlanResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Billing\\Http\\Resources\\PlanResource\:\:\$currency\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Billing/Http/Resources/PlanResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Billing\\Http\\Resources\\PlanResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: packages/alamia-core/src/Billing/Http/Resources/PlanResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Billing\\Http\\Resources\\PlanResource\:\:\$interval\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Billing/Http/Resources/PlanResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Billing\\Http\\Resources\\PlanResource\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Billing/Http/Resources/PlanResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Billing\\Http\\Resources\\PlanResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Billing/Http/Resources/PlanResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Billing\\Http\\Resources\\PlanResource\:\:\$price\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Billing/Http/Resources/PlanResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Billing\\Http\\Resources\\PlanResource\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Billing/Http/Resources/PlanResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Billing\\Http\\Resources\\PlanResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Billing/Http/Resources/PlanResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Billing\\Http\\Resources\\ProductResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Billing/Http/Resources/ProductResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Billing\\Http\\Resources\\ProductResource\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Billing/Http/Resources/ProductResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Billing\\Http\\Resources\\ProductResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: packages/alamia-core/src/Billing/Http/Resources/ProductResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Billing\\Http\\Resources\\ProductResource\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Billing/Http/Resources/ProductResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Billing\\Http\\Resources\\ProductResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Billing/Http/Resources/ProductResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Billing\\Http\\Resources\\ProductResource\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Billing/Http/Resources/ProductResource.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Billing\\Http\\Resources\\ProductResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Billing/Http/Resources/ProductResource.php
+
+		-
+			message: '#^Class Alamia\\Core\\Billing\\Providers\\BillingEngine not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: packages/alamia-core/src/Billing/Providers/BillingServiceProvider.php
+
+		-
+			message: '#^Call to an undefined method Laravel\\Socialite\\Contracts\\Provider\:\:stateless\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: packages/alamia-core/src/Controllers/API/V1/Auth/OAuthController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/Central/ProfileController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenants\.$#'
+			identifier: property.notFound
+			count: 3
+			path: packages/alamia-core/src/Controllers/API/V1/Central/TenantSelectionController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$action\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/AuditLogController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/AuditLogController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/AuditLogController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/AuditLogController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$ip_address\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/AuditLogController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$new_values\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/AuditLogController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$old_values\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/AuditLogController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$resource_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/AuditLogController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$resource_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/AuditLogController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user_agent\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/AuditLogController.php
+
+		-
+			message: '#^Class Alamia\\Core\\Controllers\\API\\V1\\SuperAdmin\\AuditLogResource not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/AuditLogController.php
+
+		-
+			message: '#^Instantiated class Alamia\\Core\\Http\\Resources\\PlanResource not found\.$#'
+			identifier: class.notFound
+			count: 3
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/PlanController.php
+
+		-
+			message: '#^Instantiated class Alamia\\Core\\Http\\Resources\\ProductResource not found\.$#'
+			identifier: class.notFound
+			count: 3
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/ProductController.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Authorization\\Models\\SuperAdmin\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/SuperAdminController.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Authorization\\Models\\SuperAdmin\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/SuperAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/SuperAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 2
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/SuperAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 4
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/SuperAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/SuperAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$last_login_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/SuperAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/SuperAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/SuperAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 3
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/SuperAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/SuperAdminController.php
+
+		-
+			message: '#^Class Alamia\\Core\\Controllers\\API\\V1\\SuperAdmin\\SuperAdminResource not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/SuperAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/TenantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/TenantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 4
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/TenantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/TenantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/TenantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/TenantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$plan\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/TenantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 4
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/TenantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$subscription_ends_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/TenantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$trial_ends_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/TenantController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 4
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/TenantController.php
+
+		-
+			message: '#^Parameter \#1 \$tenant of method Alamia\\Core\\Tenant\\Services\\TenantService\:\:updateTenant\(\) expects Alamia\\Core\\Tenant\\Models\\Tenant, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/SuperAdmin/TenantController.php
+
+		-
+			message: '#^Parameter \#1 \$bytes of method Alamia\\Core\\Controllers\\API\\V1\\System\\HealthController\:\:formatBytes\(\) expects int, float\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/System/HealthController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Alamia\\Core\\Audit\\Models\\AuditLog\>\:\:findByExternalIdOrFail\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/Tenant/AuditLogController.php
+
+		-
+			message: '#^Class Alamia\\Core\\Controllers\\API\\V1\\Tenant\\AuditLogResource not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/Tenant/AuditLogController.php
+
+		-
+			message: '#^Call to an undefined static method Amrshah\\Arbac\\Facades\\Arbac\:\:createPermission\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/Tenant/PermissionController.php
+
+		-
+			message: '#^Call to an undefined static method Amrshah\\Arbac\\Facades\\Arbac\:\:getPermission\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 3
+			path: packages/alamia-core/src/Controllers/API/V1/Tenant/PermissionController.php
+
+		-
+			message: '#^Call to an undefined static method Amrshah\\Arbac\\Facades\\Arbac\:\:getPermissions\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/Tenant/PermissionController.php
+
+		-
+			message: '#^Class Alamia\\Core\\Controllers\\API\\V1\\Tenant\\UserResource not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: packages/alamia-core/src/Controllers/API/V1/Tenant/UserController.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Identity\\Models\\OAuthProvider\:\:\$provider_expires_at\.$#'
+			identifier: property.notFound
+			count: 2
+			path: packages/alamia-core/src/Identity/Models/OAuthProvider.php
+
+		-
+			message: '#^Access to an undefined property Alamia\\Core\\Identity\\Models\\OAuthProvider\:\:\$provider_refresh_token\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Identity/Models/OAuthProvider.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Identity/Models/OAuthProvider.php
+
+		-
+			message: '#^Method Hidehalo\\Nanoid\\Client\:\:generateId\(\) invoked with 3 parameters, 0\-2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: packages/alamia-core/src/Identity/Models/OAuthProvider.php
+
+		-
+			message: '#^Trait Alamia\\Core\\Identity\\Traits\\AlamiaUser is used zero times and is not analysed\.$#'
+			identifier: trait.unused
+			count: 1
+			path: packages/alamia-core/src/Identity/Traits/AlamiaUser.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: packages/alamia-core/src/Journeys/Services/JourneyManager.php
+
+		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 1
+			path: packages/alamia-core/src/Kernel/Experience/Adapters/FilamentAdapter.php
+
+		-
+			message: '#^Instanceof between App\\Models\\User and Alamia\\Core\\Authorization\\Models\\SuperAdmin will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: packages/alamia-core/src/Middleware/EnsureSuperAdmin.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: packages/alamia-core/src/Middleware/EnsureSuperAdmin.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/alamia-core/src/Tenant/Models/Tenant.php
+
+		-
+			message: '#^Call to function property_exists\(\) with \$this\(Alamia\\Core\\Tenant\\Models\\Tenant\) and ''allowedIncludes'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: packages/alamia-core/src/Tenant/Models/Tenant.php
+
+		-
+			message: '#^Call to function property_exists\(\) with \$this\(Alamia\\Core\\Tenant\\Models\\Tenant\) and ''allowedSorts'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: packages/alamia-core/src/Tenant/Models/Tenant.php
+
+		-
+			message: '#^Function studly_case not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: packages/alamia-core/src/Tenant/Models/Tenant.php
+
+		-
+			message: '#^Method Hidehalo\\Nanoid\\Client\:\:generateId\(\) invoked with 3 parameters, 0\-2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: packages/alamia-core/src/Tenant/Models/Tenant.php
+
+		-
+			message: '#^Trait Alamia\\Core\\Tenant\\Models\\Traits\\HasTenants is used zero times and is not analysed\.$#'
+			identifier: trait.unused
+			count: 1
+			path: packages/alamia-core/src/Tenant/Models/Traits/HasTenants.php

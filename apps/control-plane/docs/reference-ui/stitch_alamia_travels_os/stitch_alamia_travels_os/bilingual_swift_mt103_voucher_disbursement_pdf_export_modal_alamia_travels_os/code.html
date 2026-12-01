@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"inverse-surface":"#213145","on-surface":"#0b1c30","surface":"#f8f9ff","error":"#ba1a1a","surface-container-low":"#eff4ff","on-error-container":"#93000a","on-primary-container":"#77849c","primary-fixed-dim":"#bac7e1","surface-variant":"#d3e4fe","on-secondary":"#ffffff","error-container":"#ffdad6","on-tertiary-fixed-variant":"#005049","secondary":"#426086","surface-container":"#e5eeff","on-tertiary-fixed":"#00201d","on-secondary-fixed":"#001c38","inverse-on-surface":"#eaf1ff","secondary-fixed":"#d3e4ff","surface-container-high":"#dce9ff","surface-bright":"#f8f9ff","on-background":"#0b1c30","background":"#f8f9ff","outline":"#75777d","on-surface-variant":"#44474c","tertiary":"#000000","secondary-container":"#b3d1fd","on-primary-fixed-variant":"#3a475c","on-tertiary":"#ffffff","on-primary":"#ffffff","surface-tint":"#525f75","on-error":"#ffffff","secondary-fixed-dim":"#aac9f4","inverse-primary":"#bac7e1","tertiary-fixed-dim":"#6bd8cb","surface-dim":"#cbdbf5","surface-container-highest":"#d3e4fe","on-primary-fixed":"#0e1c2f","primary-fixed":"#d6e3fe","outline-variant":"#c5c6cd","primary-container":"#0e1c2f","tertiary-fixed":"#89f5e7","tertiary-container":"#00201d","primary":"#000000","on-secondary-container":"#3b5a7f","on-tertiary-container":"#0c9488","surface-container-lowest":"#ffffff","on-secondary-fixed-variant":"#29486d"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"space-md":"0.75rem","space-lg":"1.25rem","gutter-compact":"0.5rem","margin":"1.5rem","gutter":"1rem","space-xs":"0.25rem","space-xl":"2rem","margin-mobile":"0.75rem","space-sm":"0.5rem","gutter-spacious":"1.5rem"},"fontFamily":{"body-md":["Plus Jakarta Sans"],"label-lg":["Inter"],"headline-md":["Plus Jakarta Sans"],"body-sm":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"label-sm":["Inter"],"label-md":["Inter"],"display-lg":["Plus Jakarta Sans"],"data-mono-md":["Inter"],"headline-lg":["Plus Jakarta Sans"],"data-mono-sm":["Inter"],"headline-sm":["Plus Jakarta Sans"]},"fontSize":{"body-md":["13px",{"lineHeight":"18px","letterSpacing":"0em","fontWeight":"400"}],"label-lg":["13px",{"lineHeight":"18px","letterSpacing":"0.01em","fontWeight":"600"}],"headline-md":["20px",{"lineHeight":"28px","letterSpacing":"-0.01em","fontWeight":"600"}],"body-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.005em","fontWeight":"400"}],"body-lg":["15px",{"lineHeight":"22px","letterSpacing":"0em","fontWeight":"400"}],"label-sm":["10px",{"lineHeight":"12px","letterSpacing":"0.04em","fontWeight":"700"}],"label-md":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"600"}],"display-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"data-mono-md":["13px",{"lineHeight":"18px","letterSpacing":"-0.01em","fontWeight":"500"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"data-mono-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"600"}],"headline-sm":["16px",{"lineHeight":"24px","letterSpacing":"-0.005em","fontWeight":"600"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-40 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col"><div class="h-16 px-margin flex items-center justify-between bg-surface-container-low"><div class="flex items-center gap-space-sm"><div class="w-7 h-7 rounded bg-primary-container flex items-center justify-center text-on-primary"><span class="material-symbols-outlined text-[18px]">flight_takeoff</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm font-bold text-on-surface tracking-tight leading-none">AlamiaSoft</span><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mt-0.5">Travel OS Enterprise</span></div></div><span class="material-symbols-outlined text-on-surface-variant text-[18px]">unfold_more</span></div><div class="px-margin py-space-xs"><div class="p-space-xs bg-surface-container rounded-lg flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-secondary text-[16px]">corporate_fare</span><span class="font-label-sm text-label-sm text-on-surface uppercase">Tenant: GDS Wholesale PK</span></div><span class="w-2 h-2 rounded-full bg-secondary"></span></div></div><div class="px-space-md py-space-xs"><span class="px-space-sm font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Operations &amp; Finance</span></div><nav class="flex flex-col gap-space-xs px-space-md" data-active-classes="bg-primary-container text-on-primary rounded font-bold shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><a class="flex items-center gap-space-md px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="travel-operations-overview" href="#"><span class="material-symbols-outlined text-[18px]">dashboard</span><span class="font-label-lg text-label-lg">Travel Operations</span></a><a class="flex items-center gap-space-md px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="financial-ledger-treasury" href="#"><span class="material-symbols-outlined text-[18px]">account_balance_wallet</span><span class="font-label-lg text-label-lg">Financial Ledger &amp; Treasury</span></a><a class="flex items-center gap-space-md px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="supplier-disbursements" href="#"><span class="material-symbols-outlined text-[18px]">payments</span><span class="font-label-lg text-label-lg">Supplier Disbursements</span></a><a class="flex items-center gap-space-md px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="pnr-ticket-issuance" href="#"><span class="material-symbols-outlined text-[18px]">airplane_ticket</span><span class="font-label-lg text-label-lg">GDS Ticketing &amp; PNRs</span></a><a class="flex items-center gap-space-md px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="hajj-umrah-contingents" href="#"><span class="material-symbols-outlined text-[18px]">mosque</span><span class="font-label-lg text-label-lg">Hajj &amp; Umrah Pilgrims</span></a><a class="flex items-center gap-space-md px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="reconciliation-audit-logs" href="#"><span class="material-symbols-outlined text-[18px]">verified</span><span class="font-label-lg text-label-lg">Audits &amp; Settlement</span></a></nav></div><div class="p-space-md flex flex-col gap-space-xs"><div class="bg-surface-container p-space-sm rounded-lg flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-on-surface-variant text-[16px]">sync_alt</span><div class="flex flex-col"><span class="font-label-sm text-label-sm text-on-surface font-semibold">IATA BSP Feeds</span><span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">SYNCED: 11:42 UTC</span></div></div><span class="w-2 h-2 rounded-full bg-tertiary-container"></span></div><div class="flex items-center justify-between px-space-xs pt-space-xs"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-on-surface-variant text-[16px]">security</span><span class="font-label-sm text-label-sm text-on-surface-variant">v4.2.1-ent</span></div><span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">SECURE NODE</span></div></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-30 flex items-center justify-between px-gutter-spacious"><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-xs bg-surface-container-low px-space-md py-space-xs rounded w-80"><span class="material-symbols-outlined text-on-surface-variant text-[18px]">search</span><input class="bg-transparent border-0 outline-none w-full font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant" placeholder="Search PNR, Voucher ID, Merchant Code, Ledger..." type="text"/></div><nav class="hidden lg:flex items-center gap-gutter" data-active-classes="text-on-surface font-semibold"><a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" data-path="travel-operations-overview" href="#">Operations</a><a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" data-path="financial-ledger-treasury" href="#">Ledger &amp; Treasury</a><a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" data-path="supplier-disbursements" href="#">Disbursements</a><a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" data-path="reconciliation-audit-logs" href="#">Settlements</a></nav></div><div class="flex items-center gap-gutter-compact"><div class="hidden md:flex items-center gap-space-xs bg-surface-container px-space-sm py-space-xs rounded"><span class="font-label-sm text-label-sm text-on-surface-variant font-bold">BASE:</span><span class="font-data-mono-sm text-data-mono-sm text-on-surface font-semibold">USD | SAR 3.75 | PKR 278.4</span></div><div class="h-6 w-px bg-surface-container-high mx-space-xs"></div><button class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">tune</span></button><button class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors relative" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-error"></span></button><div class="flex items-center gap-space-sm pl-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden xl:flex flex-col text-left"><span class="font-label-lg text-label-lg text-on-surface font-semibold leading-tight">Captain R. Tariq</span><span class="font-label-sm text-label-sm text-on-surface-variant leading-tight">Treasury Controller</span></div></div></div></header><main class="w-full pt-16 bg-surface flex-1"><div class="flex flex-col w-full relative">
+<!-- Dimmed & Authentically Blurred Application Background (Treasury & Settlement Ledger) -->
+<div aria-hidden="true" class="w-full pointer-events-none select-none opacity-40 blur-[3px] p-gutter-spacious space-y-gutter">
+<div class="flex items-center justify-between">
+<div class="space-y-space-xs">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Treasury &amp; Supplier Disbursements</span>
+<h1 class="font-headline-lg text-headline-lg text-on-surface font-bold">Cross-Border Foreign Currency Settlement Ledger</h1>
+</div>
+<div class="flex items-center gap-space-sm">
+<div class="px-space-md py-space-xs rounded bg-surface-container-high text-on-surface font-label-md text-label-md">Balance: SAR 1,482,900.00</div>
+<div class="px-space-md py-space-xs rounded bg-primary text-on-primary font-label-md text-label-md">New Outward Wire</div>
+</div>
+</div>
+<div class="grid grid-cols-4 gap-gutter">
+<div class="bg-surface-container-lowest p-space-lg rounded shadow-sm space-y-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">SAMA / Masar Pipeline</span>
+<div class="font-display-lg text-display-lg font-bold text-on-surface">SAR 384,120</div>
+<span class="font-body-sm text-body-sm text-on-tertiary-container">18 Transactions Queued</span>
+</div>
+<div class="bg-surface-container-lowest p-space-lg rounded shadow-sm space-y-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Settled Today (UTC)</span>
+<div class="font-display-lg text-display-lg font-bold text-on-surface">SAR 128,490</div>
+<span class="font-body-sm text-body-sm text-secondary">All SWIFT FIN103 ACK+</span>
+</div>
+<div class="bg-surface-container-lowest p-space-lg rounded shadow-sm space-y-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">PKR Escrow Drawdown</span>
+<div class="font-display-lg text-display-lg font-bold text-on-surface">PKR 48.92M</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">SBP FEOD Quota: 84% Available</span>
+</div>
+<div class="bg-surface-container-lowest p-space-lg rounded shadow-sm space-y-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Pilgrim Hotel Guarantees</span>
+<div class="font-display-lg text-display-lg font-bold text-on-surface">94 Vouchers</div>
+<span class="font-body-sm text-body-sm text-on-tertiary-container">100% Sejel Authenticated</span>
+</div>
+</div>
+<!-- Background Table Replica -->
+<div class="bg-surface-container-lowest rounded shadow-sm overflow-hidden">
+<div class="px-gutter py-space-md bg-surface-container-low flex justify-between">
+<span class="font-label-lg text-label-lg font-bold text-on-surface">Outward Supplier Remittance Journal</span>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">BATCH: KSA-HL-2025-11</span>
+</div>
+<div class="divide-y divide-surface-container">
+<div class="px-gutter py-space-md flex items-center justify-between text-body-sm font-body-sm">
+<span>DV-2025-0418</span>
+<span>Elaf International for Umrah &amp; Hotels</span>
+<span>Swissôtel Al Maqam Makkah</span>
+<span class="font-data-mono-md text-data-mono-md font-bold">SAR 8,266.00</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface font-label-sm text-label-sm">SETTLED</span>
+</div>
+</div>
+</div>
+</div>
+<!-- FIXED MODAL OVERLAY WRAPPER -->
+<div class="fixed inset-0 z-50 flex flex-col bg-on-background/70 backdrop-blur-md overflow-y-auto" id="modal-container">
+<!-- Modal Sticky Action Chrome / Top Control Ribbon -->
+<header class="sticky top-0 z-20 w-full bg-primary-container text-on-primary px-gutter-spacious py-space-sm shadow-md flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-9 h-9 rounded bg-secondary/30 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-secondary-fixed text-[22px]">verified_user</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-sm flex-wrap">
+<span class="font-headline-sm text-headline-sm font-bold text-on-primary truncate">Official Payment Advice &amp; Confirmed Accommodation Voucher</span>
+<span class="hidden xl:inline text-on-primary-container font-body-sm">|</span>
+<span class="font-body-md text-body-md text-on-primary-container font-medium font-['Inter']" dir="rtl">إشعار تحويل مصرفي معتمد وسند حجز فندقي</span>
+</div>
+<div class="flex items-center gap-space-md text-on-primary-container font-data-mono-sm text-data-mono-sm">
+<span>DOC REF: <strong class="text-on-primary font-semibold">DOC-MT103-2025-0418-VCH</strong></span>
+<span>•</span>
+<span>BOOKING: <strong class="text-on-primary font-semibold">#ALT-2025-0482</strong></span>
+<span>•</span>
+<span>NUSUK MASAR: <strong class="text-on-primary font-semibold">CTR-88192-KSA</strong></span>
+</div>
+</div>
+</div>
+<!-- Header Center: Status Badges -->
+<div class="hidden 2xl:flex items-center gap-space-sm">
+<div class="flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-tertiary-container/80 text-tertiary-fixed text-label-sm font-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed animate-pulse"></span>
+          SWIFT FIN 103 ACK POSITIVE
+        </div>
+<div class="flex items-center gap-1 px-space-sm py-0.5 rounded-full bg-surface-container-high/20 text-surface-container-lowest text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-[14px]">shield</span>
+          DUAL SIGNATORY COMPLETED (2/2)
+        </div>
+<div class="flex items-center gap-1 px-space-sm py-0.5 rounded-full bg-secondary-container/20 text-secondary-fixed text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-[14px]">hotel_class</span>
+          SEJEL BRN AUTHENTICATED
+        </div>
+</div>
+<!-- Header Right: Zoom, Language, Print, Close Actions -->
+<div class="flex items-center gap-space-xs">
+<!-- Scale / Zoom Controls -->
+<div class="flex items-center bg-inverse-surface/80 rounded px-1 py-0.5">
+<button class="p-1 rounded hover:bg-secondary-container/20 text-on-primary transition-colors" id="zoom-out-btn" title="Zoom Out" type="button">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+<span class="px-space-xs font-data-mono-sm text-data-mono-sm text-on-primary font-semibold" id="zoom-level">100%</span>
+<button class="p-1 rounded hover:bg-secondary-container/20 text-on-primary transition-colors" id="zoom-in-btn" title="Zoom In" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+<button class="px-space-xs py-0.5 text-label-sm font-label-sm text-on-primary-container hover:text-on-primary transition-colors" id="zoom-fit-btn" title="Fit to Container Width" type="button">
+            FIT
+          </button>
+</div>
+<div class="h-5 w-px bg-on-primary-container/30 mx-space-xs"></div>
+<!-- Language Pill -->
+<div class="hidden sm:flex items-center gap-1 bg-inverse-surface/80 rounded px-space-sm py-1 text-label-sm font-label-sm text-on-primary">
+<span class="material-symbols-outlined text-[16px]">translate</span>
+<span>Bilingual (EN / AR)</span>
+</div>
+<!-- Print Action -->
+<button class="flex items-center gap-1 px-space-sm py-1.5 rounded bg-surface-container-lowest/10 hover:bg-surface-container-lowest/20 text-on-primary text-label-sm font-label-sm transition-colors" onclick="window.print()" type="button">
+<span class="material-symbols-outlined text-[16px]">print</span>
+<span class="hidden md:inline">Print (Ctrl+P)</span>
+</button>
+<!-- Close Modal -->
+<a class="w-8 h-8 rounded flex items-center justify-center text-on-primary-container hover:text-on-primary hover:bg-surface-container-highest/20 transition-colors ml-space-xs" href="#" title="Close Preview">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</a>
+</div>
+</header>
+<!-- Modal Content Canvas / Scrollable Viewport -->
+<div class="flex-1 w-full flex justify-center items-start p-gutter-compact sm:p-gutter-spacious">
+<!-- AUTHENTIC HIGH-FIDELITY DOCUMENT CONTAINER (Letter / A4 Proportion) -->
+<article class="relative w-full max-w-4xl bg-surface-container-lowest text-on-surface shadow-2xl rounded-sm p-6 sm:p-10 space-y-space-lg select-text transition-transform duration-200 origin-top" id="printable-voucher">
+<!-- Subtle Security Guilloche Pattern & Document Top Bar -->
+<div class="absolute inset-x-0 top-0 h-2 bg-gradient-to-r from-primary via-secondary to-primary rounded-t-sm"></div>
+<div class="absolute inset-0 pointer-events-none rounded-sm bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-surface-container-low/20 via-transparent to-transparent"></div>
+<!-- Document Header / Institutional Letterhead -->
+<header class="flex flex-col md:flex-row items-start justify-between gap-gutter pb-space-lg">
+<!-- Left: Alamia Corporate Brand & Government Accreditations -->
+<div class="space-y-space-xs max-w-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded bg-primary-container flex items-center justify-center text-on-primary shadow-sm">
+<span class="material-symbols-outlined text-[24px]">flight_takeoff</span>
+</div>
+<div>
+<h2 class="font-headline-md text-headline-md font-bold tracking-tight text-on-surface leading-tight">Alamia Travels &amp; Tour Operators</h2>
+<div class="font-body-md text-body-md font-bold text-secondary font-['Plus_Jakarta_Sans']" dir="rtl">شركة العالمية للسياحة وخدمات ضيوف الرحمن</div>
+</div>
+</div>
+<div class="pt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-on-surface-variant font-label-sm text-label-sm">
+<span>Licensed Ministry of Hajj &amp; Umrah DTS: <strong>#LHR-4912</strong></span>
+<span>•</span>
+<span>IATA Numeric Code: <strong>#27-3 1092</strong></span>
+<span>•</span>
+<span>SEJEL Member: <strong>#902-PK</strong></span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Global Headquarters: Al-Latif Commercial Centre, Gulberg III, Lahore, Pakistan • KSA Liaison Office: King Abdulaziz Rd, Al Shoqiyah, Makkah 24241</p>
+</div>
+<!-- Right: Meezan Escrow Partner Bank & Central Bank Cert Badge -->
+<div class="flex flex-col md:items-end text-left md:text-right space-y-space-xs">
+<div class="flex items-center md:justify-end gap-space-xs">
+<span class="px-space-xs py-0.5 bg-surface-container-high rounded text-on-surface font-data-mono-sm text-data-mono-sm uppercase font-semibold">SWIFT NET FIN COUPLING</span>
+<span class="w-2 h-2 rounded-full bg-on-tertiary-container"></span>
+</div>
+<div class="font-headline-sm text-headline-sm font-bold text-on-surface">Meezan Bank Ltd — Premier Corporate Banking</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Global Remittance &amp; Trade Finance Treasury Division</div>
+<div class="font-data-mono-sm text-data-mono-sm text-secondary font-semibold">BIC / SWIFT: MEZNPKKAXXX • NOSTRO REF: 0982-3112-SAR</div>
+<div class="pt-0.5 inline-flex items-center gap-1 text-on-tertiary-container font-label-sm text-label-sm font-bold bg-surface-container-low px-space-xs py-0.5 rounded">
+<span class="material-symbols-outlined text-[14px]">gavel</span>
+              Compliant: SBP FEOD / SAMA IPS / ZATCA Phase-2
+            </div>
+</div>
+</header>
+<!-- Official Security Banner Strip -->
+<div class="bg-surface-container-low p-space-md rounded flex flex-col md:flex-row items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-on-tertiary-container text-[26px]">task_alt</span>
+<div>
+<span class="font-label-lg text-label-lg font-bold text-on-surface uppercase tracking-wide">LEGAL WIRE ADVICE &amp; CONFIRMED HOTEL VOUCHER</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Irrevocable Supplier Disbursement via International Telegraphic Transfer. Guaranteed Room Allocation.</p>
+</div>
+</div>
+<div class="text-right shrink-0">
+<div class="font-label-sm text-label-sm uppercase text-on-surface-variant font-bold">ZATCA Cryptographic Stamp</div>
+<span class="font-data-mono-sm text-data-mono-sm font-bold text-on-surface bg-surface-container-highest px-space-xs py-0.5 rounded">SHA-256: 9E4B-7C12-F01A-9A83</span>
+</div>
+</div>
+<!-- SECTION 1: CORE TRANSACTION & TREASURY METRICS -->
+<section class="space-y-space-xs">
+<div class="flex items-center justify-between">
+<h3 class="font-label-lg text-label-lg font-bold text-on-surface uppercase tracking-wider flex items-center gap-1.5">
+<span class="w-1.5 h-3.5 bg-primary rounded-full"></span>
+              Section 1.0: Transaction &amp; Settlement Specifications (المعاملة والبيانات المصرفية)
+            </h3>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">VAL DATE: 14 NOV 2025</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter bg-surface-bright p-space-md rounded">
+<!-- Col 1 -->
+<div class="space-y-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Transaction Reference (TRN)</span>
+<p class="font-data-mono-md text-data-mono-md font-bold text-on-surface">20251114-MEEZ-098231</p>
+<div class="text-on-surface-variant font-body-sm text-body-sm pt-space-xs">
+<div>Internal Voucher: <strong class="text-on-surface font-semibold font-data-mono-sm text-data-mono-sm">DV-2025-0418</strong></div>
+<div>Execution Time: <strong class="text-on-surface font-semibold font-data-mono-sm text-data-mono-sm">11:48:22 UTC</strong></div>
+</div>
+</div>
+<!-- Col 2: Settlement Amount SAR (Hero highlight) -->
+<div class="bg-surface-container-lowest p-space-sm rounded shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary uppercase font-bold">Settlement Currency &amp; Amount</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded bg-tertiary-fixed text-on-tertiary-fixed font-bold">SWIFT NET</span>
+</div>
+<div class="py-1">
+<div class="font-headline-lg text-headline-lg font-bold text-primary tracking-tight">SAR 8,266.00</div>
+<div class="font-body-sm text-body-sm font-semibold text-on-surface">Eight Thousand Two Hundred Sixty-Six Saudi Riyals Only</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant font-['Inter']" dir="rtl">فقط ثمانية آلاف ومئتان وستة وستون ريال سعودي لا غير</div>
+</div>
+</div>
+<!-- Col 3: Escrow Exchange & Conversion -->
+<div class="space-y-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Debited Base Currency Ledger</span>
+<p class="font-data-mono-md text-data-mono-md font-bold text-on-surface">PKR 620,115.32</p>
+<div class="text-on-surface-variant font-body-sm text-body-sm pt-space-xs space-y-0.5">
+<div>SBP Treasury Peg: <span class="font-data-mono-sm text-data-mono-sm text-on-surface font-semibold">1 SAR = 75.02 PKR</span></div>
+<div>Origin Bank: <span class="font-body-sm text-body-sm text-on-surface font-medium">Meezan Main Escrow Karachi</span></div>
+<div>Origin Account: <span class="font-data-mono-sm text-data-mono-sm text-on-surface font-semibold">PK44 MEZN 0099 2100 8489 01</span></div>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 2: BENEFICIARY & HOSPITALITY SUPPLIER PARTICULARS -->
+<section class="space-y-space-xs">
+<div class="flex items-center justify-between">
+<h3 class="font-label-lg text-label-lg font-bold text-on-surface uppercase tracking-wider flex items-center gap-1.5">
+<span class="w-1.5 h-3.5 bg-secondary rounded-full"></span>
+              Section 2.0: Beneficiary &amp; Supplier Profile (بيانات المستفيد والفندق المعتمد)
+            </h3>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container text-on-surface font-semibold">VENDOR: #VND-SA-9012</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter bg-surface-container-lowest p-space-md rounded shadow-sm">
+<!-- Beneficiary Entity -->
+<div class="space-y-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-bold">Creditor / Beneficiary Corporate Name</span>
+<div class="font-headline-sm text-headline-sm font-bold text-on-surface">Elaf International for Umrah &amp; Hotels Co.</div>
+<div class="font-body-md text-body-md text-secondary font-['Plus_Jakarta_Sans'] font-medium" dir="rtl">شركة إيلاف الدولية للفنادق والعمرة المحدودة</div>
+<div class="pt-space-xs space-y-1 font-body-sm text-body-sm text-on-surface-variant">
+<div>Property Assigned: <strong class="text-on-surface font-semibold">Swissôtel Al Maqam Makkah (فندق سويس أوتيل المقام مكة)</strong></div>
+<div>Location: <span class="text-on-surface">Abraj Al Bait Complex, King Abdulaziz Endowment, Makkah Al Mukarramah</span></div>
+<div>Commercial Registration: <span class="font-data-mono-sm text-data-mono-sm text-on-surface font-semibold">CR-4030198421 (Makkah Chamber)</span></div>
+<div>ZATCA VAT Tax ID: <span class="font-data-mono-sm text-data-mono-sm text-on-surface font-semibold">300298410200003</span></div>
+</div>
+</div>
+<!-- Beneficiary Banking Details -->
+<div class="space-y-space-xs bg-surface-container-low p-space-sm rounded">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-bold">Beneficiary Settlement Banking Coordinates</span>
+<div class="space-y-space-xs">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Creditor Account / IBAN (SAMA Registered):</span>
+<div class="font-data-mono-md text-data-mono-md font-bold text-on-surface tracking-wider bg-surface-container-lowest px-2 py-1 rounded inline-block">
+                    SA44 8000 0412 6080 1092 3411
+                  </div>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant pt-1">
+<div>Depository Bank: <strong class="text-on-surface font-semibold">Al Rajhi Banking &amp; Investment Corp (مصرف الراجحي)</strong></div>
+<div>Branch &amp; BIC: <span class="font-data-mono-sm text-data-mono-sm text-on-surface font-semibold">Corporate Center Riyadh • RJHI SA RI</span></div>
+<div>Payment Purpose Code: <span class="font-data-mono-sm text-data-mono-sm text-on-surface font-semibold">HOTEL / UMRAH_SERVICES_PREPAID</span></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 3: PILGRIM COHORT & ACCOMMODATION GUARANTEE -->
+<section class="space-y-space-xs">
+<div class="flex items-center justify-between">
+<h3 class="font-label-lg text-label-lg font-bold text-on-surface uppercase tracking-wider flex items-center gap-1.5">
+<span class="w-1.5 h-3.5 bg-on-tertiary-container rounded-full"></span>
+              Section 3.0: Pilgrim Cohort &amp; Accommodation Allocation (بيانات المعتمرين وسند الحجز الفندقي)
+            </h3>
+<span class="font-data-mono-sm text-data-mono-sm font-bold text-on-tertiary-container bg-surface-container-low px-2 py-0.5 rounded">NUSUK CENTRAL REG: BRN-MKH-99201-A</span>
+</div>
+<div class="bg-surface-bright rounded p-space-md space-y-space-md">
+<!-- Row 1: Guest Header & Room Particulars -->
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-space-md">
+<div class="space-y-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Lead Guest / Pilgrim</span>
+<p class="font-headline-sm text-headline-sm font-bold text-on-surface">Dr. Arshad Farooq</p>
+<span class="font-body-sm text-body-sm text-secondary font-semibold font-['Inter']" dir="rtl">د. أرشد فاروق وعائلته</span>
+</div>
+<div class="space-y-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Headcount / Delegation</span>
+<p class="font-body-lg text-body-lg font-bold text-on-surface">4 Verified Guests</p>
+<span class="font-body-sm text-body-sm text-on-surface-variant">2 Adults • 1 Child • 1 Infant</span>
+</div>
+<div class="space-y-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Pilgrim Group ID</span>
+<p class="font-data-mono-md text-data-mono-md font-bold text-on-surface">GRP-2025-UMR-04</p>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Package: Premium VIP Umrah</span>
+</div>
+<div class="space-y-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Hotel Reservation Number (BRN)</span>
+<p class="font-data-mono-md text-data-mono-md font-bold text-on-tertiary-container">BRN-MKH-99201-A</p>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Sejel Verified Electronic BRN</span>
+</div>
+</div>
+<!-- Row 2: Stay Duration & Room Specs -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter bg-surface-container-lowest p-space-sm rounded">
+<div class="space-y-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Check-In Date &amp; Time</span>
+<div class="font-body-md text-body-md font-bold text-on-surface">24 Nov 2025 • 16:00 AST</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Early Arrival Flagged via Concierge</div>
+</div>
+<div class="space-y-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Check-Out Date &amp; Time</span>
+<div class="font-body-md text-body-md font-bold text-on-surface">30 Nov 2025 • 12:00 AST</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Duration: 6 Consecutive Nights</div>
+</div>
+<div class="space-y-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Room Category &amp; Elevation</span>
+<div class="font-body-md text-body-md font-bold text-on-surface">Executive Quad Suite (Kaaba View)</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Assigned Room: #1012 • Direct Haram Lift Access</div>
+</div>
+</div>
+<!-- Row 3: Inclusions & Zero Balance Guarantee -->
+<div class="flex flex-col sm:flex-row items-center justify-between gap-space-sm pt-space-xs">
+<div class="flex items-center gap-space-xs text-body-sm font-body-sm text-on-surface">
+<span class="material-symbols-outlined text-secondary text-[18px]">restaurant</span>
+<span>Meal Inclusions: <strong>Daily Suhoor &amp; International Breakfast Buffet at Al Diwan (Mezzanine 2)</strong></span>
+</div>
+<div class="px-space-md py-1 rounded bg-tertiary-container text-on-tertiary font-label-md text-label-md font-bold tracking-wide">
+                HOTEL DESK BALANCE: SAR 0.00 (PAID IN FULL / مدفوع بالكامل)
+              </div>
+</div>
+</div>
+</section>
+<!-- SECTION 4: RAW SWIFT MT103 TELECOMMUNICATION EXTRACT -->
+<section class="space-y-space-xs">
+<div class="flex items-center justify-between">
+<h3 class="font-label-lg text-label-lg font-bold text-on-surface uppercase tracking-wider flex items-center gap-1.5">
+<span class="w-1.5 h-3.5 bg-inverse-surface rounded-full"></span>
+              Section 4.0: Authenticated SWIFT MT103 FIN Telex Message Extract
+            </h3>
+<span class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">MESSAGE PROTOCOL: ISO 15022 / MT103 SINGLE CUSTOMER CREDIT</span>
+</div>
+<!-- Monospace Terminal Box -->
+<div class="bg-primary-container text-inverse-on-surface p-space-md rounded font-['Inter'] text-[11px] leading-[17px] tracking-tight overflow-x-auto shadow-inner">
+<div class="text-on-primary-container font-mono pb-1 flex items-center justify-between">
+<span>--- BEGIN SWIFT TELEX TRANSMISSION PACKET ---</span>
+<span>NETWORK VALIDATED: POSITIVE ACKNOWLEDGE (ACK)</span>
+</div>
+<pre class="font-mono text-secondary-fixed whitespace-pre leading-relaxed select-all">{1:F01MEZNPKKAXXX0841098231}{2:I103ARBKSARIXXXN}{3:{113:SEPA}{108:DV20250418ALAMIA}}
+:20:20251114-MEEZ-098231
+:23B:CRED
+:32A:251114SAR8266,00
+:50K:/PK44MEZN00992100848901
+ALAMIA TRAVELS AND TOUR OPERATORS (PVT) LTD FCY ESCROW
+GULBERG III LAHORE PK
+:59:/SA4480000412608010923411
+ELAF INTL FOR UMRAH AND HOTELS CO - SWISSOTEL AL MAQAM
+ABRAJ AL BAIT ENDOWMENT MAKKAH SA
+:70:INV-TAX-SA-883921 BRN-MKH-99201-A PAX FAROOQ/ARSHAD DR 4P
+HOTEL ACCOMMODATION 24NOV-30NOV2025 FULLY PREPAID
+:71A:OUR
+:72:/ACC/SAMA INTERBANK CLEARING VIA AL RAJHI RIYADH
+--- END SWIFT TELEX TRANSMISSION PACKET ---</pre>
+</div>
+</section>
+<!-- SECTION 5: SIGNATURES, DIGITAL TOKEN VALIDATION & OFFICIAL EMBOSSED STAMP -->
+<footer class="pt-space-md flex flex-col md:flex-row items-center justify-between gap-gutter">
+<!-- Left: ZATCA / SBP Cryptographic Verification QR Code -->
+<div class="flex items-center gap-space-md">
+<div class="w-24 h-24 bg-surface-container-lowest p-1 rounded shadow-sm flex items-center justify-center shrink-0">
+<!-- Visual Mock of High-Density Cryptographic QR -->
+<svg class="w-full h-full text-on-surface" fill="currentColor" viewbox="0 0 100 100">
+<!-- QR Corner Markers -->
+<rect fill="currentColor" height="30" width="30" x="0" y="0"></rect>
+<rect fill="#ffffff" height="22" width="22" x="4" y="4"></rect>
+<rect fill="currentColor" height="14" width="14" x="8" y="8"></rect>
+<rect fill="currentColor" height="30" width="30" x="70" y="0"></rect>
+<rect fill="#ffffff" height="22" width="22" x="74" y="4"></rect>
+<rect fill="currentColor" height="14" width="14" x="78" y="8"></rect>
+<rect fill="currentColor" height="30" width="30" x="0" y="70"></rect>
+<rect fill="#ffffff" height="22" width="22" x="4" y="74"></rect>
+<rect fill="currentColor" height="14" width="14" x="8" y="78"></rect>
+<!-- Data Matrix Dots simulation -->
+<rect height="6" width="6" x="36" y="6"></rect>
+<rect height="6" width="6" x="48" y="6"></rect>
+<rect height="6" width="6" x="36" y="18"></rect>
+<rect height="6" width="6" x="54" y="18"></rect>
+<rect height="6" width="6" x="12" y="36"></rect>
+<rect height="6" width="6" x="24" y="42"></rect>
+<rect height="8" width="8" x="36" y="36"></rect>
+<rect height="8" width="8" x="48" y="36"></rect>
+<rect height="8" width="8" x="60" y="42"></rect>
+<rect height="8" width="8" x="74" y="36"></rect>
+<rect height="6" width="6" x="86" y="48"></rect>
+<rect height="8" width="8" x="42" y="60"></rect>
+<rect height="8" width="8" x="54" y="60"></rect>
+<rect height="6" width="6" x="66" y="60"></rect>
+<rect height="6" width="6" x="36" y="76"></rect>
+<rect height="6" width="6" x="48" y="84"></rect>
+<rect height="8" width="8" x="60" y="76"></rect>
+<rect height="8" width="8" x="82" y="78"></rect>
+</svg>
+</div>
+<div class="space-y-0.5 text-on-surface-variant font-body-sm text-body-sm">
+<span class="font-label-sm text-label-sm text-on-surface font-bold uppercase block">Official Digital Hash</span>
+<p class="font-data-mono-sm text-data-mono-sm">SHA: 0x9e4b7c12f01a9a83</p>
+<p class="font-body-sm text-body-sm leading-tight text-on-surface-variant">Scan to verify against Saudi Central Bank (SAMA) SARI system &amp; Nusuk Masar hotel room guarantee ledger.</p>
+</div>
+</div>
+<!-- Center/Right: Dual Signatory Signatures & Emblems -->
+<div class="flex items-center gap-gutter">
+<!-- Signatory 1 -->
+<div class="text-center space-y-1">
+<div class="h-10 flex items-center justify-center font-['Inter'] italic text-secondary font-semibold text-[15px] select-none">
+                Tariq Mansoor
+              </div>
+<div class="w-36 h-px bg-outline-variant mx-auto"></div>
+<div class="font-label-sm text-label-sm text-on-surface font-bold">Tariq Mansoor</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Lead Operations Officer</div>
+<div class="font-data-mono-sm text-data-mono-sm text-on-tertiary-container">SHA-256 Validated</div>
+</div>
+<!-- Signatory 2 -->
+<div class="text-center space-y-1">
+<div class="h-10 flex items-center justify-center font-['Inter'] italic text-primary font-bold text-[16px] select-none">
+                Capt. R. Tariq
+              </div>
+<div class="w-36 h-px bg-outline-variant mx-auto"></div>
+<div class="font-label-sm text-label-sm text-on-surface font-bold">Captain R. Tariq</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Treasury Controller</div>
+<div class="font-data-mono-sm text-data-mono-sm text-on-tertiary-container">FIDO2 Token #YK-992</div>
+</div>
+<!-- Official Round Watermark Emblem (SVG) -->
+<div class="hidden lg:flex flex-col items-center justify-center w-24 h-24 rounded-full bg-surface-container-high/40 p-1 text-center select-none text-secondary">
+<span class="material-symbols-outlined text-[28px]">verified</span>
+<span class="font-label-sm text-[9px] uppercase font-bold tracking-tight text-on-surface">ALAMIA ESCROW</span>
+<span class="font-data-mono-sm text-[8px] text-on-surface-variant">OFFICIAL SEAL</span>
+</div>
+</div>
+</footer>
+<!-- Legal Disclaimer Fineprint -->
+<div class="pt-space-md text-[10px] leading-tight text-on-surface-variant/80 text-center font-body-sm">
+          This document serves as an authentic legal remittance advice and guaranteed accommodation voucher issued under Section 4-B of Foreign Exchange Operations Manual (SBP) and SAMA Electronic Payments Mandate. Swissôtel Al Maqam Makkah reception desk is required to honor instant room occupancy upon presentation of this BRN with zero supplementary room charges.
+        </div>
+</article>
+</div>
+<!-- MODAL DOCKED BOTTOM ACTIONS BAR / EXPORT CONTROLS -->
+<footer class="sticky bottom-0 z-20 w-full bg-inverse-surface text-inverse-on-surface px-gutter-spacious py-space-sm shadow-xl flex flex-col md:flex-row items-center justify-between gap-space-md">
+<!-- Export Option Checkboxes -->
+<div class="flex flex-wrap items-center gap-space-md text-label-sm font-label-sm text-inverse-on-surface">
+<label class="flex items-center gap-space-xs cursor-pointer select-none">
+<input checked="" class="w-4 h-4 rounded bg-surface-container-highest text-primary accent-primary" type="checkbox"/>
+<span>Include raw MT103 Telex Block</span>
+</label>
+<label class="flex items-center gap-space-xs cursor-pointer select-none">
+<input checked="" class="w-4 h-4 rounded bg-surface-container-highest text-primary accent-primary" type="checkbox"/>
+<span>Include ZATCA cryptographic envelope</span>
+</label>
+<label class="flex items-center gap-space-xs cursor-pointer select-none">
+<input class="w-4 h-4 rounded bg-surface-container-highest text-primary accent-primary" type="checkbox"/>
+<span>Watermark as "OFFICIAL BANK TELEX COPY"</span>
+</label>
+</div>
+<!-- Action Buttons -->
+<div class="flex items-center gap-space-sm flex-wrap justify-end">
+<!-- WhatsApp Dispatch -->
+<button class="flex items-center gap-1.5 px-space-md py-space-xs rounded bg-surface-container-high/10 hover:bg-surface-container-high/20 text-inverse-on-surface text-label-sm font-label-sm transition-colors" title="Send encrypted PDF to Pilgrim and KSA Ground Guide" type="button">
+<span class="material-symbols-outlined text-on-tertiary-container text-[18px]">chat</span>
+<span>Send via WhatsApp (+92 300 842 1190)</span>
+</button>
+<!-- Dispatch to Hotel Desk -->
+<button class="flex items-center gap-1.5 px-space-md py-space-xs rounded bg-surface-container-high/10 hover:bg-surface-container-high/20 text-inverse-on-surface text-label-sm font-label-sm transition-colors" title="Direct EDI Email to Swissôtel Front Desk" type="button">
+<span class="material-symbols-outlined text-secondary-fixed text-[18px]">forward_to_inbox</span>
+<span>Dispatch to Hotel (reception@elafhotels.com)</span>
+</button>
+<!-- Primary Download Action -->
+<button class="flex items-center gap-2 px-space-lg py-2 rounded bg-on-tertiary-container hover:bg-on-tertiary-container/90 text-on-tertiary text-label-lg font-label-lg font-bold shadow-md transition-all active:scale-[0.98]" type="button">
+<span class="material-symbols-outlined text-[18px]">download_for_offline</span>
+<span>Download Cryptographic PDF (3.2 MB)</span>
+</button>
+</div>
+</footer>
+</div>
+<!-- Inline Script for Zoom Micro-Interactions -->
+<script>
+    (function() {
+      const voucher = document.getElementById('printable-voucher');
+      const zoomLevelDisplay = document.getElementById('zoom-level');
+      const zoomInBtn = document.getElementById('zoom-in-btn');
+      const zoomOutBtn = document.getElementById('zoom-out-btn');
+      const zoomFitBtn = document.getElementById('zoom-fit-btn');
+
+      if (!voucher || !zoomLevelDisplay) return;
+
+      let currentZoom = 100;
+
+      function updateZoom(newZoom) {
+        currentZoom = Math.max(75, Math.min(130, newZoom));
+        voucher.style.transform = 'scale(' + (currentZoom / 100) + ')';
+        zoomLevelDisplay.textContent = currentZoom + '%';
+      }
+
+      if (zoomInBtn) {
+        zoomInBtn.addEventListener('click', function() {
+          updateZoom(currentZoom + 10);
+        });
+      }
+
+      if (zoomOutBtn) {
+        zoomOutBtn.addEventListener('click', function() {
+          updateZoom(currentZoom - 10);
+        });
+      }
+
+      if (zoomFitBtn) {
+        zoomFitBtn.addEventListener('click', function() {
+          updateZoom(100);
+        });
+      }
+
+      // Keyboard shortcuts: ESC to close, Ctrl+P to print
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+          const closeLink = document.querySelector('a[title="Close Preview"]');
+          if (closeLink) closeLink.click();
+        }
+      });
+    })();
+  </script>
+</div></main></div></body></html>

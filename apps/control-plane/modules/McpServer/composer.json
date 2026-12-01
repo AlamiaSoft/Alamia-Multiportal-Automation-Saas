@@ -1,0 +1,22 @@
+{
+    "name": "alamia/mcp-server-module",
+    "description": "Alamia SaaS Platform MCP Server Module (Marketing CMS + PortalControl Operations).",
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\McpServer\\": ["app/", "src/"],
+            "Modules\\McpServer\\Database\\Factories\\": "database/factories/",
+            "Modules\\McpServer\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\McpServer\\Tests\\": "tests/"
+        }
+    }
+}
