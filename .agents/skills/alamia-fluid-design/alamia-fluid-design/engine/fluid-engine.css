@@ -1,0 +1,129 @@
+/**
+ * Fluid Engine — Optional responsive CSS primitives.
+ * Import tokens.css before this file when using the bundled token contract.
+ */
+:root {
+  --font-size-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.875rem);
+  --font-size-sm: clamp(0.875rem, 0.82rem + 0.28vw, 1rem);
+  --font-size-base: clamp(1rem, 0.94rem + 0.35vw, 1.125rem);
+  --font-size-md: clamp(1.15rem, 1.05rem + 0.55vw, 1.375rem);
+  --font-size-lg: clamp(1.35rem, 1.22rem + 0.9vw, 1.75rem);
+  --font-size-xl: clamp(1.65rem, 1.45rem + 1.4vw, 2.35rem);
+  --font-size-2xl: clamp(2.1rem, 1.75rem + 2.2vw, 3.25rem);
+  --font-size-3xl: clamp(2.75rem, 2.15rem + 3.4vw, 4.5rem);
+  --font-size-hero: clamp(3.25rem, 2.4rem + 5vw, 6.25rem);
+  --leading-tight: 1.15; --leading-snug: 1.3; --leading-normal: 1.6; --leading-relaxed: 1.75;
+  --tracking-tight: -0.025em; --tracking-normal: 0; --tracking-wide: 0.03em; --tracking-caps: 0.08em;
+  --space-3xs: clamp(0.25rem, 0.22rem + 0.15vw, 0.375rem);
+  --space-2xs: clamp(0.5rem, 0.45rem + 0.25vw, 0.625rem);
+  --space-xs: clamp(0.75rem, 0.68rem + 0.35vw, 1rem);
+  --space-sm: clamp(1rem, 0.88rem + 0.6vw, 1.5rem);
+  --space-md: clamp(1.5rem, 1.3rem + 1vw, 2.25rem);
+  --space-lg: clamp(2rem, 1.65rem + 1.8vw, 3.5rem);
+  --space-xl: clamp(2.75rem, 2.15rem + 2.8vw, 5rem);
+  --space-2xl: clamp(3.75rem, 2.85rem + 4.2vw, 7.5rem);
+  --container-max-width: 1400px; --container-wide-max: 1800px; --container-narrow-max: 840px;
+  --gutter: clamp(1rem, 0.75rem + 2.5vw, 3.5rem);
+  --min-touch-target: 44px;
+  --app-height: 100vh;
+  --app-height: 100dvh;
+}
+
+/* Minimal reset: preserve browser defaults unless a component opts in. */
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 100%; -webkit-text-size-adjust: 100%; tab-size: 4; scroll-behavior: smooth; }
+body {
+  min-height: 100vh;
+  min-height: var(--app-height);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: var(--font-size-base); line-height: var(--leading-normal);
+  color: var(--color-text, CanvasText); background-color: var(--color-bg, Canvas);
+  text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+img, svg, video, canvas, audio, iframe, embed, object { display: block; max-width: 100%; }
+img, video { height: auto; }
+input, button, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--color-accent, Highlight); outline-offset: 3px; }
+
+.container-query-root, .cq-panel, .fluid-split-root {
+  container-type: inline-size; container-name: fluid-layout; min-width: 0; width: 100%;
+}
+.fluid-shell, .fluid-shell-wide, .fluid-shell-narrow {
+  width: 100%; margin-inline: auto; padding-inline: var(--gutter);
+}
+.fluid-shell { max-width: var(--container-max-width); }
+.fluid-shell-wide { max-width: var(--container-wide-max); }
+.fluid-shell-narrow { max-width: var(--container-narrow-max); }
+
+.fluid-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--grid-min-item, 280px)), 1fr));
+  gap: var(--grid-gap, var(--space-md)); min-width: 0; width: 100%; max-width: 100%;
+}
+.fluid-grid > * { min-width: 0; max-width: 100%; }
+.fluid-grid-dense { --grid-min-item: 200px; --grid-gap: var(--space-sm); }
+.fluid-grid-wide { --grid-min-item: 360px; --grid-gap: var(--space-lg); }
+.fluid-flex-wrap, .fluid-flex-between { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; min-width: 0; }
+.fluid-flex-between { justify-content: space-between; }
+.fluid-split { display: flex; flex-direction: column; gap: var(--space-md); min-width: 0; }
+@container fluid-layout (min-width: 680px) {
+  .fluid-split { flex-direction: row; align-items: center; }
+  .fluid-split > * { min-width: 0; flex: 1 1 0%; }
+}
+
+.text-hero { font-size: var(--font-size-hero); line-height: var(--leading-tight); letter-spacing: var(--tracking-tight); font-weight: 800; }
+.text-3xl, .text-2xl, .text-xl, .text-lg, .text-base, .text-sm, .text-xs { min-width: 0; }
+.text-3xl { font-size: var(--font-size-3xl); line-height: var(--leading-tight); letter-spacing: var(--tracking-tight); font-weight: 700; }
+.text-2xl { font-size: var(--font-size-2xl); line-height: var(--leading-snug); letter-spacing: var(--tracking-tight); font-weight: 700; }
+.text-xl { font-size: var(--font-size-xl); line-height: var(--leading-snug); letter-spacing: var(--tracking-tight); font-weight: 600; }
+.text-lg { font-size: var(--font-size-lg); line-height: var(--leading-normal); font-weight: 600; }
+.text-base { font-size: var(--font-size-base); line-height: var(--leading-normal); }
+.text-sm { font-size: var(--font-size-sm); line-height: var(--leading-normal); }
+.text-xs { font-size: var(--font-size-xs); line-height: var(--leading-normal); }
+.text-caps { font-size: var(--font-size-xs); letter-spacing: var(--tracking-caps); text-transform: uppercase; font-weight: 700; }
+.measure-prose { max-width: 65ch; }
+
+.touch-target { min-width: var(--min-touch-target); min-height: var(--min-touch-target); display: inline-flex; align-items: center; justify-content: center; }
+@media (pointer: coarse) {
+  button, .btn, a, input, select, textarea { min-height: var(--min-touch-target); }
+  button, .btn, a { min-width: var(--min-touch-target); }
+}
+.safe-top { padding-top: max(var(--space-sm), env(safe-area-inset-top, 0px)); }
+.safe-bottom { padding-bottom: max(var(--space-sm), env(safe-area-inset-bottom, 0px)); }
+@media (display-mode: standalone) { body { padding-top: env(safe-area-inset-top, 0px); } }
+
+/* Parent grid must define matching row tracks for this progressive enhancement. */
+.fluid-subgrid-card { display: flex; flex-direction: column; gap: var(--space-sm); }
+@supports (grid-template-rows: subgrid) {
+  .fluid-subgrid-card { display: grid; grid-template-rows: subgrid; grid-row: span 3; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  :root {
+    --space-md: clamp(0.75rem, 0.65rem + 0.5vw, 1.25rem);
+    --space-lg: clamp(1rem, 0.85rem + 0.8vw, 1.75rem);
+    --space-xl: clamp(1.25rem, 1rem + 1.2vw, 2.25rem);
+    --space-2xl: clamp(1.75rem, 1.35rem + 1.8vw, 3.25rem);
+  }
+  header, footer { padding-block: var(--space-3xs); }
+}
+@media (horizontal-viewport-segments: 2) {
+  .fluid-split-foldable {
+    display: grid;
+    grid-template-columns: env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);
+    gap: env(viewport-segment-gap 0 0);
+  }
+}
+@media (forced-colors: active) {
+  .card, .btn, input, select, textarea { border: 1px solid ButtonText; }
+  :focus-visible { outline: 3px solid Highlight; outline-offset: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+  }
+}

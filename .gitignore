@@ -39,9 +39,20 @@ apps/discovery-studio/extension/dist/
 coverage/
 *.tsbuildinfo
 
-# PHP / Laravel (future control-plane)
+# PHP / Laravel (control-plane)
 apps/control-plane/vendor/
 apps/control-plane/storage/*.key
+apps/control-plane/public/build/
+apps/control-plane/public/hot
+apps/control-plane/bootstrap/cache/*.php
+apps/control-plane/.phpunit.result.cache
+apps/control-plane/storage/logs/*.log
+apps/control-plane/storage/framework/cache/data/*
+apps/control-plane/storage/framework/sessions/*
+apps/control-plane/storage/framework/views/*.php
+apps/control-plane/public/css/filament/
+apps/control-plane/public/js/filament/
+apps/control-plane/public/fonts/filament/
 
 # Logs & OS artifacts
 *.log

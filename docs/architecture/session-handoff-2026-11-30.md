@@ -28,13 +28,15 @@
 
 ---
 
-## 2. Pending / Next Session Objectives (Definitive Scope)
+## 2. Pending / Next Session Objectives (Historical Snapshot — Reconciled 2026-12-01)
+
+> **Reconciliation Note (2026-12-01):** Later commits on 2026-11-30 (`229c6a1`, `a3bd00f`, `7ca658b`, `3eaceb1`) already completed Hungary exact catalog sync (`ISB/KHI/LHE`), Hungary `LHE::CVI::STU` E2E (`E2E_VERIFIED`), and Netherlands `NISL::TR` full workflow capture (`WORKFLOW_CAPTURED`). Active priorities moved to [session-handoff-2026-12-01.md](./session-handoff-2026-12-01.md) (see [HANDOFF-INDEX.md](./HANDOFF-INDEX.md)).
 
 1. **`P5` — VFS Netherlands (`vfs-pk-nl`) End-to-End Slot Booking Confirmation:**
-   - Catalog & Step-1 verified (`pkg_sess_1796019292312`); confirm Steps 2–7 (`/your-details` → no-OTP → Payment Gateway) once a Netherlands slot opens.
-2. **`P5` — VFS Hungary (`vfs-pk-hu`) End-to-End Slot Booking Confirmation + Remaining Catalog Sync:**
-   - Catalog & Step-1 verified (`pkg_sess_1796019654961`); sync Karachi/Lahore & `Student Visa Long Term` codes when selected, and confirm Steps 2–8 once a Hungary slot opens.
-3. **Wire Live `keportal.alamiaconnect.com/api/otp/webhook` Auth Token:**
-   - Currently returning `HTTP 403 Forbidden` without the bearer/API token; configure `OTP_WEBHOOK_API_TOKEN` in `.env` and verify live OTP ingestion.
+   - Promoted to `WORKFLOW_CAPTURED` (`pkg_sess_1796037754534`); confirm clean Payment Gateway handoff (`E2E_VERIFIED`) without `409/429` once a live Netherlands slot opens.
+2. **`P5` — VFS Hungary (`vfs-pk-hu`) Remaining Center/Path Coverage:**
+   - `LHE::CVI::STU` reached `E2E_VERIFIED` (`pkg_sess_1796023948690`) and `ISB::STP::STD` reached `WORKFLOW_CAPTURED`; sync Karachi (`KHI`) categories and confirm Tourism/Business E2E when slots open.
+3. **Dedicated OTP Webhook on Laravel 13 Control Plane:**
+   - Replaced external `keportal.alamiaconnect.com` dependency with a dedicated Email+SMS OTP webhook inside `apps/control-plane` (see [session-handoff-2026-12-01.md](./session-handoff-2026-12-01.md)).
 4. **Future Roadmap (After VFS Traction):**
-   - `P3.6` High-demand VFS expansion -> `P3.7` Spain/Italy (BLS + Remote Selfie R&D) -> `P4` Laravel 13 Control Plane + B2B/B2C + PCI-safe capped virtual card auto-checkout -> `P5` TravelDocs USA.
+   - `P3.6` High-demand VFS expansion -> `P3.7` Spain/Italy (BLS + Remote Selfie R&D) -> `P4` Full B2B/B2C + PCI-safe capped virtual card auto-checkout -> `P5` TravelDocs USA.

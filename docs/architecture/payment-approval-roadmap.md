@@ -7,11 +7,35 @@
 
 ## 1. Architectural Goal
 
-Enable agencies (such as KamalExpress) to run **complete end-to-end automated bookings** — including portal checkout using **dedicated, spend-capped virtual or real cards** — when clients have explicitly opted in and authorized the agency to book and pay on their behalf, **without ever storing raw card PAN/CVV in our application database (PostgreSQL)**.
+Enable agencies (such as KamalExpress) and direct B2C users to run **controlled, monetizable, end-to-end automated bookings** — evolving from server-side quota gating (`P4-Lite`) to minimum-balance escrow gating and PCI-safe automated checkout (`P4 Full`) — **without ever storing raw card PAN/CVV in our application database (PostgreSQL)**.
 
 ---
 
-## 2. Two Supported Authorization Modes
+## 1.5 Commercial Gating Progression (Quota → Minimum-Balance Escrow)
+
+### Stage 0 (`P4-Lite` — Active for KamalExpress Pilot): Server-Side Quota Gating
+- Alamia Admins configure **N allowed bookings per country X** (e.g., `bookings:vfs-pk-jp = 10`) on the tenant in the Laravel 13 Control Plane.
+- **Intake + Execution Enforcement:**
+  1. **Intake Gate:** Agencies/operators can only keep active queued clients (`QUEUED` + `BOOKING` + `AWAITING_PAYMENT`) for a country up to their remaining server-side quota for that country.
+  2. **Pre-Execution Fail-Closed Lease:** Before `VFSUiBooker` runs `execute_booking`, the worker acquires an atomic `booking_lease` (`POST /api/v1/bookings/authorize`). Zero quota / disabled country / unreachable Control Plane blocks execution cleanly.
+  3. **Success-Only Deduction + Anti-Leak Audit:** Reaching the Payment Gateway immediately records `AWAITING_PAYMENT` + VFS `RequestRefNo` on the server; quota is **permanently deducted strictly upon successful booking payment (`BOOKED`)**, while failed/no-slot/cancelled runs release the reservation cleanly.
+
+### Stage 1 (`P4 Full` — Commercial B2B + B2C Launch Target): Minimum Required Balance / Escrow Intake Gating
+When onboarding self-serve **B2B agencies/agents** and **B2C direct clients** at scale (`100s–1,000s` of queued clients):
+- **Client Intake Gate via Minimum Required Balance:**
+  - Agents/agencies/B2C users may only add a client file to the active booking queue if their available account/escrow balance covers:
+    ```text
+    Minimum Required Balance (per client) = Upstream Portal Fee (e.g., $12.50 VFS Japan) + Alamia Platform Fee / %
+    ```
+  - Queueing `K` active clients requires `Available Balance >= Sum(Minimum Required Balance for 1..K)`, with each queued client's required amount **ring-fenced (soft-held)** so accounts cannot over-queue clients beyond funded capacity.
+- **Strict Success-Only Platform Fee Deduction:**
+  - Alamia's platform charges/percentage are **deducted strictly and exclusively when the booking payment step completes successfully (`BOOKED`)** with a verified portal confirmation/receipt.
+  - If a slot is not secured before the client's deadline, or if booking/payment fails before confirmation, the ring-fenced hold is automatically released/refunded cleanly.
+- **Audit & Reconciliation:** Every hold, upstream pass-through charge, platform fee deduction, and release is recorded as an immutable ledger entry linked to `booking_lease_id` and `RequestRefNo`.
+
+---
+
+## 2. Two Supported Payment Authorization Modes (`P4 Full`)
 
 ### Mode 1: HITL Approve-to-Pay (Default Safe Mode)
 1. Worker locks slot -> `POST /appointment/schedule` -> extracts `RequestRefNo` + exact `Amount` & `Currency`.
