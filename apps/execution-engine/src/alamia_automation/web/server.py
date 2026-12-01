@@ -51,6 +51,7 @@ from alamia_automation.runtime.booking_orchestrator import BookingOrchestrator
 from alamia_automation.runtime.circuit_breaker import PortalCircuitBreaker
 from alamia_automation.runtime.executor import TaskExecutor
 from alamia_automation.runtime.smart_poller import SmartPoller
+from alamia_automation.security.control_plane_client import ControlPlaneClient
 from alamia_automation.security.otp_provider import (
     CompositeOtpResolver,
     ManualHitlOtpProvider,
@@ -66,13 +67,37 @@ DEFAULT_DB_PATH = Path(
     or str(REPO_ROOT / "apps" / "execution-engine" / "data" / "operator_queue.db")
 )
 
-SAMPLE_CSV_TEMPLATE = (
+SAMPLE_CSV_HEADER = (
     "firstname,surname,dateofbirth,gender,nationality,passportnumber,passport_expiry,"
-    "email,phone_prefix,phone_number,route_code,location_code,category_code,sub_category_code,date_from,date_to,priority\n"
-    "ALI,KHAN,1992-05-14,M,PK,AB1234567,2032-05-14,client1@example.test,+92,3001234567,"
-    "vfs-pk-jp,JPIA,JAPC,,2026-12-01,2026-12-15,10\n"
-    "SARA,AHMED,1995-08-22,F,PK,CD7654321,2033-08-22,client2@example.test,+92,3007654321,"
-    "vfs-pk-nl,NKAR,Default_Netherlands_Pakistan,,2026-12-01,2026-12-15,20\n"
+    "email,phone_prefix,phone_number,route_code,location_code,category_code,sub_category_code,date_from,date_to,priority"
+)
+
+SAMPLE_CSV_ROWS_BY_ROUTE: dict[str, list[str]] = {
+    "vfs-pk-jp": [
+        "ALI,KHAN,1992-05-14,M,PK,AB1234567,2032-05-14,client1@example.test,+92,3001234567,"
+        "vfs-pk-jp,JPIA,SHORT_STAY,Short Stay - Business,2026-12-01,2026-12-31,10",
+        "HINA,TARIQ,1994-03-10,F,PK,CD9876543,2033-03-10,client2@example.test,+92,3009876543,"
+        "vfs-pk-jp,JPIA,JAPD,Long Term Stay with Certificate of Eligibility,2026-12-01,2026-12-31,20",
+    ],
+    "vfs-pk-nl": [
+        "SARA,AHMED,1995-08-22,F,PK,EF7654321,2033-08-22,client3@example.test,+92,3007654321,"
+        "vfs-pk-nl,NISL,Default_Netherlands_Pakistan,TR,2026-12-01,2026-12-31,20",
+    ],
+    "vfs-pk-hu": [
+        "BILAL,RAZA,1996-11-05,M,PK,GH4567890,2032-11-05,client4@example.test,+92,3014567890,"
+        "vfs-pk-hu,LHE,CVI,STU,2026-12-01,2026-12-31,20",
+    ],
+    "vfs-pk-at": [
+        "AMNA,MALIK,1991-07-19,F,PK,JK2345678,2031-07-19,client5@example.test,+92,3022345678,"
+        "vfs-pk-at,AUTVACKHI,Default_Austria_Pakistan,Visa,2026-12-01,2026-12-31,20",
+    ],
+}
+
+SAMPLE_CSV_TEMPLATE = (
+    SAMPLE_CSV_HEADER
+    + "\n"
+    + "\n".join(SAMPLE_CSV_ROWS_BY_ROUTE["vfs-pk-jp"][:1] + SAMPLE_CSV_ROWS_BY_ROUTE["vfs-pk-nl"])
+    + "\n"
 )
 
 app = FastAPI(title="Alamia Operator Console", version="0.2.0")
@@ -187,6 +212,7 @@ class ConsoleState:
         self.accounts = AccountPoolStore(db_path)
         self.alerts = AlertDispatcher()
         self.circuit_breaker = PortalCircuitBreaker()
+        self.control_plane = ControlPlaneClient()
         self.route_sessions: dict[str, dict[str, Any]] = {}
         self.running: bool = False
         self.active_route: str | None = None
@@ -243,6 +269,7 @@ def discover_routes() -> dict[str, dict[str, Any]]:
                     "appointment_paths": (raw.get("route_config") or {}).get("appointment_paths") or [],
                     "workflow_steps": (raw.get("route_config") or {}).get("workflow_steps") or [],
                     "verification_policy": (raw.get("route_config") or {}).get("verification_policy") or {},
+                    "playbook_url": state.control_plane.playbook_url(raw["route_code"]),
                 },
             }
         except Exception:
@@ -274,7 +301,20 @@ def _find_chrome_executable() -> str | None:
     return None
 
 
-def _ensure_local_chrome_cdp(port: int = 9222) -> str | None:
+def _session_cache_key(route_code: str, account_id: int | None) -> str:
+    if account_id is not None:
+        return f"{route_code}::acct-{account_id}"
+    return f"{route_code}::env"
+
+
+def _cdp_port_for_account(account_id: int | None) -> int:
+    if account_id is None:
+        return 9222
+    # Deterministic isolated local CDP port per pooled account (9223..9299)
+    return 9222 + ((int(account_id) % 75) + 1)
+
+
+def _ensure_local_chrome_cdp(port: int = 9222, *, profile_name: str = "chrome-profile") -> str | None:
     if _is_port_open("127.0.0.1", port):
         return f"http://127.0.0.1:{port}"
 
@@ -283,7 +323,9 @@ def _ensure_local_chrome_cdp(port: int = 9222) -> str | None:
         state.log("warning", "Chrome executable not found; falling back to Playwright bundled Chromium.")
         return None
 
-    profile_dir = REPO_ROOT / "apps" / "execution-engine" / "data" / "chrome-profile"
+    profile_dir = REPO_ROOT / "apps" / "execution-engine" / "data" / "chrome-profiles" / profile_name
+    if profile_name == "chrome-profile":
+        profile_dir = REPO_ROOT / "apps" / "execution-engine" / "data" / "chrome-profile"
     profile_dir.mkdir(parents=True, exist_ok=True)
     cmd = [
         chrome_exe,
@@ -295,13 +337,13 @@ def _ensure_local_chrome_cdp(port: int = 9222) -> str | None:
     popen_kwargs: dict[str, Any] = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
     if os.name == "nt":
         popen_kwargs["creationflags"] = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-    state.log("info", f"Chrome CDP :{port} not running — auto-launching Chrome with dedicated Alamia profile...")
+    state.log("info", f"Chrome CDP :{port} ({profile_name}) not running — launching isolated Chrome profile...")
     subprocess.Popen(cmd, **popen_kwargs)
 
     deadline = time.time() + 10.0
     while time.time() < deadline:
         if _is_port_open("127.0.0.1", port):
-            state.log("success", f"Chrome CDP ready on http://127.0.0.1:{port}.")
+            state.log("success", f"Chrome CDP ready on http://127.0.0.1:{port} ({profile_name}).")
             return f"http://127.0.0.1:{port}"
         time.sleep(0.4)
 
@@ -309,10 +351,15 @@ def _ensure_local_chrome_cdp(port: int = 9222) -> str | None:
     return None
 
 
-def _resolve_cdp_url(requested: str | None) -> str | None:
+def _resolve_cdp_url(requested: str | None, *, account_id: int | None = None) -> str | None:
     cdp_target = (requested or "").strip() or None
     if not cdp_target or cdp_target in ("http://127.0.0.1:9222", "http://localhost:9222"):
-        return _ensure_local_chrome_cdp(9222)
+        if account_id is not None:
+            return _ensure_local_chrome_cdp(
+                _cdp_port_for_account(account_id),
+                profile_name=f"account-{account_id}",
+            )
+        return _ensure_local_chrome_cdp(9222, profile_name="chrome-profile")
     return cdp_target
 
 
@@ -374,14 +421,63 @@ def _execute_portal_operation(
             otp_auto_retrieval_consented=os.getenv("VFS_OTP_AUTO_RETRIEVAL_CONSENTED", "true").lower() in ("true", "1", "yes"),
         )
 
+    lease_id = ""
+    client_db_id: int | None = None
+    if applicant_list and isinstance(applicant_list[0], dict) and applicant_list[0].get("id"):
+        try:
+            client_db_id = int(applicant_list[0]["id"])
+        except Exception:
+            client_db_id = None
+
+    # Fail-closed Control Plane Quota Authorization BEFORE any execute attempt
+    if mode == "execute" and state.control_plane.is_configured():
+        target0 = service_targets[0] if service_targets else {}
+        applicant0 = applicant_list[0] if applicant_list and isinstance(applicant_list[0], dict) else {}
+        idem_key = f"client-{client_db_id or 'adhoc'}-{context.route_code}-{int(time.time() // 60)}"
+        auth_res = state.control_plane.authorize_booking(
+            route_code=context.route_code,
+            center_code=str(target0.get("location_code") or applicant0.get("location_code") or ""),
+            category_code=str(target0.get("category_code") or applicant0.get("category_code") or ""),
+            sub_category_code=str(target0.get("sub_category_code") or applicant0.get("sub_category_code") or ""),
+            idempotency_key=idem_key,
+            applicant_hash=state.control_plane.applicant_fingerprint(applicant0),
+        )
+        if not auth_res.get("ok"):
+            err_code = str(auth_res.get("error_code") or "QUOTA_DENIED")
+            err_msg = str(auth_res.get("message") or "Booking quota denied by Alamia Control Plane.")
+            state.log("error", f"Control Plane blocked booking on {context.route_code}: [{err_code}] {err_msg}")
+            state.alerts.emit("QUOTA_DENIED", f"Booking Blocked ({err_code})", err_msg, severity="high", audible=True)
+            res_dict = {
+                "status": "FAILED",
+                "provider_code": context.provider_code,
+                "route_code": context.route_code,
+                "operation": mode,
+                "error_code": err_code,
+                "message": err_msg,
+                "data": {"remaining_quota": auth_res.get("remaining_quota", 0)},
+                "completed_at": datetime.now(timezone.utc).isoformat(),
+            }
+            with state.lock:
+                state.last_result = res_dict
+            return res_dict
+        lease_id = str(auth_res.get("lease_id") or "")
+        if client_db_id is not None and lease_id:
+            state.store.set_lease_id(client_db_id, lease_id)
+        state.log("info", f"Control Plane lease authorized ({lease_id[:8]}...) — remaining quota: {auth_res.get('remaining_quota')}.")
+
     providers = []
-    webhook_url = os.getenv("OTP_WEBHOOK_POLL_URL")
+    webhook_url = os.getenv("OTP_WEBHOOK_POLL_URL") or state.control_plane.otp_poll_url()
+    webhook_token = os.getenv("OTP_WEBHOOK_API_TOKEN") or state.control_plane.worker_token or None
     if webhook_url:
         providers.append(
             WebhookOtpProvider(
                 build_webhook_otp_fetcher(
                     webhook_url,
-                    api_token=os.getenv("OTP_WEBHOOK_API_TOKEN") or None,
+                    api_token=webhook_token,
+                    recipient=account.username or account.account_id,
+                    route_code=context.route_code,
+                    lease_id=lease_id or None,
+                    since_iso=datetime.now(timezone.utc).isoformat(),
                     timeout_seconds=45,
                 )
             )
@@ -402,15 +498,31 @@ def _execute_portal_operation(
         "prewarmed_urn": prewarmed_urn,
     }
 
-    cdp_target = _resolve_cdp_url(cdp_url)
+    session_key = _session_cache_key(context.route_code, picked_id)
+    cdp_target = _resolve_cdp_url(cdp_url, account_id=picked_id)
     with state.lock:
-        cached = dict(state.route_sessions.get(context.route_code) or {})
+        cached = dict(state.route_sessions.get(session_key) or {})
+
+    def _report_lease_for_result(res_payload: dict[str, Any]) -> None:
+        if not lease_id:
+            return
+        st = str(res_payload.get("status") or "").upper()
+        err = str(res_payload.get("error_code") or "").upper()
+        ref_no = str(((res_payload.get("data") or {}).get("reference_number")) or "")
+        msg = str(res_payload.get("message") or "")
+        if st == "STOPPED_BEFORE_PAYMENT":
+            state.control_plane.report_booking(lease_id, "AWAITING_PAYMENT", portal_ref_no=ref_no, message=msg)
+        elif st == "NO_SLOTS" or err == "NO_SLOTS_AVAILABLE":
+            state.control_plane.report_booking(lease_id, "NO_SLOTS", message=msg)
+        else:
+            state.control_plane.report_booking(lease_id, "FAILED", portal_ref_no=ref_no, message=msg)
 
     with state.browser_lock:
+        acct_tag = f"{context.route_code} [{account.account_id}]"
         if cached.get("auth_token"):
-            state.log("info", f"Checking for live authenticated tab to reuse for {context.route_code}...")
+            state.log("info", f"Checking for live authenticated tab to reuse for {acct_tag}...")
         else:
-            state.log("info", f"Opening {context.base_url}/login in browser for {context.route_code}...")
+            state.log("info", f"Opening {context.base_url}/login in isolated browser profile for {acct_tag}...")
 
         try:
             with LiveBrowserSession(
@@ -424,14 +536,16 @@ def _execute_portal_operation(
             ) as session:
                 if session.auth_token:
                     with state.lock:
-                        state.route_sessions[context.route_code] = {
+                        state.route_sessions[session_key] = {
                             "auth_token": session.auth_token,
                             "observed_headers": dict(session.observed_headers),
+                            "account_id": picked_id,
+                            "route_code": context.route_code,
                         }
                 if not session.reused_session and picked_id is not None:
                     state.accounts.record_login(picked_id)
                 action_label = "Reused live session" if session.reused_session else "Authenticated"
-                state.log("info", f"{action_label} on {context.route_code} (token_captured={bool(session.auth_token)}). Running {mode}...")
+                state.log("info", f"{action_label} on {acct_tag} (token_captured={bool(session.auth_token)}). Running {mode}...")
 
                 # Hybrid VFS Execution: use visible Playwright UI Booker for `execute`
                 if mode == "execute" and context.adapter_key == "vfs" and session.page is not None and applicant_list:
@@ -442,7 +556,19 @@ def _execute_portal_operation(
                         log_fn=state.log,
                     )
                     res_dict = ui_booker.execute_booking(session.page, applicant_list[0])
+                    res_dict["lease_id"] = lease_id
                     res_dict["completed_at"] = datetime.now(timezone.utc).isoformat()
+                    _report_lease_for_result(res_dict)
+                    if (
+                        picked_id is not None
+                        and str(res_dict.get("error_code") or "").upper() in ("OTP_BLOCKED", "OTP_RATE_LIMITED")
+                    ):
+                        state.accounts.quarantine_account(
+                            picked_id,
+                            hours=2.5,
+                            reason=str(res_dict.get("message") or "OTP rate limit"),
+                            status="COOLDOWN_OTP_BLOCK",
+                        )
                     with state.lock:
                         state.last_result = res_dict
                     return res_dict
@@ -462,9 +588,11 @@ def _execute_portal_operation(
                     state.log("success", f"Bringing Chrome tab to front for Payment Handoff ({pay_url or 'live tab'})...")
                     session.open_payment_handoff(pay_url)
         except AdapterError as exc:
+            if lease_id:
+                state.control_plane.report_booking(lease_id, "FAILED", message=str(exc))
             if exc.error_code == "ACCOUNT_RESTRICTED_429001":
                 with state.lock:
-                    state.route_sessions.pop(context.route_code, None)
+                    state.route_sessions.pop(session_key, None)
                 if picked_id is not None:
                     state.accounts.quarantine_account(picked_id, hours=24, reason=str(exc))
                 no_healthy = not state.accounts.has_healthy_account(context.route_code, role=pool_role)
@@ -487,7 +615,7 @@ def _execute_portal_operation(
         # Invalidate cached token immediately if portal returned 401 or 429001
         if result.error_code in ("ACCOUNT_INVALID", "ACCOUNT_RESTRICTED_429001"):
             with state.lock:
-                state.route_sessions.pop(context.route_code, None)
+                state.route_sessions.pop(session_key, None)
         if result.error_code == "ACCOUNT_RESTRICTED_429001" and picked_id is not None:
             state.accounts.quarantine_account(picked_id, hours=24, reason=result.message or "429001")
 
@@ -498,9 +626,11 @@ def _execute_portal_operation(
         "operation": result.operation,
         "error_code": result.error_code,
         "message": result.message,
+        "lease_id": lease_id,
         "data": result.data,
         "completed_at": datetime.now(timezone.utc).isoformat(),
     }
+    _report_lease_for_result(res_dict)
     with state.lock:
         state.last_result = res_dict
     return res_dict
@@ -748,11 +878,17 @@ def list_clients(status: str | None = None, route_code: str | None = None) -> di
 
 
 @app.get("/api/clients/template")
-def download_client_template() -> PlainTextResponse:
+def download_client_template(route_code: str | None = None) -> PlainTextResponse:
+    if route_code and route_code in SAMPLE_CSV_ROWS_BY_ROUTE:
+        body = SAMPLE_CSV_HEADER + "\n" + "\n".join(SAMPLE_CSV_ROWS_BY_ROUTE[route_code]) + "\n"
+        fname = f"alamia-clients-{route_code}.csv"
+    else:
+        body = SAMPLE_CSV_TEMPLATE
+        fname = "alamia-clients-template.csv"
     return PlainTextResponse(
-        content=SAMPLE_CSV_TEMPLATE,
+        content=body,
         media_type="text/csv",
-        headers={"Content-Disposition": "attachment; filename=alamia-clients-template.csv"},
+        headers={"Content-Disposition": f"attachment; filename={fname}"},
     )
 
 
@@ -772,6 +908,21 @@ async def upload_clients(file: UploadFile = File(...)) -> dict[str, Any]:
     finally:
         tmp_path.unlink(missing_ok=True)
 
+    # Intake-Level Quota Gate: verify each route in the uploaded file fits remaining Control Plane quota
+    if state.control_plane.is_configured():
+        counts_by_route: dict[str, int] = {}
+        existing_passports = {(c.get("passportnumber", "").upper(), c.get("route_code", "")) for c in state.store.list_clients()}
+        for rec in loaded:
+            rc = str(rec.get("route_code") or "").strip()
+            pp = str(rec.get("passportnumber") or "").strip().upper()
+            if rc and (pp, rc) not in existing_passports:
+                counts_by_route[rc] = counts_by_route.get(rc, 0) + 1
+        for rc, adding_n in counts_by_route.items():
+            active_n = state.store.count_active_by_route(rc)
+            allowed, reason, _ = state.control_plane.check_intake_quota(rc, active_n, adding_n)
+            if not allowed:
+                raise HTTPException(status_code=402, detail=reason)
+
     summary = state.store.import_records(loaded)
     persisted = state.store.list_clients()
     state.log(
@@ -783,6 +934,12 @@ async def upload_clients(file: UploadFile = File(...)) -> dict[str, Any]:
 
 @app.post("/api/clients")
 def create_client(body: ClientCreateRequest) -> dict[str, Any]:
+    rc = (body.route_code or "").strip()
+    if rc and state.control_plane.is_configured():
+        active_n = state.store.count_active_by_route(rc)
+        allowed, reason, _ = state.control_plane.check_intake_quota(rc, active_n, 1)
+        if not allowed:
+            raise HTTPException(status_code=402, detail=reason)
     created = state.store.create_client(body.model_dump())
     state.log("success", f"Added client #{created['id']} ({created['firstname']} {created['surname']}) to SQLite queue.")
     return {"client": created}
@@ -804,6 +961,15 @@ def update_client_status(client_id: int, body: ClientStatusUpdate) -> dict[str, 
     updated = state.store.update_status(client_id, body.status, reference_number=body.reference_number)
     if not updated:
         raise HTTPException(status_code=404, detail=f"Client #{client_id} not found.")
+    lease_id = str(updated.get("lease_id") or "").strip()
+    if lease_id and state.control_plane.is_configured():
+        if body.status == "BOOKED":
+            ref_no = str(body.reference_number or updated.get("reference_number") or "")
+            res = state.control_plane.report_booking(lease_id, "BOOKED", portal_ref_no=ref_no)
+            if res.get("ok"):
+                state.log("success", f"Control Plane settled BOOKED lease {lease_id[:8]}... (remaining quota: {res.get('remaining_quota')}).")
+        elif body.status in ("FAILED", "PAUSED"):
+            state.control_plane.report_booking(lease_id, "CANCELLED", message=f"Operator set status to {body.status}")
     state.log("info", f"Client #{client_id} status updated to {body.status}.")
     return {"client": updated}
 
@@ -923,15 +1089,26 @@ def sync_route_catalog(route_code: str, req: SyncCatalogRequest) -> dict[str, An
     if context.adapter_key != "vfs":
         raise HTTPException(status_code=400, detail="Live catalog sync is currently supported for VFS routes.")
 
-    account = AccountMaterial(
-        account_id=os.getenv("VFS_PORTAL_ACCOUNT_ID", "agency-acct-1"),
-        username=os.getenv("VFS_PORTAL_USERNAME", ""),
-        password=os.getenv("VFS_PORTAL_PASSWORD", ""),
-        proxy_string=os.getenv("VFS_PROXY_STRING") or None,
-    )
-    cdp_target = _resolve_cdp_url(req.cdp_url)
+    picked = state.accounts.pick_account(context.route_code, role="monitor")
+    picked_id = int(picked["id"]) if picked else None
+    if picked:
+        account = AccountMaterial(
+            account_id=f"pool-{picked_id}-{picked['label']}",
+            username=picked["username"],
+            password=picked["password"],
+            proxy_string=picked.get("proxy_string") or os.getenv("VFS_PROXY_STRING") or None,
+        )
+    else:
+        account = AccountMaterial(
+            account_id=os.getenv("VFS_PORTAL_ACCOUNT_ID", "agency-acct-1"),
+            username=os.getenv("VFS_PORTAL_USERNAME", ""),
+            password=os.getenv("VFS_PORTAL_PASSWORD", ""),
+            proxy_string=os.getenv("VFS_PROXY_STRING") or None,
+        )
+    session_key = _session_cache_key(context.route_code, picked_id)
+    cdp_target = _resolve_cdp_url(req.cdp_url, account_id=picked_id)
     with state.lock:
-        cached = dict(state.route_sessions.get(context.route_code) or {})
+        cached = dict(state.route_sessions.get(session_key) or {})
 
     with state.browser_lock:
         state.log("info", f"Syncing live VFS catalog (Centers -> Categories -> Sub-Categories) for {route_code}...")
@@ -946,9 +1123,11 @@ def sync_route_catalog(route_code: str, req: SyncCatalogRequest) -> dict[str, An
         ) as session:
             if session.auth_token:
                 with state.lock:
-                    state.route_sessions[context.route_code] = {
+                    state.route_sessions[session_key] = {
                         "auth_token": session.auth_token,
                         "observed_headers": dict(session.observed_headers),
+                        "account_id": picked_id,
+                        "route_code": context.route_code,
                     }
             try:
                 catalog = sync_vfs_route_catalog(
@@ -1133,15 +1312,25 @@ def get_status() -> dict[str, Any]:
         vp = {}
         if state.active_route and state.active_route in routes:
             vp = routes[state.active_route]["summary"].get("verification_policy") or {}
+        accounts_list = state.accounts.list_accounts()
+        active_acct_ids = {
+            int(s["account_id"])
+            for s in state.route_sessions.values()
+            if s.get("account_id") is not None and s.get("auth_token")
+        }
+        for acct in accounts_list:
+            acct["session_active"] = int(acct["id"]) in active_acct_ids
+            acct["cdp_port"] = _cdp_port_for_account(int(acct["id"]))
         return {
             "running": state.running,
             "active_route": state.active_route,
             "active_mode": state.active_mode,
             "hitl_otp_needed": state.hitl_otp_needed,
             "verification_hint": vp.get("operator_hint", ""),
+            "control_plane": state.control_plane.get_license_status(),
             "clients_count": len(clients),
             "clients": clients,
-            "accounts": state.accounts.list_accounts(),
+            "accounts": accounts_list,
             "poller": poller.status(),
             "circuit_breaker": state.circuit_breaker.snapshot(),
             "alerts": alerts,

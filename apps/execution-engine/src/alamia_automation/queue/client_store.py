@@ -80,6 +80,8 @@ class ClientQueueStore:
                 conn.execute("ALTER TABLE clients ADD COLUMN prewarmed_urn TEXT NOT NULL DEFAULT ''")
             if "sub_category_code" not in cols:
                 conn.execute("ALTER TABLE clients ADD COLUMN sub_category_code TEXT NOT NULL DEFAULT ''")
+            if "lease_id" not in cols:
+                conn.execute("ALTER TABLE clients ADD COLUMN lease_id TEXT NOT NULL DEFAULT ''")
             conn.execute(
                 """
                 CREATE UNIQUE INDEX IF NOT EXISTS idx_clients_passport_route
@@ -523,3 +525,26 @@ class ClientQueueStore:
                         continue
             return client
         return None
+
+    def set_lease_id(self, client_id: int, lease_id: str) -> dict[str, Any] | None:
+        now = _utc_now()
+        with self._lock, self._connect() as conn:
+            cur = conn.execute(
+                "UPDATE clients SET lease_id = ?, updated_at = ? WHERE id = ?",
+                (lease_id.strip(), now, client_id),
+            )
+            conn.commit()
+            if cur.rowcount == 0:
+                return None
+        return self.get_client(client_id)
+
+    def count_active_by_route(self, route_code: str) -> int:
+        with self._lock, self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT COUNT(*) AS cnt FROM clients
+                WHERE route_code = ? AND status IN ('QUEUED', 'BOOKING', 'AWAITING_OTP', 'AWAITING_PAYMENT')
+                """,
+                (route_code.strip(),),
+            ).fetchone()
+            return int(row["cnt"]) if row else 0

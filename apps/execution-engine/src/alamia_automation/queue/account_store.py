@@ -18,7 +18,7 @@ from typing import Any, Iterator
 from cryptography.fernet import Fernet
 
 VALID_ROLES = frozenset({"monitor", "booker"})
-VALID_ACCOUNT_STATUSES = frozenset({"ACTIVE", "COOLDOWN_429001", "DISABLED"})
+VALID_ACCOUNT_STATUSES = frozenset({"ACTIVE", "COOLDOWN_429001", "COOLDOWN_OTP_BLOCK", "DISABLED"})
 
 
 def _utc_now() -> datetime:
@@ -102,7 +102,7 @@ class AccountPoolStore:
             """
             UPDATE portal_accounts
             SET status = 'ACTIVE', cooldown_until = '', last_error = '', updated_at = ?
-            WHERE status = 'COOLDOWN_429001' AND cooldown_until != '' AND cooldown_until <= ?
+            WHERE status IN ('COOLDOWN_429001', 'COOLDOWN_OTP_BLOCK') AND cooldown_until != '' AND cooldown_until <= ?
             """,
             (now_iso, now_iso),
         )
@@ -253,17 +253,25 @@ class AccountPoolStore:
             )
             conn.commit()
 
-    def quarantine_account(self, account_id: int, *, hours: int = 24, reason: str = "429001") -> dict[str, Any] | None:
+    def quarantine_account(
+        self,
+        account_id: int,
+        *,
+        hours: float = 24,
+        reason: str = "429001",
+        status: str = "COOLDOWN_429001",
+    ) -> dict[str, Any] | None:
+        status_norm = status if status in VALID_ACCOUNT_STATUSES else "COOLDOWN_429001"
         now = _utc_now()
         until = _utc_iso(now + timedelta(hours=hours))
         with self._lock, self._connect() as conn:
             cur = conn.execute(
                 """
                 UPDATE portal_accounts
-                SET status = 'COOLDOWN_429001', cooldown_until = ?, last_error = ?, updated_at = ?
+                SET status = ?, cooldown_until = ?, last_error = ?, updated_at = ?
                 WHERE id = ?
                 """,
-                (until, reason, _utc_iso(now), account_id),
+                (status_norm, until, reason, _utc_iso(now), account_id),
             )
             conn.commit()
             if cur.rowcount == 0:

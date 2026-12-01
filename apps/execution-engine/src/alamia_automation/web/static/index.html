@@ -67,6 +67,8 @@
       <div class="sub">Client-Driven Multi-Portal Queue, Deduplicated Smart Poller &amp; Assisted Booking</div>
     </div>
     <div class="header-right">
+      <a id="btn-live-playbooks" class="btn-link btn-ghost" href="#" target="_blank" rel="noopener" style="display:none;">Live Playbooks &#8599;</a>
+      <span id="quota-pill" class="pill" style="display:none;">QUOTA</span>
       <button id="btn-test-sound" class="btn-ghost" type="button">Test Alarm</button>
       <span id="poller-pill" class="pill">POLLER OFF</span>
       <span id="status-pill" class="pill">IDLE</span>
@@ -790,11 +792,12 @@
                 <td><span class="tag ${a.role === 'booker' ? 'ok' : ''}">${a.role.toUpperCase()}</span></td>
                 <td>
                   <span class="tag ${a.status === 'ACTIVE' ? 'ok' : 'err'}">${a.status}</span>
-                  ${a.login_count_24h ? `<div style="font-size:10.5px;color:#94a3b8;">Logins: ${a.login_count_24h}</div>` : ''}
+                  ${a.session_active ? '<span class="tag accent">SIGNED IN</span>' : ''}
+                  <div style="font-size:10.5px;color:#94a3b8;">CDP :${a.cdp_port || 9222}${a.login_count_24h ? ` &middot; Logins: ${a.login_count_24h}` : ''}</div>
                 </td>
                 <td>
                   <div style="display:flex;gap:4px;">
-                    ${a.status === 'COOLDOWN_429001' ? `<button class="btn-warn btn-xs" onclick="releaseAccount(${a.id})">Release</button>` : ''}
+                    ${(a.status === 'COOLDOWN_429001' || a.status === 'COOLDOWN_OTP_BLOCK') ? `<button class="btn-warn btn-xs" onclick="releaseAccount(${a.id})">Release</button>` : ''}
                     <button class="btn-ghost btn-xs" onclick="removeAccount(${a.id})">Remove</button>
                   </div>
                 </td>
@@ -1104,6 +1107,32 @@
       renderClients(st.clients || []);
       renderAccounts(st.accounts || []);
       renderPoller(st.poller);
+
+      const cp = st.control_plane || {};
+      const quotaPill = document.getElementById("quota-pill");
+      const pbBtn = document.getElementById("btn-live-playbooks");
+      if (cp.configured) {
+        quotaPill.style.display = "inline-flex";
+        if (cp.error_code || !cp.reachable) {
+          quotaPill.textContent = `LICENSE: ${cp.error_code || 'OFFLINE'}`;
+          quotaPill.className = "pill hitl";
+        } else {
+          const summary = (cp.quotas || [])
+            .filter(q => q.enabled)
+            .map(q => `${q.route_code.replace('vfs-pk-','').toUpperCase()}: ${q.remaining}/${q.quota_total}`)
+            .join(" | ");
+          quotaPill.textContent = `${cp.tenant_name || 'Agency'} · ${summary || '0 Quota'}`;
+          quotaPill.className = "pill running";
+        }
+        const activeRoute = routesCache.find(r => r.playbook_url);
+        if (activeRoute && activeRoute.playbook_url) {
+          pbBtn.href = activeRoute.playbook_url.replace(/\/playbooks\/.*$/, "/playbooks");
+          pbBtn.style.display = "inline-flex";
+        }
+      } else {
+        quotaPill.style.display = "none";
+        pbBtn.style.display = "none";
+      }
 
       latestLogsCache = st.logs || [];
       const logBox = document.getElementById("log-box");
