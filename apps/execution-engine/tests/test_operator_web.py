@@ -14,9 +14,10 @@ sys.path.insert(0, str(REPO_ROOT / "apps" / "execution-engine" / "src"))
 sys.path.insert(0, str(REPO_ROOT / "packages" / "sdk-python" / "src"))
 sys.path.insert(0, str(REPO_ROOT / "domains" / "visa-appointments"))
 
-# Isolate test SQLite DB so tests never touch operator's real local queue
+# Isolate test SQLite DB and offline Control Plane mode so tests never touch operator's real queue
 _TMP_DIR = tempfile.TemporaryDirectory()
 os.environ["ALAMIA_QUEUE_DB_PATH"] = str(Path(_TMP_DIR.name) / "test_operator_queue.db")
+os.environ["ALAMIA_QUOTA_ENFORCEMENT"] = "off"
 
 from alamia_automation.web.server import app
 

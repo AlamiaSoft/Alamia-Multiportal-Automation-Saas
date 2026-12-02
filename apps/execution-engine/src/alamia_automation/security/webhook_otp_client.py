@@ -22,6 +22,7 @@ def build_webhook_otp_fetcher(
     timeout_seconds: int = 90,
     poll_interval_seconds: float = 3.0,
     http_get: Callable[..., Any] | None = None,
+    abort_event: Any = None,
 ) -> Callable[[str], str | None]:
     """Build a callback compatible with WebhookOtpProvider.
 
@@ -56,6 +57,8 @@ def build_webhook_otp_fetcher(
         target_url = f"{poll_url}{sep}{urlencode(params)}"
 
         while True:
+            if abort_event is not None and abort_event.is_set():
+                return None
             try:
                 res = http_get(target_url, headers=headers, timeout=15)
                 if int(getattr(res, "status_code", 0)) == 200:
@@ -72,8 +75,15 @@ def build_webhook_otp_fetcher(
             except Exception:
                 pass
 
+            if abort_event is not None and abort_event.is_set():
+                return None
             if time.monotonic() >= deadline:
                 return None
-            time.sleep(min(poll_interval_seconds, max(0.05, deadline - time.monotonic())))
+            sleep_s = min(poll_interval_seconds, max(0.05, deadline - time.monotonic()))
+            if abort_event is not None:
+                if abort_event.wait(timeout=sleep_s):
+                    return None
+            else:
+                time.sleep(sleep_s)
 
     return _fetch

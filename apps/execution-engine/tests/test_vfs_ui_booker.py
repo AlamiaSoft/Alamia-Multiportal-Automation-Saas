@@ -23,6 +23,10 @@ MOCK_VFS_HTML = """<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"><title>Mock VFS Global</title></head>
 <body>
+  <div id="step-conf" style="display:none;">
+    <select id="lang-select"><option>English</option></select>
+    <h2>Booking Confirmation / Payment Cancelled</h2>
+  </div>
   <div id="step-dash">
     <button id="btn-start" onclick="go('step-1')">Start New Booking</button>
   </div>
@@ -102,9 +106,12 @@ MOCK_VFS_HTML = """<!DOCTYPE html>
       f.required = true;
     }
     function go(id) {
-      ["step-dash","step-1","step-2","step-otp","step-3","step-services","step-4","step-pay"].forEach(x => {
+      ["step-conf","step-dash","step-1","step-2","step-otp","step-3","step-services","step-4","step-pay"].forEach(x => {
         document.getElementById(x).style.display = (x === id) ? "block" : "none";
       });
+    }
+    if (window.location.pathname.includes("/confirmation")) {
+      go("step-conf");
     }
     function afterSummary() {
       go(INJECT_OTP ? "step-otp" : "step-3");
@@ -264,6 +271,14 @@ def run_tests() -> int:
             assert res_unmapped["status"] == "ESCALATED_HITL" and res_unmapped["error_code"] == "UNMAPPED_REQUIRED_FIELD", res_unmapped
             assert "sponsor_id" in res_unmapped["message"], res_unmapped
             print("[PASS] State machine refused blind submission on unmapped required field (ESCALATED_HITL)")
+
+            # 8. Post-payment /confirmation page with global language selector recovers cleanly to /dashboard
+            page.goto(f"http://127.0.0.1:{port}/confirmation?PaymentStatus=False&RequestRefNo=1051326367", wait_until="domcontentloaded")
+            res_conf = booker.execute_booking(page, client)
+            assert res_conf["status"] == "STOPPED_BEFORE_PAYMENT", res_conf
+            assert res_conf["data"]["screens_visited"][0] == "CONFIRMATION", res_conf["data"]
+            assert "APPOINTMENT_DETAILS" in res_conf["data"]["screens_visited"], res_conf["data"]
+            print("[PASS] Leftover /confirmation tab with header language dropdown recovered to /dashboard cleanly")
 
             browser.close()
     finally:

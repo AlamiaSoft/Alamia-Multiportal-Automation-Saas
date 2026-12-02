@@ -2,25 +2,22 @@
 
 namespace App\Filament\Tenant\Pages;
 
-use Filament\Pages\Dashboard as BaseDashboard;
 use Alamia\Core\Kernel\Experience\Adapters\FilamentAdapter;
+use App\Filament\Tenant\Widgets\PortalOverviewStatsWidget;
+use Filament\Pages\Dashboard as BaseDashboard;
+use Filament\Widgets\AccountWidget;
 
 class TenantDashboard extends BaseDashboard
 {
     protected static \BackedEnum|string|null $navigationIcon = 'heroicon-o-home';
-    protected static ?string $title = 'Workspace';
 
-    public function mount(): void
-    {
-        $tenantId = filament()->getTenant()?->id ?? tenant('id') ?? 'acme';
-        redirect("/app/{$tenantId}/travelos/workspace")->send();
-    }
+    protected static ?string $title = 'Agency Overview';
 
     public function getWidgets(): array
     {
-        return array_merge(
-            parent::getWidgets(),
-            FilamentAdapter::getWidgets('tenant')
-        );
+        return array_merge([
+            PortalOverviewStatsWidget::class,
+            AccountWidget::class,
+        ], FilamentAdapter::getWidgets('tenant'));
     }
 }

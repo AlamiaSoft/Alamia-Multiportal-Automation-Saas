@@ -1,0 +1,32 @@
+{
+    "name": "PortalControl",
+    "alias": "portal-control",
+    "description": "PortalControl Business Module for Alamia SaaS Platform",
+    "keywords": [
+        "alamia",
+        "module",
+        "portal-control"
+    ],
+    "version": "1.0.0",
+    "active": 1,
+    "order": 1,
+    "requires": {
+        "kernel": "^1.0.0"
+    },
+    "permissions": [
+        "portal_control.view",
+        "portal_control.create",
+        "portal_control.edit",
+        "portal_control.delete"
+    ],
+    "feature_flags": [
+        "portal_control"
+    ],
+    "billing_features": [
+        "portal_control_access"
+    ],
+    "tenant_aware": true,
+    "providers": [
+        "Modules\\PortalControl\\Providers\\PortalControlServiceProvider"
+    ]
+}

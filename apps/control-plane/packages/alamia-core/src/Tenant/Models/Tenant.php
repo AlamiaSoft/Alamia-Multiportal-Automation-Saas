@@ -117,6 +117,15 @@ class Tenant extends BaseTenant implements TenantWithDatabase
     }
 
     /**
+     * Use primary key ('id' slug) for route model binding in Filament admin.
+     * The HasExternalId trait defaults to 'external_id', which seeded tenants may lack.
+     */
+    public function getRouteKeyName(): string
+    {
+        return 'id';
+    }
+
+    /**
      * Get the external ID prefix.
      */
     protected static function getExternalIdPrefix(): string
@@ -125,11 +134,84 @@ class Tenant extends BaseTenant implements TenantWithDatabase
     }
 
     /**
+     * Inspect whether the agency holds a currently valid commercial license.
+     *
+     * @return array{error_code: string, message: string}|null
+     */
+    public function licenseViolation(): ?array
+    {
+        if ($this->status === 'suspended') {
+            $reason = trim((string) (($this->settings ?? [])['license_revoked_reason'] ?? ''));
+            $suffix = $reason !== '' ? " Reason: {$reason}." : '';
+
+            return [
+                'error_code' => 'LICENSE_REVOKED',
+                'message' => "Agency license is suspended (non-payment or policy hold).{$suffix} Contact Alamia Support.",
+            ];
+        }
+
+        if ($this->status === 'cancelled') {
+            return [
+                'error_code' => 'LICENSE_REVOKED',
+                'message' => 'Agency license has been cancelled. Contact Alamia Support.',
+            ];
+        }
+
+        if ($this->status === 'trial') {
+            if ($this->trialHasEnded()) {
+                return [
+                    'error_code' => 'LICENSE_EXPIRED',
+                    'message' => 'Agency trial license has expired. Activate a paid subscription to continue.',
+                ];
+            }
+
+            return null;
+        }
+
+        if ($this->status === 'active') {
+            if ($this->subscription_ends_at !== null && $this->subscription_ends_at->isPast()) {
+                return [
+                    'error_code' => 'LICENSE_EXPIRED',
+                    'message' => 'Agency license subscription has expired. Renew your plan to continue.',
+                ];
+            }
+
+            return null;
+        }
+
+        return [
+            'error_code' => 'LICENSE_REVOKED',
+            'message' => "Agency license is not active ({$this->status}).",
+        ];
+    }
+
+    public function hasValidLicense(): bool
+    {
+        return $this->licenseViolation() === null;
+    }
+
+    public function licenseStateLabel(): string
+    {
+        $violation = $this->licenseViolation();
+        if ($violation === null) {
+            return $this->status === 'trial' ? 'Trial Active' : 'License Active';
+        }
+
+        return $violation['error_code'] === 'LICENSE_EXPIRED'
+            ? 'License Expired'
+            : match ($this->status) {
+                'suspended' => 'License Suspended',
+                'cancelled' => 'License Cancelled',
+                default => 'License Inactive',
+            };
+    }
+
+    /**
      * Check if tenant is active.
      */
     public function isActive(): bool
     {
-        return $this->status === 'active';
+        return $this->hasValidLicense();
     }
 
     /**

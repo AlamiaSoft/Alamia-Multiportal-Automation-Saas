@@ -32,13 +32,24 @@ class TenantPanelProvider extends PanelProvider
             ])
             ->tenant(Tenant::class, slugAttribute: 'id')
             ->login()
+            ->discoverResources(in: app_path('Filament/Tenant/Resources'), for: 'App\\Filament\\Tenant\\Resources')
+            ->discoverPages(in: app_path('Filament/Tenant/Pages'), for: 'App\\Filament\\Tenant\\Pages')
+            ->discoverWidgets(in: app_path('Filament/Tenant/Widgets'), for: 'App\\Filament\\Tenant\\Widgets')
+            ->navigationGroups([
+                \Filament\Navigation\NavigationGroup::make()
+                    ->label('Portal Operations'),
+                \Filament\Navigation\NavigationGroup::make()
+                    ->label('Identity & Staff'),
+                \Filament\Navigation\NavigationGroup::make()
+                    ->label('Workspace'),
+            ])
             ->pages(array_merge([
                 TenantDashboard::class,
             ], FilamentAdapter::getPages('tenant')))
             ->resources(FilamentAdapter::getResources('tenant'))
             ->widgets(array_merge([
+                \App\Filament\Tenant\Widgets\PortalOverviewStatsWidget::class,
                 \Filament\Widgets\AccountWidget::class,
-                \Filament\Widgets\FilamentInfoWidget::class,
             ], FilamentAdapter::getWidgets('tenant')))
             ->navigationItems(FilamentAdapter::getNavigationItems('tenant'))
             ->middleware([

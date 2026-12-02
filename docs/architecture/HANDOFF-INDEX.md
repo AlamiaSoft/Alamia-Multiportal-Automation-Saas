@@ -23,5 +23,6 @@
 - [OTP Ingestion Architecture (Gmail, VFS URL Parsing & Catch-All Scale)](./otp-ingestion-architecture.md)
 - [Payment, Quota & Escrow Roadmap](./payment-approval-roadmap.md)
 - [P3.5 Client Queue & Local-to-VPS Rollout Plan](./p3.5-client-queue-and-deployment-plan.md)
+- [Cloud / VPS Deployment, Tenant Dashboard & Central Staff Auth](./cloud-vps-and-tenant-console-architecture.md)
 - [VFS `429001` & Dual-Pool Account Protection](./vfs-429001-and-dual-pool-accounts.md)
 - [Country Workflow Coverage Report (`P5.1`)](../../domains/visa-appointments/docs/country-workflows/coverage-report.md)

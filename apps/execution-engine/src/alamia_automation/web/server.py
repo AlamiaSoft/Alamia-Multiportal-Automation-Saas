@@ -18,12 +18,13 @@ import sys
 import tempfile
 import threading
 import time
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.responses import HTMLResponse, PlainTextResponse
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel
 
 REPO_ROOT = Path(__file__).resolve().parents[5]
@@ -59,6 +60,8 @@ from alamia_automation.security.otp_provider import (
 )
 from alamia_automation.security.webhook_otp_client import build_webhook_otp_fetcher
 from adapters.register import register_visa_domain_adapters
+
+load_local_env(REPO_ROOT / "apps" / "execution-engine" / ".env")
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 ROUTES_GLOB_ROOT = REPO_ROOT / "domains"
@@ -101,6 +104,36 @@ SAMPLE_CSV_TEMPLATE = (
 )
 
 app = FastAPI(title="Alamia Operator Console", version="0.2.0")
+
+_PUBLIC_API_PATHS = frozenset({
+    "/api/status",
+    "/api/routes",
+    "/api/clients/template",
+    "/api/auth/session",
+    "/api/auth/login",
+    "/api/auth/logout",
+})
+
+
+@app.middleware("http")
+async def require_staff_auth_middleware(request: Request, call_next: Any) -> Any:
+    path = request.url.path
+    if path.startswith("/api/") and path not in _PUBLIC_API_PATHS:
+        if state.control_plane.is_configured():
+            session = state.control_plane.session_info()
+            if session.get("auth_required"):
+                return JSONResponse(
+                    status_code=401,
+                    content={"detail": "Staff sign-in required. Sign in with your Control Plane staff account."},
+                )
+    return await call_next(request)
+
+
+class StaffLoginRequest(BaseModel):
+    email: str
+    password: str
+    tenant_id: str = ""
+    worker_name: str = ""
 
 
 class RunRequest(BaseModel):
@@ -204,6 +237,10 @@ class FallbackCenterUpdateRequest(BaseModel):
     enabled: bool | None = None
 
 
+class OtpModeRequest(BaseModel):
+    manual_otp_only: bool
+
+
 class ConsoleState:
     def __init__(self, db_path: Path = DEFAULT_DB_PATH) -> None:
         self.lock = threading.RLock()
@@ -222,6 +259,8 @@ class ConsoleState:
         self.hitl_otp_needed: bool = False
         self.hitl_otp_event = threading.Event()
         self.hitl_otp_value: str | None = None
+        self.manual_otp_only: bool = os.getenv("ALAMIA_OTP_MANUAL_FIRST", "").strip().lower() in ("true", "1", "yes")
+        self.otp_status_hint: str = ""
 
     def log(self, level: str, message: str) -> None:
         ts = datetime.now(timezone.utc).strftime("%H:%M:%S")
@@ -333,9 +372,15 @@ def _ensure_local_chrome_cdp(port: int = 9222, *, profile_name: str = "chrome-pr
         f"--user-data-dir={profile_dir}",
         "--no-first-run",
         "--no-default-browser-check",
+        "--new-window",
+        "about:blank",
     ]
     popen_kwargs: dict[str, Any] = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
     if os.name == "nt":
+        si = subprocess.STARTUPINFO()
+        si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        si.wShowWindow = 1  # SW_SHOWNORMAL
+        popen_kwargs["startupinfo"] = si
         popen_kwargs["creationflags"] = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
     state.log("info", f"Chrome CDP :{port} ({profile_name}) not running — launching isolated Chrome profile...")
     subprocess.Popen(cmd, **popen_kwargs)
@@ -365,8 +410,15 @@ def _resolve_cdp_url(requested: str | None, *, account_id: int | None = None) ->
 
 def _wait_for_hitl_otp(account_id: str) -> str | None:
     with state.lock:
+        if state.hitl_otp_value:
+            val = state.hitl_otp_value
+            state.hitl_otp_value = None
+            state.hitl_otp_needed = False
+            state.otp_status_hint = ""
+            return val
         state.hitl_otp_needed = True
         state.hitl_otp_value = None
+        state.otp_status_hint = ""
         state.hitl_otp_event.clear()
     state.alerts.emit(
         "AWAITING_OTP",
@@ -379,6 +431,7 @@ def _wait_for_hitl_otp(account_id: str) -> str | None:
     signaled = state.hitl_otp_event.wait(timeout=120)
     with state.lock:
         state.hitl_otp_needed = False
+        state.otp_status_hint = ""
         val = state.hitl_otp_value
         state.hitl_otp_value = None
     return val if signaled and val else None
@@ -433,7 +486,7 @@ def _execute_portal_operation(
     if mode == "execute" and state.control_plane.is_configured():
         target0 = service_targets[0] if service_targets else {}
         applicant0 = applicant_list[0] if applicant_list and isinstance(applicant_list[0], dict) else {}
-        idem_key = f"client-{client_db_id or 'adhoc'}-{context.route_code}-{int(time.time() // 60)}"
+        idem_key = f"client-{client_db_id or 'adhoc'}-{context.route_code}-{uuid.uuid4().hex[:10]}"
         auth_res = state.control_plane.authorize_booking(
             route_code=context.route_code,
             center_code=str(target0.get("location_code") or applicant0.get("location_code") or ""),
@@ -468,20 +521,38 @@ def _execute_portal_operation(
     providers = []
     webhook_url = os.getenv("OTP_WEBHOOK_POLL_URL") or state.control_plane.otp_poll_url()
     webhook_token = os.getenv("OTP_WEBHOOK_API_TOKEN") or state.control_plane.worker_token or None
-    if webhook_url:
-        providers.append(
-            WebhookOtpProvider(
-                build_webhook_otp_fetcher(
-                    webhook_url,
-                    api_token=webhook_token,
-                    recipient=account.username or account.account_id,
-                    route_code=context.route_code,
-                    lease_id=lease_id or None,
-                    since_iso=datetime.now(timezone.utc).isoformat(),
-                    timeout_seconds=45,
-                )
-            )
+    with state.lock:
+        manual_only = bool(state.manual_otp_only)
+    if webhook_url and not manual_only:
+        raw_webhook_fetcher = build_webhook_otp_fetcher(
+            webhook_url,
+            api_token=webhook_token,
+            recipient=account.username or account.account_id,
+            route_code=context.route_code,
+            lease_id=lease_id or None,
+            since_iso=datetime.now(timezone.utc).isoformat(),
+            timeout_seconds=45,
+            abort_event=state.hitl_otp_event,
         )
+
+        def _fetch_with_hitl_race(acct_id: str) -> str | None:
+            with state.lock:
+                state.hitl_otp_needed = True
+                state.hitl_otp_value = None
+                state.otp_status_hint = (
+                    "Waiting for auto-OTP webhook (up to 45s) — or type OTP below anytime to submit immediately."
+                )
+                state.hitl_otp_event.clear()
+            code = raw_webhook_fetcher(acct_id)
+            if code:
+                with state.lock:
+                    state.hitl_otp_needed = False
+                    state.otp_status_hint = ""
+                    state.hitl_otp_value = None
+                return code
+            return None
+
+        providers.append(WebhookOtpProvider(_fetch_with_hitl_race))
     providers.append(ManualHitlOtpProvider(_wait_for_hitl_otp))
     resolver = CompositeOtpResolver(providers)
     executor = TaskExecutor(registry=registry, otp_resolver=resolver)
@@ -840,8 +911,11 @@ def _run_worker_job(route_entry: dict[str, Any], req: RunRequest) -> None:
 
 
 @app.get("/", response_class=HTMLResponse)
-def index() -> str:
-    return (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+def index() -> HTMLResponse:
+    return HTMLResponse(
+        content=(STATIC_DIR / "index.html").read_text(encoding="utf-8"),
+        headers={"Cache-Control": "no-store, no-cache, must-revalidate"},
+    )
 
 
 @app.get("/api/routes")
@@ -911,12 +985,21 @@ async def upload_clients(file: UploadFile = File(...)) -> dict[str, Any]:
     # Intake-Level Quota Gate: verify each route in the uploaded file fits remaining Control Plane quota
     if state.control_plane.is_configured():
         counts_by_route: dict[str, int] = {}
-        existing_passports = {(c.get("passportnumber", "").upper(), c.get("route_code", "")) for c in state.store.list_clients()}
+        existing_status_by_key = {
+            (str(c.get("passportnumber") or "").upper(), str(c.get("route_code") or "")): str(c.get("status") or "")
+            for c in state.store.list_clients()
+        }
         for rec in loaded:
             rc = str(rec.get("route_code") or "").strip()
             pp = str(rec.get("passportnumber") or "").strip().upper()
-            if rc and (pp, rc) not in existing_passports:
-                counts_by_route[rc] = counts_by_route.get(rc, 0) + 1
+            if not rc:
+                continue
+            prev_status = existing_status_by_key.get((pp, rc), "")
+            # Existing active or BOOKED rows do not add a new active slot (BOOKED is skipped by import_records)
+            if prev_status in ("QUEUED", "BOOKING", "AWAITING_OTP", "AWAITING_PAYMENT", "BOOKED"):
+                continue
+            counts_by_route[rc] = counts_by_route.get(rc, 0) + 1
+            existing_status_by_key[(pp, rc)] = "QUEUED"
         for rc, adding_n in counts_by_route.items():
             active_n = state.store.count_active_by_route(rc)
             allowed, reason, _ = state.control_plane.check_intake_quota(rc, active_n, adding_n)
@@ -935,11 +1018,18 @@ async def upload_clients(file: UploadFile = File(...)) -> dict[str, Any]:
 @app.post("/api/clients")
 def create_client(body: ClientCreateRequest) -> dict[str, Any]:
     rc = (body.route_code or "").strip()
+    pp = (body.passportnumber or "").strip().upper()
     if rc and state.control_plane.is_configured():
-        active_n = state.store.count_active_by_route(rc)
-        allowed, reason, _ = state.control_plane.check_intake_quota(rc, active_n, 1)
-        if not allowed:
-            raise HTTPException(status_code=402, detail=reason)
+        existing = next(
+            (c for c in state.store.list_clients(route_code=rc) if str(c.get("passportnumber") or "").upper() == pp),
+            None,
+        )
+        prev_status = str((existing or {}).get("status") or "")
+        if prev_status not in ("QUEUED", "BOOKING", "AWAITING_OTP", "AWAITING_PAYMENT", "BOOKED"):
+            active_n = state.store.count_active_by_route(rc)
+            allowed, reason, _ = state.control_plane.check_intake_quota(rc, active_n, 1)
+            if not allowed:
+                raise HTTPException(status_code=402, detail=reason)
     created = state.store.create_client(body.model_dump())
     state.log("success", f"Added client #{created['id']} ({created['firstname']} {created['surname']}) to SQLite queue.")
     return {"client": created}
@@ -947,6 +1037,21 @@ def create_client(body: ClientCreateRequest) -> dict[str, Any]:
 
 @app.put("/api/clients/{client_id}")
 def edit_client(client_id: int, body: ClientFieldsUpdate) -> dict[str, Any]:
+    existing = state.store.get_client(client_id)
+    if not existing:
+        raise HTTPException(status_code=404, detail=f"Client #{client_id} not found.")
+    new_rc = (body.route_code or "").strip() if body.route_code is not None else str(existing.get("route_code") or "")
+    old_rc = str(existing.get("route_code") or "")
+    if (
+        new_rc
+        and new_rc != old_rc
+        and existing.get("status") in ("QUEUED", "BOOKING", "AWAITING_OTP", "AWAITING_PAYMENT")
+        and state.control_plane.is_configured()
+    ):
+        active_n = state.store.count_active_by_route(new_rc)
+        allowed, reason, _ = state.control_plane.check_intake_quota(new_rc, active_n, 1)
+        if not allowed:
+            raise HTTPException(status_code=402, detail=reason)
     updated = state.store.update_client(client_id, body.model_dump(exclude_none=True))
     if not updated:
         raise HTTPException(status_code=404, detail=f"Client #{client_id} not found.")
@@ -958,6 +1063,20 @@ def edit_client(client_id: int, body: ClientFieldsUpdate) -> dict[str, Any]:
 def update_client_status(client_id: int, body: ClientStatusUpdate) -> dict[str, Any]:
     if body.status not in VALID_STATUSES:
         raise HTTPException(status_code=400, detail=f"Invalid status '{body.status}'.")
+    existing = state.store.get_client(client_id)
+    if not existing:
+        raise HTTPException(status_code=404, detail=f"Client #{client_id} not found.")
+    rc = str(existing.get("route_code") or "").strip()
+    if (
+        body.status == "QUEUED"
+        and existing.get("status") not in ("QUEUED", "BOOKING", "AWAITING_OTP", "AWAITING_PAYMENT")
+        and rc
+        and state.control_plane.is_configured()
+    ):
+        active_n = state.store.count_active_by_route(rc)
+        allowed, reason, _ = state.control_plane.check_intake_quota(rc, active_n, 1)
+        if not allowed:
+            raise HTTPException(status_code=402, detail=reason)
     updated = state.store.update_status(client_id, body.status, reference_number=body.reference_number)
     if not updated:
         raise HTTPException(status_code=404, detail=f"Client #{client_id} not found.")
@@ -1259,6 +1378,16 @@ def start_run(req: RunRequest) -> dict[str, Any]:
             raise HTTPException(status_code=409, detail="A portal run is already in progress.")
         if req.mode == "execute" and not state.store.list_clients():
             raise HTTPException(status_code=400, detail="Import a clients.csv or clients.json file before running Assisted Booking.")
+
+    if req.mode == "execute" and state.control_plane.is_configured():
+        allowed, reason, _ = state.control_plane.check_intake_quota(req.route_code, active_client_count=0, adding_count=1)
+        if not allowed:
+            state.log("error", f"Blocked Book Now on {req.route_code}: {reason}")
+            raise HTTPException(status_code=402, detail=reason)
+
+    with state.lock:
+        if state.running:
+            raise HTTPException(status_code=409, detail="A portal run is already in progress.")
         state.running = True
         state.active_route = req.route_code
         state.active_mode = req.mode
@@ -1302,17 +1431,81 @@ def request_regenerate_otp() -> dict[str, Any]:
     return {"regenerate_requested": True}
 
 
+@app.post("/api/settings/otp-mode")
+def update_otp_mode(body: OtpModeRequest) -> dict[str, Any]:
+    with state.lock:
+        state.manual_otp_only = bool(body.manual_otp_only)
+        if state.manual_otp_only and state.hitl_otp_needed and not state.hitl_otp_value:
+            # Wake any active webhook wait so it transitions straight to manual HITL without error
+            state.hitl_otp_event.set()
+    mode_label = "Manual OTP First (skip webhook wait)" if state.manual_otp_only else "Webhook First (with instant manual override)"
+    state.log("info", f"OTP Mode set to: {mode_label}.")
+    return {"manual_otp_only": state.manual_otp_only}
+
+
+@app.get("/api/auth/session")
+def get_auth_session() -> dict[str, Any]:
+    return state.control_plane.session_info()
+
+
+@app.post("/api/auth/login")
+def login_staff(body: StaffLoginRequest) -> dict[str, Any]:
+    if not state.control_plane.base_url:
+        raise HTTPException(status_code=400, detail="ALAMIA_CONTROL_PLANE_URL is not configured.")
+    ok, err_msg, raw = state.control_plane.sign_in(
+        body.email,
+        body.password,
+        tenant_id=body.tenant_id,
+        worker_name=body.worker_name,
+    )
+    if not ok:
+        status_code = int(raw.get("http_status") or 401)
+        if status_code < 400 or status_code >= 600:
+            status_code = 401
+        return JSONResponse(
+            status_code=status_code,
+            content={
+                "detail": err_msg,
+                "error_code": raw.get("error_code", "AUTH_FAILED"),
+                "tenants": raw.get("tenants") or [],
+            },
+        )
+    cp_status = state.control_plane.get_license_status(force_refresh=True)
+    staff_name = str(raw.get("user_name") or body.email)
+    tenant_name = str(raw.get("tenant_name") or raw.get("tenant_id") or "")
+    state.log("info", f"Staff '{staff_name}' authenticated with Control Plane ({tenant_name}).")
+    return {
+        "ok": True,
+        "auth": state.control_plane.session_info(),
+        "control_plane": cp_status,
+    }
+
+
+@app.post("/api/auth/logout")
+def logout_staff() -> dict[str, Any]:
+    if poller.status().get("running"):
+        poller.stop()
+    state.control_plane.sign_out()
+    state.log("info", "Operator signed out from Control Plane session.")
+    return {"ok": True, "auth": state.control_plane.session_info()}
+
+
 @app.get("/api/status")
 def get_status() -> dict[str, Any]:
-    clients = _attach_fallbacks(state.store.list_clients())
-    alerts = state.alerts.list_alerts()[:15]
+    cp_status = state.control_plane.get_license_status()
+    if cp_status.get("remote_revoked") and poller.status().get("running"):
+        poller.stop()
+    auth_info = state.control_plane.session_info()
+    auth_locked = bool(auth_info.get("configured") and auth_info.get("auth_required"))
+    clients = [] if auth_locked else _attach_fallbacks(state.store.list_clients())
+    alerts = [] if auth_locked else state.alerts.list_alerts()[:15]
     unack = [a for a in alerts if not a["acknowledged"]]
     routes = discover_routes()
     with state.lock:
         vp = {}
         if state.active_route and state.active_route in routes:
             vp = routes[state.active_route]["summary"].get("verification_policy") or {}
-        accounts_list = state.accounts.list_accounts()
+        accounts_list = [] if auth_locked else state.accounts.list_accounts()
         active_acct_ids = {
             int(s["account_id"])
             for s in state.route_sessions.values()
@@ -1326,8 +1519,11 @@ def get_status() -> dict[str, Any]:
             "active_route": state.active_route,
             "active_mode": state.active_mode,
             "hitl_otp_needed": state.hitl_otp_needed,
+            "manual_otp_only": state.manual_otp_only,
+            "otp_status_hint": state.otp_status_hint,
             "verification_hint": vp.get("operator_hint", ""),
-            "control_plane": state.control_plane.get_license_status(),
+            "auth": auth_info,
+            "control_plane": cp_status,
             "clients_count": len(clients),
             "clients": clients,
             "accounts": accounts_list,
@@ -1336,7 +1532,7 @@ def get_status() -> dict[str, Any]:
             "alerts": alerts,
             "unacknowledged_alerts_count": len(unack),
             "last_result": state.last_result,
-            "logs": state.logs[-40:],
+            "logs": [] if auth_locked else state.logs[-40:],
         }
 
 

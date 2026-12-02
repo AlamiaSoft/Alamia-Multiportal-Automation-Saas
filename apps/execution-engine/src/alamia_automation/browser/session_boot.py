@@ -7,6 +7,7 @@ clientsource, and route headers) with zero Cloudflare 403 mismatch.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from typing import Any
 
@@ -135,41 +136,98 @@ class LiveBrowserSession:
             browser_ctx = self._browser.contexts[0] if self._browser.contexts else self._browser.new_context()
             self._close_browser = False
 
-            # Fast path: reuse an already-authenticated tab for this exact route (even across restarts via sessionStorage JWT!)
+            # Fast path: reuse an already-authenticated tab for this exact route safely.
+            # Never hijack an unpaid checkout tab (/review-pay, /pg-component, /payment);
+            # reset stale /confirmation or leftover wizard tabs back to /dashboard before booking.
+            payment_markers = ("/review-pay", "/pg-component", "/icheckout", "/payment")
+            stale_markers = ("/confirmation", "/termsandconditions", "/your-details", "/book-appointment", "/services", "/application-detail")
+
+            def _read_session_state(pg: Any) -> tuple[str | None, dict[str, str]]:
+                tok = self._cached_auth_token
+                storage_map: dict[str, str] = {}
+                try:
+                    raw_map = pg.evaluate(
+                        """() => {
+                            const out = {};
+                            for (let i = 0; i < sessionStorage.length; i++) {
+                                const k = sessionStorage.key(i);
+                                if (k) out[k] = sessionStorage.getItem(k) || "";
+                            }
+                            return out;
+                        }"""
+                    )
+                    if isinstance(raw_map, dict):
+                        storage_map = {str(k): str(v) for k, v in raw_map.items()}
+                except Exception:
+                    storage_map = {}
+                if not tok:
+                    for k, v in storage_map.items():
+                        if "jwt" in k.lower() or "token" in k.lower():
+                            cleaned = v.strip('"')
+                            if len(cleaned) > 20:
+                                tok = cleaned
+                                break
+                return (str(tok) if tok else None), storage_map
+
+            candidates: list[tuple[int, Any, str, dict[str, str]]] = []
             for existing_page in browser_ctx.pages:
                 try:
                     p_url = str(existing_page.url or "")
                 except Exception:
                     continue
-                if p_url.startswith("view-source:"):
+                if p_url.startswith("view-source:") or not p_url.startswith(base_prefix) or "/login" in p_url:
                     continue
-                if p_url.startswith(base_prefix) and "/login" not in p_url:
-                    tok = self._cached_auth_token
-                    if not tok:
+                tok, s_map = _read_session_state(existing_page)
+                if not tok:
+                    continue
+                lower_u = p_url.lower()
+                if any(m in lower_u for m in payment_markers):
+                    candidates.append((2, existing_page, tok, s_map))  # Preserve payment tab; clone into new tab
+                elif any(m in lower_u for m in stale_markers):
+                    candidates.append((1, existing_page, tok, s_map))  # Reset stale page to /dashboard
+                else:
+                    candidates.append((0, existing_page, tok, s_map))  # Clean /dashboard tab
+
+            candidates.sort(key=lambda item: item[0])
+            for tier, candidate_page, tok, s_map in candidates:
+                target_page = candidate_page
+                if tier == 2:
+                    print(f"[browser-boot] Preserving open payment tab ({candidate_page.url}); opening fresh dashboard tab...", flush=True)
+                    target_page = browser_ctx.new_page()
+                    if s_map:
+                        encoded_map = json.dumps(s_map)
+                        target_page.add_init_script(
+                            f"""(() => {{
+                                const data = {encoded_map};
+                                for (const [k, v] of Object.entries(data)) {{
+                                    try {{ sessionStorage.setItem(k, v); }} catch (e) {{}}
+                                }}
+                            }})();"""
+                        )
+                    target_page.goto(f"{base_prefix}/dashboard", wait_until="domcontentloaded", timeout=30000)
+                    target_page.wait_for_timeout(1500)
+                elif tier == 1:
+                    print(f"[browser-boot] Resetting stale tab ({candidate_page.url}) back to {base_prefix}/dashboard...", flush=True)
+                    target_page.goto(f"{base_prefix}/dashboard", wait_until="domcontentloaded", timeout=30000)
+                    target_page.wait_for_timeout(1500)
+
+                final_u = str(getattr(target_page, "url", "") or "").lower()
+                if "/login" in final_u:
+                    if tier == 2:
                         try:
-                            tok = existing_page.evaluate(
-                                """() => {
-                                    for (let i = 0; i < sessionStorage.length; i++) {
-                                        const k = sessionStorage.key(i);
-                                        if (k && (k.toLowerCase().includes("jwt") || k.toLowerCase().includes("token"))) {
-                                            const v = (sessionStorage.getItem(k) || "").replace(/^"|"$/g, "");
-                                            if (v.length > 20) return v;
-                                        }
-                                    }
-                                    return "";
-                                }"""
-                            ) or None
+                            target_page.close()
                         except Exception:
-                            tok = None
-                    if tok:
-                        print(f"[browser-boot] Reusing live authenticated tab (zero-login recovery): {p_url}", flush=True)
-                        self.page = existing_page
-                        self.auth_token = str(tok)
-                        self.observed_headers = dict(self._cached_headers)
-                        self.cookies = browser_ctx.cookies()
-                        self.http_client = PlaywrightFetchHttpClient(self.page, default_headers=self.observed_headers)
-                        self.reused_session = True
-                        return self
+                            pass
+                    continue
+
+                print(f"[browser-boot] Reusing live authenticated tab (zero-login recovery): {target_page.url}", flush=True)
+                self.page = target_page
+                self.auth_token = tok
+                self.observed_headers = dict(self._cached_headers)
+                self.cookies = browser_ctx.cookies()
+                self.http_client = PlaywrightFetchHttpClient(self.page, default_headers=self.observed_headers)
+                self.reused_session = True
+                return self
 
             self.page = browser_ctx.new_page()
         else:

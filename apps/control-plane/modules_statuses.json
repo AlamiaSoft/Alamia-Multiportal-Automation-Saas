@@ -1,4 +1,5 @@
 {
     "McpServer": true,
-    "OtpGateway": true
+    "OtpGateway": true,
+    "PortalControl": true
 }

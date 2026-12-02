@@ -9,10 +9,22 @@ class InitializeTenancyForFilament
 {
     public function handle(Request $request, Closure $next)
     {
-        if (function_exists('tenancy') && filament()->getTenant()) {
+        if (filament()->getTenant()) {
             $tenant = filament()->getTenant();
-            if (!tenancy()->initialized || tenancy()->tenant->id !== $tenant->id) {
-                tenancy()->initialize($tenant);
+            if (function_exists('setPermissionsTeamId')) {
+                setPermissionsTeamId($tenant->id);
+            }
+
+            if (function_exists('tenancy')) {
+                $dbDriver = config('database.default');
+                $tenantDbName = config('tenancy.database.prefix', 'tenant')
+                    .$tenant->id
+                    .config('tenancy.database.suffix', '');
+                $hasSeparateTenantDb = $dbDriver !== 'sqlite' || file_exists(database_path($tenantDbName));
+
+                if ($hasSeparateTenantDb && (! tenancy()->initialized || tenancy()->tenant->id !== $tenant->id)) {
+                    tenancy()->initialize($tenant);
+                }
             }
         }
 

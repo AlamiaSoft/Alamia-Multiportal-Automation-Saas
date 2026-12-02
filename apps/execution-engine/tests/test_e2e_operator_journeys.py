@@ -140,6 +140,7 @@ class PortalSimulator:
 
 
 def run_e2e_journeys() -> int:
+    os.environ["ALAMIA_QUOTA_ENFORCEMENT"] = "off"
     sim = PortalSimulator()
     srv._execute_portal_operation = sim.execute_portal_op
     srv.orchestrator.enforce_verified_path = False  # Synthetic CSV uses legacy JAPC/JAPB test fixtures

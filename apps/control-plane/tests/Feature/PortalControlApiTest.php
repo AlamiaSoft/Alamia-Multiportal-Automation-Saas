@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use Alamia\Core\Authorization\Models\SuperAdmin;
 use Alamia\Core\Tenant\Models\Tenant;
+use App\Models\User;
 use App\PortalControl\Models\BookingLease;
 use App\PortalControl\Models\RouteQuota;
 use App\PortalControl\Models\WorkerClient;
@@ -332,5 +334,75 @@ class PortalControlApiTest extends TestCase
             ->assertSee('JPIA')
             ->assertSee('SHORT_STAY')
             ->assertSee('E2E_VERIFIED');
+    }
+
+    public function test_worker_token_exchange_issues_valid_token_for_super_admin_and_tenant_member(): void
+    {
+        $admin = User::factory()->create([
+            'email' => 'admin@alamia.io',
+            'password' => 'secret-pass',
+        ]);
+        SuperAdmin::create([
+            'name' => 'Super Admin',
+            'email' => $admin->email,
+            'password' => bcrypt('secret-pass'),
+            'status' => 'active',
+        ]);
+
+        // Reject invalid password
+        $this->postJson('/api/v1/workers/token', [
+            'email' => 'admin@alamia.io',
+            'password' => 'wrong-pass',
+            'tenant_id' => 'kamal-express',
+        ])
+            ->assertStatus(401)
+            ->assertJsonPath('error_code', 'INVALID_CREDENTIALS');
+
+        // Super admin mints token cleanly and token authenticates against license/status
+        $issued = $this->postJson('/api/v1/workers/token', [
+            'email' => 'admin@alamia.io',
+            'password' => 'secret-pass',
+            'tenant_id' => 'kamal-express',
+            'worker_name' => 'Internal QA Console',
+            'device_label' => 'win-dev',
+        ])
+            ->assertStatus(201)
+            ->assertJsonPath('ok', true)
+            ->assertJsonPath('tenant_id', 'kamal-express')
+            ->json();
+
+        $this->withToken($issued['token'])
+            ->getJson('/api/v1/license/status')
+            ->assertStatus(200)
+            ->assertJsonPath('worker_name', 'Internal QA Console');
+
+        // Regular user cannot mint for a tenant without active membership
+        $outsider = User::factory()->create([
+            'email' => 'outsider@example.test',
+            'password' => 'outsider-pass',
+        ]);
+        $this->postJson('/api/v1/workers/token', [
+            'email' => 'outsider@example.test',
+            'password' => 'outsider-pass',
+            'tenant_id' => 'kamal-express',
+        ])
+            ->assertStatus(403)
+            ->assertJsonPath('error_code', 'FORBIDDEN_TENANT');
+
+        // Attaching user to tenant allows them to mint cleanly even without passing tenant_id
+        $outsider->attachToTenant($this->tenant, 'operator', false);
+        $memberIssued = $this->postJson('/api/v1/workers/token', [
+            'email' => 'outsider@example.test',
+            'password' => 'outsider-pass',
+            'worker_name' => 'Zeeshan Branch Console',
+        ])
+            ->assertStatus(201)
+            ->assertJsonPath('tenant_id', 'kamal-express')
+            ->json();
+
+        $this->withToken($memberIssued['token'])
+            ->getJson('/api/v1/license/status')
+            ->assertStatus(200)
+            ->assertJsonPath('tenant_id', 'kamal-express');
     }
 }

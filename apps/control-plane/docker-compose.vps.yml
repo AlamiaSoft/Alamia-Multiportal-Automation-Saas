@@ -1,0 +1,79 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: alamia-cp-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-alamia_control_plane}
+      POSTGRES_USER: ${DB_USERNAME:-alamia}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env.vps}
+    volumes:
+      - cp_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-alamia} -d ${DB_DATABASE:-alamia_control_plane}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  control-plane:
+    build:
+      context: .
+      dockerfile: Dockerfile.vps
+    image: alamia-control-plane:vps
+    container_name: alamia-cp-web
+    restart: unless-stopped
+    env_file:
+      - path: .env.vps
+        required: false
+    environment:
+      RUN_MIGRATIONS: "true"
+      ALAMIA_DOMAINS_PATH: /var/www/domains
+    ports:
+      # Bind strictly to loopback so only local cloudflared tunnel can reach the origin
+      - "127.0.0.1:${CONTROL_PLANE_PORT:-8000}:8000"
+    volumes:
+      - cp_storage:/var/www/html/storage
+      - ../../domains:/var/www/domains:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/up"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  scheduler:
+    image: alamia-control-plane:vps
+    container_name: alamia-cp-scheduler
+    restart: unless-stopped
+    env_file:
+      - path: .env.vps
+        required: false
+    environment:
+      RUN_MIGRATIONS: "false"
+      ALAMIA_DOMAINS_PATH: /var/www/domains
+    volumes:
+      - cp_storage:/var/www/html/storage
+      - ../../domains:/var/www/domains:ro
+    command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      control-plane:
+        condition: service_healthy
+
+  # Optional: run cloudflared inside Docker with --profile tunnel
+  # (Or run host-installed cloudflared pointing to http://127.0.0.1:8000)
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: alamia-cp-cloudflared
+    restart: unless-stopped
+    profiles: ["tunnel"]
+    network_mode: host
+    command: ["tunnel", "--no-autoupdate", "run", "--token", "${CLOUDFLARE_TUNNEL_TOKEN:-}"]
+    depends_on:
+      control-plane:
+        condition: service_healthy
+
+volumes:
+  cp_pgdata:
+  cp_storage:

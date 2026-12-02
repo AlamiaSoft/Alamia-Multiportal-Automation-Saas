@@ -2,6 +2,7 @@
 
 use App\PortalControl\Http\Controllers\LicenseQuotaController;
 use App\PortalControl\Http\Controllers\PlaybookApiController;
+use App\PortalControl\Http\Controllers\WorkerTokenController;
 use App\PortalControl\Http\Middleware\AuthenticateWorkerClient;
 use Illuminate\Support\Facades\Route;
 
@@ -14,6 +15,11 @@ Route::prefix('v1')->group(function (): void {
         ]);
     });
 
+    // Operator/Admin credential exchange to mint a scoped worker bearer token
+    Route::post('/workers/token', [WorkerTokenController::class, 'issue'])
+        ->middleware('throttle:20,1')
+        ->name('api.v1.workers.token');
+
     // Public-readable synced playbook metadata & CSV templates
     Route::get('/playbooks', [PlaybookApiController::class, 'index'])
         ->name('api.v1.playbooks.index');
@@ -24,6 +30,8 @@ Route::prefix('v1')->group(function (): void {
 
     // Worker-authenticated Quota & Lease APIs (OTP endpoints live in Modules\OtpGateway; MCP in Modules\McpServer)
     Route::middleware([AuthenticateWorkerClient::class])->group(function (): void {
+        Route::post('/workers/revoke-current', [WorkerTokenController::class, 'revokeCurrent'])
+            ->name('api.v1.workers.revoke_current');
         Route::get('/license/status', [LicenseQuotaController::class, 'status'])
             ->name('api.v1.license.status');
         Route::post('/bookings/authorize', [LicenseQuotaController::class, 'authorizeBooking'])

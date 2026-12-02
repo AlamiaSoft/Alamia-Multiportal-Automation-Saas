@@ -26,7 +26,7 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
  * @property \Carbon\CarbonImmutable|\Carbon\Carbon|null $created_at
  * @property \Carbon\CarbonImmutable|\Carbon\Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'email_verified_at', 'external_id'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser, HasTenants
 {
@@ -98,6 +98,22 @@ class User extends Authenticatable implements FilamentUser, HasTenants
         setPermissionsTeamId($tenantId);
 
         return $this->hasRole($roles);
+    }
+
+    /**
+     * Only tenant owners or workspace admins may manage staff and force-logout consoles.
+     */
+    public function isTenantAdmin(string|\Alamia\Core\Tenant\Models\Tenant $tenant): bool
+    {
+        $tenantId = $tenant instanceof \Alamia\Core\Tenant\Models\Tenant ? $tenant->id : $tenant;
+
+        $isOwner = $this->tenantMemberships()
+            ->where('tenant_id', $tenantId)
+            ->where('status', 'active')
+            ->where('is_owner', true)
+            ->exists();
+
+        return $isOwner || $this->hasRoleInTenant(['admin', 'owner'], $tenantId);
     }
 
     /**

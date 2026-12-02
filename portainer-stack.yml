@@ -1,0 +1,113 @@
+# Portainer Git Repository Stack — Alamia Control Plane (Cloudflare Tunneled VPS)
+#
+# Portainer -> Stacks -> Add stack -> Repository:
+#   Repository URL : https://github.com/<your-org>/Alamia-Multiportal-Automation-Saas
+#   Compose path   : portainer-stack.yml
+#
+# Set required Environment Variables in Portainer UI (see docs/deployment/vps-cloudflare-tunnel.md).
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: alamia-cp-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-alamia_control_plane}
+      POSTGRES_USER: ${DB_USERNAME:-alamia}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in Portainer Stack Environment Variables}
+    volumes:
+      - cp_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-alamia} -d ${DB_DATABASE:-alamia_control_plane}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  control-plane:
+    build:
+      context: ./apps/control-plane
+      dockerfile: Dockerfile.vps
+    image: alamia-control-plane:vps
+    container_name: alamia-cp-web
+    restart: unless-stopped
+    environment:
+      APP_NAME: ${APP_NAME:-Alamia Control Plane}
+      APP_ENV: ${APP_ENV:-production}
+      APP_KEY: ${APP_KEY:?Set APP_KEY (base64:...) in Portainer Stack Environment Variables}
+      APP_DEBUG: ${APP_DEBUG:-false}
+      APP_URL: ${APP_URL:?Set APP_URL (https://control.yourdomain.com) in Portainer Stack Environment Variables}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-*}
+      LOG_CHANNEL: ${LOG_CHANNEL:-stack}
+      LOG_STACK: ${LOG_STACK:-single}
+      LOG_LEVEL: ${LOG_LEVEL:-warning}
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-alamia_control_plane}
+      DB_USERNAME: ${DB_USERNAME:-alamia}
+      DB_PASSWORD: ${DB_PASSWORD}
+      SESSION_DRIVER: database
+      SESSION_LIFETIME: ${SESSION_LIFETIME:-120}
+      SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-true}
+      SESSION_SAME_SITE: ${SESSION_SAME_SITE:-lax}
+      QUEUE_CONNECTION: database
+      CACHE_STORE: database
+      MAIL_MAILER: ${MAIL_MAILER:-log}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-noreply@yourdomain.com}
+      ALAMIA_DOMAINS_PATH: /var/www/domains
+      ALAMIA_MCP_ADMIN_TOKEN: ${ALAMIA_MCP_ADMIN_TOKEN:?Set ALAMIA_MCP_ADMIN_TOKEN in Portainer}
+      ALAMIA_OTP_WEBHOOK_SECRET: ${ALAMIA_OTP_WEBHOOK_SECRET:?Set ALAMIA_OTP_WEBHOOK_SECRET in Portainer}
+      ALAMIA_OTP_TTL_SECONDS: ${ALAMIA_OTP_TTL_SECONDS:-180}
+      ALAMIA_OTP_LOCK_TTL_SECONDS: ${ALAMIA_OTP_LOCK_TTL_SECONDS:-60}
+      ALAMIA_OTP_MIN_EMAIL_COOLDOWN_SECONDS: ${ALAMIA_OTP_MIN_EMAIL_COOLDOWN_SECONDS:-120}
+      ALAMIA_LEASE_TTL_MINUTES: ${ALAMIA_LEASE_TTL_MINUTES:-25}
+      RUN_MIGRATIONS: "true"
+    ports:
+      # Default 127.0.0.1:8000 for host cloudflared; set BIND_HOST=0.0.0.0 if cloudflared is in another bridge container
+      - "${BIND_HOST:-127.0.0.1}:${CONTROL_PLANE_PORT:-8000}:8000"
+    volumes:
+      - cp_storage:/var/www/html/storage
+      - ./domains:/var/www/domains:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/up"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  scheduler:
+    image: alamia-control-plane:vps
+    container_name: alamia-cp-scheduler
+    restart: unless-stopped
+    environment:
+      APP_NAME: ${APP_NAME:-Alamia Control Plane}
+      APP_ENV: ${APP_ENV:-production}
+      APP_KEY: ${APP_KEY}
+      APP_DEBUG: ${APP_DEBUG:-false}
+      APP_URL: ${APP_URL}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-*}
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-alamia_control_plane}
+      DB_USERNAME: ${DB_USERNAME:-alamia}
+      DB_PASSWORD: ${DB_PASSWORD}
+      SESSION_DRIVER: database
+      QUEUE_CONNECTION: database
+      CACHE_STORE: database
+      ALAMIA_DOMAINS_PATH: /var/www/domains
+      ALAMIA_LEASE_TTL_MINUTES: ${ALAMIA_LEASE_TTL_MINUTES:-25}
+      RUN_MIGRATIONS: "false"
+    volumes:
+      - cp_storage:/var/www/html/storage
+      - ./domains:/var/www/domains:ro
+    command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      control-plane:
+        condition: service_healthy
+
+volumes:
+  cp_pgdata:
+  cp_storage:

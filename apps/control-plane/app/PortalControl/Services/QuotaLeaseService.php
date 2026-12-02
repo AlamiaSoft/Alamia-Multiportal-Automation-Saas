@@ -72,13 +72,21 @@ class QuotaLeaseService
             ->values()
             ->all();
 
+        $staffUser = $worker->user;
+
         return [
             'tenant_id' => $worker->tenant_id,
             'tenant_name' => $tenant?->name ?? $worker->tenant_id,
             'tenant_active' => $tenant ? $tenant->isActive() : true,
+            'license_status' => $tenant?->status ?? 'active',
+            'license_valid' => $tenant ? $tenant->hasValidLicense() : true,
+            'subscription_ends_at' => $tenant?->subscription_ends_at?->toIso8601String(),
             'worker_id' => $worker->id,
             'worker_name' => $worker->name,
             'worker_active' => $worker->isActive(),
+            'user_id' => $worker->user_id,
+            'user_name' => $staffUser?->name,
+            'user_email' => $staffUser?->email,
             'quotas' => $quotas,
             'server_time' => now()->toIso8601String(),
         ];
@@ -86,7 +94,7 @@ class QuotaLeaseService
 
     /**
      * Atomically reserve 1 booking quota slot for (tenant, route_code).
-     * Fail-closed if tenant suspended, route disabled/missing, or quota exhausted.
+     * Fail-closed if tenant license revoked/expired, route disabled/missing, or quota exhausted.
      */
     public function authorizeBooking(WorkerClient $worker, array $payload): array
     {
@@ -97,12 +105,13 @@ class QuotaLeaseService
 
         return DB::transaction(function () use ($worker, $payload, $routeCode, $idempotencyKey): array {
             $tenant = $worker->tenant;
-            if ($tenant && ! $tenant->isActive()) {
+            $licenseViolation = $tenant?->licenseViolation();
+            if ($licenseViolation !== null) {
                 return [
                     'ok' => false,
                     'http_status' => 403,
-                    'error_code' => 'TENANT_SUSPENDED',
-                    'message' => 'Agency account is currently suspended.',
+                    'error_code' => $licenseViolation['error_code'],
+                    'message' => $licenseViolation['message'],
                 ];
             }
 

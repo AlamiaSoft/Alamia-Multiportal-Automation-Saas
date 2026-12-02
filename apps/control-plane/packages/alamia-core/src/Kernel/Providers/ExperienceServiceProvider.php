@@ -66,7 +66,7 @@ class ExperienceServiceProvider extends ServiceProvider
 
         // Core resources
         Experience::resources()->tenant()->add(
-            ResourceDefinition::make('users-resource', \App\Filament\Tenant\Resources\Identity\UsersResource::class)
+            ResourceDefinition::make('users-resource', \App\Filament\Tenant\Resources\Identity\StaffMemberResource::class)
         );
 
     }

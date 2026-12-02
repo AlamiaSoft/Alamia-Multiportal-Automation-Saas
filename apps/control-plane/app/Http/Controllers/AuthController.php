@@ -24,13 +24,27 @@ class AuthController extends Controller
 
             /** @var \App\Models\User $user */
             $user = Auth::user();
-            $tenant = $user->tenants()->first();
+            $tenant = $user->tenants()->wherePivot('status', 'active')->first();
 
             if ($tenant) {
-                return redirect("/app/{$tenant->id}/travelos/workspace");
+                return redirect("/app/{$tenant->id}");
             }
 
-            return redirect('/admin');
+            if ($user->canAccessPanel(app(\Filament\PanelRegistry::class)->get('admin'))) {
+                return redirect('/admin');
+            }
+
+            if ($user->tenants()->wherePivot('status', 'suspended')->exists()) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()->withErrors([
+                    'email' => 'Your staff login has been disabled by your agency administrator.',
+                ])->onlyInput('email');
+            }
+
+            return redirect('/');
         }
 
         return back()->withErrors([

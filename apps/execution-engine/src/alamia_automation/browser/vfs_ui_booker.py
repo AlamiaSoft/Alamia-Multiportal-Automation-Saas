@@ -468,6 +468,25 @@ class VFSUiBooker:
 
     # --- Playbook Step Handlers ---
 
+    def _step_return_to_dashboard(self, page: Any, clients: list[dict[str, Any]], state: dict[str, Any]) -> dict[str, Any] | None:
+        from urllib.parse import urlparse
+
+        cur_url = str(getattr(page, "url", "") or "")
+        self._log("info", f"[UI-Booker] On non-booking page ({cur_url}) — returning cleanly to VFS Dashboard...")
+        if self._click_button(page, ["Go to Dashboard", "Back to Dashboard", "Dashboard"], timeout=2000):
+            page.wait_for_timeout(1500)
+            return None
+
+        parsed_cur = urlparse(cur_url)
+        parsed_ctx = urlparse(self.context.base_url.rstrip("/"))
+        if parsed_cur.netloc and parsed_ctx.netloc and parsed_cur.netloc != parsed_ctx.netloc:
+            dash_url = f"{parsed_cur.scheme}://{parsed_cur.netloc}/dashboard"
+        else:
+            dash_url = f"{self.context.base_url.rstrip('/')}/dashboard"
+        page.goto(dash_url, wait_until="domcontentloaded", timeout=30000)
+        page.wait_for_timeout(1500)
+        return None
+
     def _step_start_new_booking(self, page: Any, clients: list[dict[str, Any]], state: dict[str, Any]) -> dict[str, Any] | None:
         if self._click_button(page, ["Start New Booking"], timeout=6000):
             self._log("info", "[UI-Booker] Clicked 'Start New Booking'.")
@@ -563,7 +582,20 @@ class VFSUiBooker:
 
         page.get_by_role("button", name="Continue").first.click()
         self._log("info", "[UI-Booker] Slots available on UI — advancing to Your Details form...")
-        page.wait_for_timeout(1200)
+        for _ in range(24):  # up to 12s for VFS Angular transition to /your-details
+            page.wait_for_timeout(500)
+            cur_u = str(getattr(page, "url", "") or "").lower()
+            if "/application-detail" not in cur_u or self._any_visible(
+                page,
+                [
+                    'input[placeholder*="first name" i]:visible',
+                    'input[formcontrolname="firstName"]:visible',
+                    'input[name="firstname"]:visible',
+                ],
+            ):
+                state["appointment_details_submitted"] = True
+                break
+        state["appointment_details_submitted"] = True
         return None
 
     def _fill_extra_fields(self, page: Any, client: dict[str, Any]) -> dict[str, Any] | None:
@@ -951,10 +983,22 @@ class VFSUiBooker:
         ):
             return "APPLICANT_SUMMARY"
 
-        # Appointment Details dropdowns (/application-detail)
-        if "/application-detail" in cur_url or (
-            not self._any_button_visible(page, ["Start New Booking"])
-            and (page.locator("mat-select:visible").count() > 0 or page.locator("select:visible").count() > 0)
+        # Post-booking confirmation or Terms/policy pages -> return to Dashboard first
+        if "/confirmation" in cur_url or "/termsandconditions" in cur_url:
+            return "CONFIRMATION"
+
+        # Appointment Details dropdowns (/application-detail — require >= 2 dropdowns so global header language select never false-matches)
+        if (
+            not state.get("appointment_details_submitted")
+            and not state.get("applicants_saved")
+            and "/your-details" not in cur_url
+            and (
+                "/application-detail" in cur_url
+                or (
+                    not self._any_button_visible(page, ["Start New Booking"])
+                    and (page.locator("mat-select:visible").count() >= 2 or page.locator("select:visible").count() >= 2)
+                )
+            )
         ):
             return "APPOINTMENT_DETAILS"
 
@@ -1060,6 +1104,7 @@ class VFSUiBooker:
                 )
 
         state_handlers: dict[str, Callable[[Any, list[dict[str, Any]], dict[str, Any]], dict[str, Any] | None]] = {
+            "CONFIRMATION": self._step_return_to_dashboard,
             "DASHBOARD": self._step_start_new_booking,
             "APPOINTMENT_DETAILS": self._step_select_appointment_details,
             "APPLICANT_FORM": self._step_fill_and_save_applicants,

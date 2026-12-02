@@ -1,0 +1,44 @@
+FROM php:8.3-cli-alpine
+
+RUN apk add --no-cache \
+    bash \
+    curl \
+    git \
+    icu-dev \
+    libpq-dev \
+    libzip-dev \
+    oniguruma-dev \
+    sqlite \
+    sqlite-dev \
+    unzip \
+    nodejs \
+    npm \
+    && docker-php-ext-install \
+    bcmath \
+    exif \
+    intl \
+    mbstring \
+    opcache \
+    pcntl \
+    pdo \
+    pdo_pgsql \
+    pdo_sqlite \
+    zip
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /var/www/html
+
+COPY . /var/www/html
+
+RUN composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader --no-scripts \
+    && php artisan package:discover --ansi \
+    && npm ci --no-audit --no-fund \
+    && npm run build \
+    && rm -rf node_modules \
+    && chmod +x /var/www/html/docker/docker-entrypoint-vps.sh
+
+EXPOSE 8000
+
+ENTRYPOINT ["/var/www/html/docker/docker-entrypoint-vps.sh"]
+CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]

@@ -13,5 +13,8 @@
 .idea
 .vscode
 /tests/
+/database/*.sqlite
+/database/*.sqlite-*
+/database/tenant*
 docker-compose.override.yml
 docker-compose.local.yml

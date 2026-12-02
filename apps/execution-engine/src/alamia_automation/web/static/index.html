@@ -10,7 +10,7 @@
     header { background: #1e293b; border-bottom: 1px solid #334155; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .brand { font-size: 15px; font-weight: 700; letter-spacing: 0.05em; color: #38bdf8; }
     .sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
-    .header-right { display: flex; align-items: center; gap: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
     .pill { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #334155; color: #cbd5e1; }
     .pill.running { background: #0284c7; color: #ffffff; }
     .pill.hitl { background: #d97706; color: #ffffff; }
@@ -68,7 +68,9 @@
     </div>
     <div class="header-right">
       <a id="btn-live-playbooks" class="btn-link btn-ghost" href="#" target="_blank" rel="noopener" style="display:none;">Live Playbooks &#8599;</a>
+      <span id="staff-pill" class="pill" style="display:none;">STAFF</span>
       <span id="quota-pill" class="pill" style="display:none;">QUOTA</span>
+      <button id="btn-staff-auth" class="btn-ghost" type="button" style="display:none;" onclick="handleStaffAuthClick()">Sign In</button>
       <button id="btn-test-sound" class="btn-ghost" type="button">Test Alarm</button>
       <span id="poller-pill" class="pill">POLLER OFF</span>
       <span id="status-pill" class="pill">IDLE</span>
@@ -154,6 +156,10 @@
           </div>
         </div>
         <div id="route-badges" class="badge-row"></div>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <input id="manual-otp-toggle" type="checkbox" onchange="toggleManualOtpMode(this.checked)" />
+          <span>Manual OTP Mode (skip webhook wait when webhook is not configured)</span>
+        </label>
         <div class="btn-row">
           <button id="btn-monitor" class="btn-primary" type="button">Check Slots Now</button>
           <button id="btn-execute" class="btn-success" type="button">Book Selected Client (Stop Before Payment)</button>
@@ -323,6 +329,33 @@
     </div>
   </div>
 
+  <!-- Control Plane Central Staff Login Modal -->
+  <div id="login-modal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="card-head">
+        <h2>Alamia Control Plane &mdash; Staff Sign-In</h2>
+        <button class="btn-ghost btn-xs" type="button" onclick="closeLoginModal()">Close</button>
+      </div>
+      <p style="font-size:12px;color:#94a3b8;">Sign in with your agency staff email &amp; password created in the Alamia Control Plane.</p>
+      <div id="login-error" style="display:none;background:#7f1d1d;border:1px solid #ef4444;border-radius:6px;padding:8px 10px;font-size:12px;color:#fecaca;"></div>
+      <div>
+        <label for="login-email">Staff Email</label>
+        <input id="login-email" type="text" placeholder="operator@agency.com" />
+      </div>
+      <div>
+        <label for="login-password">Password</label>
+        <input id="login-password" type="password" style="width:100%;background:#0f172a;border:1px solid #334155;border-radius:6px;padding:8px 10px;color:#f8fafc;font-size:13px;" />
+      </div>
+      <div id="login-tenant-wrap" style="display:none;">
+        <label for="login-tenant">Select Agency</label>
+        <select id="login-tenant"></select>
+      </div>
+      <div class="btn-row">
+        <button id="btn-login-submit" class="btn-primary" type="button" onclick="submitStaffLogin()">Sign In to Control Plane</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     let routesCache = [];
     let clientsCache = [];
@@ -405,18 +438,22 @@
       const fd = new FormData();
       fd.append("file", file);
       const res = await fetch("/api/clients/upload", { method: "POST", body: fd });
+      e.target.value = "";
       const data = await res.json();
       if (!res.ok) { alert(data.detail || "Upload failed"); return; }
-      e.target.value = "";
       pollStatus();
     });
 
     async function setClientStatus(id, status) {
-      await fetch(`/api/clients/${id}/status`, {
+      const res = await fetch(`/api/clients/${id}/status`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status })
       });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        alert(d.detail || "Could not update client status");
+      }
       pollStatus();
     }
 
@@ -429,6 +466,81 @@
     async function resumeRoute(routeCode) {
       await fetch(`/api/poller/routes/${encodeURIComponent(routeCode)}/resume`, { method: "POST" });
       pollStatus();
+    }
+
+    async function toggleManualOtpMode(enabled) {
+      await fetch("/api/settings/otp-mode", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ manual_otp_only: Boolean(enabled) }),
+      });
+      pollStatus();
+    }
+
+    let loginPromptDismissed = false;
+    let currentAuthState = {};
+
+    function openLoginModal() {
+      loginPromptDismissed = false;
+      document.getElementById("login-error").style.display = "none";
+      document.getElementById("login-tenant-wrap").style.display = "none";
+      document.getElementById("login-tenant").innerHTML = "";
+      document.getElementById("login-modal").classList.add("visible");
+    }
+
+    function closeLoginModal() {
+      loginPromptDismissed = true;
+      document.getElementById("login-modal").classList.remove("visible");
+    }
+
+    async function handleStaffAuthClick() {
+      if (currentAuthState && currentAuthState.signed_in) {
+        if (!confirm("Sign out of your current staff session?")) return;
+        await fetch("/api/auth/logout", { method: "POST" });
+        loginPromptDismissed = false;
+        pollStatus();
+        openLoginModal();
+      } else {
+        openLoginModal();
+      }
+    }
+
+    async function submitStaffLogin() {
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+      const tenantSel = document.getElementById("login-tenant");
+      const tenant_id = tenantSel ? tenantSel.value.trim() : "";
+      const errBox = document.getElementById("login-error");
+      errBox.style.display = "none";
+      if (!email || !password) {
+        errBox.textContent = "Email and password are required.";
+        errBox.style.display = "block";
+        return;
+      }
+      const btn = document.getElementById("btn-login-submit");
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, tenant_id }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (data.error_code === "TENANT_REQUIRED" && Array.isArray(data.tenants) && data.tenants.length) {
+            tenantSel.innerHTML = data.tenants.map(t => `<option value="${t.id}">${t.name} (${t.id})</option>`).join("");
+            document.getElementById("login-tenant-wrap").style.display = "block";
+          }
+          errBox.textContent = data.detail || "Sign-in failed.";
+          errBox.style.display = "block";
+          return;
+        }
+        document.getElementById("login-password").value = "";
+        closeLoginModal();
+        pollStatus();
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function statusTagClass(st) {
@@ -858,6 +970,8 @@
                 <td>
                   <span class="tag ${statusTagClass(c.status)}">${c.status}</span>
                   ${c.prewarmed_urn ? '<span class="tag ok" style="margin-left:4px;">ARMED</span>' : ''}
+                  ${c.lease_id ? `<div style="font-size:10px;color:#94a3b8;margin-top:2px;">Lease: ${c.lease_id.slice(0,8)}</div>` : ''}
+                  ${c.last_error ? `<div style="font-size:10.5px;color:#fca5a5;margin-top:2px;max-width:220px;">${c.last_error}</div>` : ''}
                 </td>
                 <td style="font-size:11px;color:#cbd5e1;">${c.reference_number || "—"}</td>
                 <td>
@@ -1082,8 +1196,11 @@
       document.getElementById("btn-execute").disabled = st.running;
       document.getElementById("btn-cancel").style.display = st.running ? "inline-flex" : "none";
       document.getElementById("hitl-box").classList.toggle("visible", Boolean(st.hitl_otp_needed));
-      if (st.verification_hint) {
-        document.getElementById("hitl-otp-hint").textContent = st.verification_hint;
+      const manualOtpEl = document.getElementById("manual-otp-toggle");
+      if (manualOtpEl) manualOtpEl.checked = Boolean(st.manual_otp_only);
+      const otpHint = st.otp_status_hint || st.verification_hint;
+      if (otpHint) {
+        document.getElementById("hitl-otp-hint").textContent = otpHint;
       }
 
       // Handle unacknowledged audible alerts
@@ -1109,20 +1226,58 @@
       renderPoller(st.poller);
 
       const cp = st.control_plane || {};
+      const auth = st.auth || {};
+      currentAuthState = auth;
       const quotaPill = document.getElementById("quota-pill");
+      const staffPill = document.getElementById("staff-pill");
+      const authBtn = document.getElementById("btn-staff-auth");
       const pbBtn = document.getElementById("btn-live-playbooks");
       if (cp.configured) {
         quotaPill.style.display = "inline-flex";
-        if (cp.error_code || !cp.reachable) {
-          quotaPill.textContent = `LICENSE: ${cp.error_code || 'OFFLINE'}`;
+        authBtn.style.display = "inline-flex";
+        if (auth.auth_required) {
+          staffPill.style.display = "inline-flex";
+          staffPill.textContent = "STAFF: SIGN IN REQUIRED";
+          staffPill.className = "pill hitl";
+          authBtn.textContent = "Sign In";
+          if (cp.error_code === "LICENSE_REVOKED" || cp.error_code === "LICENSE_EXPIRED") {
+            quotaPill.textContent = `LICENSE: ${cp.error_code.replace("LICENSE_", "")}`;
+          } else {
+            quotaPill.textContent = "LICENSE: AUTH REQUIRED";
+          }
           quotaPill.className = "pill hitl";
+          if (auth.revoked_notice) {
+            loginPromptDismissed = false;
+            const errBox = document.getElementById("login-error");
+            errBox.textContent = auth.revoked_notice;
+            errBox.style.display = "block";
+          }
+          if (!loginPromptDismissed) {
+            document.getElementById("login-modal").classList.add("visible");
+          }
         } else {
-          const summary = (cp.quotas || [])
-            .filter(q => q.enabled)
-            .map(q => `${q.route_code.replace('vfs-pk-','').toUpperCase()}: ${q.remaining}/${q.quota_total}`)
-            .join(" | ");
-          quotaPill.textContent = `${cp.tenant_name || 'Agency'} · ${summary || '0 Quota'}`;
-          quotaPill.className = "pill running";
+          if (auth.user_name || cp.user_name) {
+            staffPill.style.display = "inline-flex";
+            staffPill.textContent = `Staff: ${auth.user_name || cp.user_name}`;
+            staffPill.className = "pill";
+          } else {
+            staffPill.style.display = "none";
+          }
+          authBtn.textContent = "Logout";
+          if (cp.error_code || !cp.reachable) {
+            quotaPill.textContent = `LICENSE: ${cp.error_code || 'OFFLINE'}`;
+            quotaPill.className = "pill hitl";
+          } else if (cp.tenant_active === false || cp.worker_active === false) {
+            quotaPill.textContent = `LICENSE: ${cp.worker_active === false ? 'TOKEN REVOKED' : 'SUSPENDED'}`;
+            quotaPill.className = "pill hitl";
+          } else {
+            const summary = (cp.quotas || [])
+              .filter(q => q.enabled)
+              .map(q => `${q.route_code.replace('vfs-pk-','').toUpperCase()}: ${q.remaining}/${q.quota_total}`)
+              .join(" | ");
+            quotaPill.textContent = `${cp.tenant_name || 'Agency'} · ${summary || '0 Quota'}`;
+            quotaPill.className = "pill running";
+          }
         }
         const activeRoute = routesCache.find(r => r.playbook_url);
         if (activeRoute && activeRoute.playbook_url) {
@@ -1131,6 +1286,8 @@
         }
       } else {
         quotaPill.style.display = "none";
+        staffPill.style.display = "none";
+        authBtn.style.display = "none";
         pbBtn.style.display = "none";
       }
 
