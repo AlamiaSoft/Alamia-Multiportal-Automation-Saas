@@ -1,0 +1,13 @@
+{
+  "name": "alamia-otp-forwarder",
+  "private": true,
+  "scripts": {
+    "whoami": "wrangler whoami",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail",
+    "secret": "wrangler secret put ALAMIA_WEBHOOK_SECRET"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

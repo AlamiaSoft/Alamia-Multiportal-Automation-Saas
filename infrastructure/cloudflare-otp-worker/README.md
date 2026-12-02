@@ -1,17 +1,20 @@
-# Cloudflare Email Routing OTP Worker
+# Alamia Cloudflare OTP Email Worker
 
-Forwards VFS Global OTP emails to the Alamia Control Plane (`POST /api/v1/webhooks/otp/inbound`) in **1–3 seconds** with **zero Gmail passwords stored**.
+Routes VFS Global (`donotreply@vfshelpline.com`) and GVC OTP emails forwarded from agency Gmail accounts to `https://automate.alamiaconnect.com/api/v1/webhooks/otp/inbound`.
 
-## Phase A Setup (Free Gmail Accounts)
-1. In Cloudflare Dashboard for your domain (e.g., `alamiaconnect.com`), enable **Email Routing**.
-2. Create an Email Worker using [`worker.js`](./worker.js) and set secrets:
-   - `ALAMIA_WEBHOOK_URL` = `https://<your-control-plane>/api/v1/webhooks/otp/inbound`
-   - `ALAMIA_WEBHOOK_SECRET` = matches `ALAMIA_OTP_WEBHOOK_SECRET` in `apps/control-plane/.env`
-   - `ALAMIA_TENANT_ID` = `kamal-express`
-3. Route `otp@alamiaconnect.com` → this Email Worker.
-4. In each free Gmail account registered on VFS Global (takes 60 seconds once):
-   - **Settings → Forwarding and POP/IMAP → Add a forwarding address** (`otp@alamiaconnect.com`).
-   - **Filters → Create filter:** `from:(vfsglobal.com) OR subject:(OTP)` → **Forward to `otp@alamiaconnect.com`**.
+## 1. Deploy the Worker in Cloudflare
+1. In **Cloudflare Dashboard -> Workers & Pages -> Create Worker** (or `npx wrangler deploy` from this folder):
+   - Paste `worker.js`
+2. Add **Environment Variables / Secrets** (`Settings -> Variables and Secrets`):
+   - `ALAMIA_WEBHOOK_URL` = `https://automate.alamiaconnect.com/api/v1/webhooks/otp/inbound`
+   - `ALAMIA_WEBHOOK_SECRET` (Secret) = same value as `ALAMIA_OTP_WEBHOOK_SECRET` in Portainer
+   - `ALAMIA_TENANT_ID` = `kamal-express` (optional)
+3. In **Cloudflare Dashboard -> Email -> Email Routing -> Routing Rules**:
+   - Create a custom address e.g. `otp@alamiaconnect.com` -> Action: **Send to a Worker** -> `alamia-otp-forwarder`.
 
-## Phase C Scale Setup (1,000+ Clients — Catch-All Custom Domain)
-Point Cloudflare **Catch-All** on a dedicated booking domain (e.g., `*@b.alamiamail.com`) directly to this exact same Worker. Every Booker account (`jp-001@b.alamiamail.com`, `jp-002@...`) works immediately with zero manual Gmail filters.
+## 2. Zeeshan's Gmail Setup (1-Time per Gmail Account)
+1. In Gmail (`kamalexpress094@gmail.com`): **Settings -> Forwarding and POP/IMAP -> Add a forwarding address** -> `otp@alamiaconnect.com`.
+2. Check Cloudflare Worker **Logs** (`Observe -> Real-time Logs`) for the Google confirmation URL logged by `worker.js` and click it to verify.
+3. Keep **"Disable forwarding"** selected globally, then create a **Gmail Filter**:
+   - **Has the words / From:** `from:(vfshelpline.com OR vfsglobal.com) "One Time Password"`
+   - **Action:** Forward it to `otp@alamiaconnect.com`

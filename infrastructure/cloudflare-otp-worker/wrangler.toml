@@ -1,0 +1,11 @@
+name = "alamia-otp-forwarder"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALAMIA_WEBHOOK_URL = "https://automate.alamiaconnect.com/api/v1/webhooks/otp/inbound"
+ALAMIA_TENANT_ID = "kamal-express"
+ALLOWED_PORTAL_DOMAINS = "vfshelpline.com,vfsglobal.com,gvcworld.eu"
+
+# Set secret via Wrangler or Cloudflare Dashboard -> Workers -> Settings -> Variables & Secrets:
+# npx wrangler secret put ALAMIA_WEBHOOK_SECRET

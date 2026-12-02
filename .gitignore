@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 !.env.vps.example
+infrastructure/cloudflare-otp-worker/node_modules/
 *.pem
 *.key
 *.p12
