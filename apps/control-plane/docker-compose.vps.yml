@@ -17,8 +17,8 @@ services:
 
   control-plane:
     build:
-      context: .
-      dockerfile: Dockerfile.vps
+      context: ../..
+      dockerfile: apps/control-plane/Dockerfile.vps
     image: alamia-control-plane:vps
     container_name: alamia-cp-web
     restart: unless-stopped
@@ -46,8 +46,8 @@ services:
 
   scheduler:
     build:
-      context: .
-      dockerfile: Dockerfile.vps
+      context: ../..
+      dockerfile: apps/control-plane/Dockerfile.vps
     image: alamia-control-plane:vps
     container_name: alamia-cp-scheduler
     restart: unless-stopped

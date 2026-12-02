@@ -1,9 +1,9 @@
-# Stage 1: Install PHP production dependencies
+# Stage 1: Install PHP production dependencies (build context = repo root)
 FROM composer:2 AS vendor-builder
 WORKDIR /app
-COPY composer.json composer.lock ./
-COPY packages ./packages
-COPY modules ./modules
+COPY apps/control-plane/composer.json apps/control-plane/composer.lock ./
+COPY apps/control-plane/packages ./packages
+COPY apps/control-plane/modules ./modules
 RUN composer install \
     --no-dev \
     --prefer-dist \
@@ -17,9 +17,9 @@ RUN composer install \
 # Stage 2: Build Vite frontend assets
 FROM node:22-alpine AS assets-builder
 WORKDIR /app
-COPY package.json package-lock.json vite.config.js vite-module-loader.js ./
-COPY resources ./resources
-COPY modules ./modules
+COPY apps/control-plane/package.json apps/control-plane/package-lock.json apps/control-plane/vite.config.js apps/control-plane/vite-module-loader.js ./
+COPY apps/control-plane/resources ./resources
+COPY apps/control-plane/modules ./modules
 RUN npm ci --legacy-peer-deps --no-audit --no-fund && npm run build
 
 # Stage 3: Pre-built PHP 8.3 + Nginx + Supervisor runtime
@@ -32,12 +32,14 @@ ENV WEB_DOCUMENT_ROOT=/app/public \
 
 WORKDIR /app
 
-COPY . /app
+COPY apps/control-plane /app
+COPY domains /var/www/domains
 COPY --from=vendor-builder /app/vendor /app/vendor
 COPY --from=assets-builder /app/public/build /app/public/build
-COPY docker/supervisor-scheduler.conf /opt/docker/etc/supervisor.d/laravel-scheduler.conf
+COPY apps/control-plane/docker/supervisor-scheduler.conf /opt/docker/etc/supervisor.d/laravel-scheduler.conf
 
-RUN php artisan package:discover --ansi \
+RUN rm -rf /app/node_modules /app/database/*.sqlite /app/database/*.sqlite-* /app/database/tenant* /app/.env \
+    && php artisan package:discover --ansi \
     && sed -i 's/\r$//' /app/docker/docker-entrypoint-vps.sh \
     && chmod +x /app/docker/docker-entrypoint-vps.sh
 

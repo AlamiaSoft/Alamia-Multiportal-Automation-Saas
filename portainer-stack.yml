@@ -29,8 +29,8 @@ services:
 
   control-plane:
     build:
-      context: ./apps/control-plane
-      dockerfile: Dockerfile.vps
+      context: .
+      dockerfile: apps/control-plane/Dockerfile.vps
     image: alamia-control-plane:vps
     restart: unless-stopped
     ports:
@@ -70,7 +70,6 @@ services:
       RUN_SEEDERS: "${RUN_SEEDERS:-auto}"
     volumes:
       - cp_storage:/app/storage
-      - ./domains:/var/www/domains:ro
     networks:
       - alamia-internal
     depends_on:
