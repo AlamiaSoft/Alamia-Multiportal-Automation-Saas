@@ -35,6 +35,7 @@ WORKDIR /app
 COPY . /app
 COPY --from=vendor-builder /app/vendor /app/vendor
 COPY --from=assets-builder /app/public/build /app/public/build
+COPY docker/supervisor-scheduler.conf /opt/docker/etc/supervisor.d/laravel-scheduler.conf
 
 RUN php artisan package:discover --ansi \
     && sed -i 's/\r$//' /app/docker/docker-entrypoint-vps.sh \
