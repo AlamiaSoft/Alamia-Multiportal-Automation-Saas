@@ -45,8 +45,8 @@ if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
     echo "Running database seeders (forced)..."
     php artisan db:seed --force || true
   elif [ "${RUN_SEEDERS:-auto}" = "auto" ]; then
-    if php -r 'require "/app/vendor/autoload.php"; $app = require "/app/bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); exit(\Alamia\Core\Authorization\Models\SuperAdmin::count() === 0 ? 0 : 1);'; then
-      echo "Empty database detected — running initial database seeders..."
+    if php -r 'require "/app/vendor/autoload.php"; $app = require "/app/bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); exit((\Alamia\Core\Authorization\Models\SuperAdmin::count() === 0 || \Alamia\Core\Tenant\Models\Tenant::count() === 0) ? 0 : 1);'; then
+      echo "Unseeded database detected — running initial database seeders..."
       php artisan db:seed --force || true
     fi
   fi
