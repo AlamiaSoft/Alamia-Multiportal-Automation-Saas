@@ -67,6 +67,7 @@ services:
       ALAMIA_OTP_MIN_EMAIL_COOLDOWN_SECONDS: "${ALAMIA_OTP_MIN_EMAIL_COOLDOWN_SECONDS:-120}"
       ALAMIA_LEASE_TTL_MINUTES: "${ALAMIA_LEASE_TTL_MINUTES:-25}"
       RUN_MIGRATIONS: "true"
+      RUN_SEEDERS: "${RUN_SEEDERS:-auto}"
     volumes:
       - cp_storage:/app/storage
       - ./domains:/var/www/domains:ro
