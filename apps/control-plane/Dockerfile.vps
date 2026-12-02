@@ -1,44 +1,46 @@
-FROM php:8.3-cli-alpine
+# Stage 1: Install PHP production dependencies
+FROM composer:2 AS vendor-builder
+WORKDIR /app
+COPY composer.json composer.lock ./
+COPY packages ./packages
+COPY modules ./modules
+RUN composer install \
+    --no-dev \
+    --prefer-dist \
+    --no-interaction \
+    --optimize-autoloader \
+    --no-scripts \
+    --ignore-platform-req=ext-intl \
+    --ignore-platform-req=ext-zip \
+    --ignore-platform-req=ext-exif
 
-RUN apk add --no-cache \
-    bash \
-    curl \
-    git \
-    icu-dev \
-    libpq-dev \
-    libzip-dev \
-    oniguruma-dev \
-    sqlite \
-    sqlite-dev \
-    unzip \
-    nodejs \
-    npm \
-    && docker-php-ext-install \
-    bcmath \
-    exif \
-    intl \
-    mbstring \
-    opcache \
-    pcntl \
-    pdo \
-    pdo_pgsql \
-    pdo_sqlite \
-    zip
+# Stage 2: Build Vite frontend assets
+FROM node:22-alpine AS assets-builder
+WORKDIR /app
+COPY package.json package-lock.json vite.config.js vite-module-loader.js ./
+COPY resources ./resources
+COPY modules ./modules
+RUN npm ci --legacy-peer-deps --no-audit --no-fund && npm run build
 
-COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+# Stage 3: Pre-built PHP 8.3 + Nginx + Supervisor runtime
+FROM webdevops/php-nginx:8.3-alpine
 
-WORKDIR /var/www/html
+ENV WEB_DOCUMENT_ROOT=/app/public \
+    PHP_DISPLAY_ERRORS=0 \
+    PHP_MEMORY_LIMIT=512M \
+    PHP_MAX_EXECUTION_TIME=120
 
-COPY . /var/www/html
+WORKDIR /app
 
-RUN composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader --no-scripts \
-    && php artisan package:discover --ansi \
-    && npm ci --no-audit --no-fund \
-    && npm run build \
-    && rm -rf node_modules \
-    && chmod +x /var/www/html/docker/docker-entrypoint-vps.sh
+COPY . /app
+COPY --from=vendor-builder /app/vendor /app/vendor
+COPY --from=assets-builder /app/public/build /app/public/build
 
-EXPOSE 8000
+RUN php artisan package:discover --ansi \
+    && sed -i 's/\r$//' /app/docker/docker-entrypoint-vps.sh \
+    && chmod +x /app/docker/docker-entrypoint-vps.sh
 
-ENTRYPOINT ["/var/www/html/docker/docker-entrypoint-vps.sh"]
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+EXPOSE 80
+
+ENTRYPOINT ["/app/docker/docker-entrypoint-vps.sh"]
+CMD ["supervisord"]

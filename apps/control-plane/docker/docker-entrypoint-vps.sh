@@ -1,18 +1,44 @@
-#!/usr/bin/env sh
-set -eu
+#!/bin/sh
+set -e
 
-mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
+echo "Ensuring storage and cache directory permissions..."
+mkdir -p /app/storage/app/public \
+         /app/storage/framework/cache/data \
+         /app/storage/framework/sessions \
+         /app/storage/framework/views \
+         /app/storage/logs \
+         /app/bootstrap/cache
+
+chown -R application:application /app/storage /app/bootstrap/cache
+chmod -R 775 /app/storage /app/bootstrap/cache
+
+# Auto-generate and persist APP_KEY on the shared cp_storage volume if omitted
+KEY_FILE="/app/storage/app/.app_key"
+if [ -z "${APP_KEY:-}" ]; then
+  if [ -s "${KEY_FILE}" ]; then
+    APP_KEY="$(cat "${KEY_FILE}")"
+  else
+    echo "APP_KEY is empty. Auto-generating and persisting application key..."
+    APP_KEY="base64:$(php -r 'echo base64_encode(random_bytes(32));')"
+    printf '%s' "${APP_KEY}" > "${KEY_FILE}"
+    chown application:application "${KEY_FILE}" || true
+    chmod 600 "${KEY_FILE}" || true
+  fi
+  export APP_KEY
+fi
+
+if [ ! -L /app/public/storage ] && [ ! -d /app/public/storage ]; then
+  echo "Linking public storage..."
+  php artisan storage:link || true
+fi
 
 if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
-  i=0
-  until php artisan migrate --force; do
-    i=$((i + 1))
-    if [ "$i" -ge 15 ]; then
-      echo "Database migration failed after $i attempts." >&2
-      exit 1
-    fi
-    echo "Waiting for database ($i/15)..."
-    sleep 2
+  echo "Waiting for database and running migrations..."
+  RETRIES=15
+  until php artisan migrate --force || [ "$RETRIES" -eq 0 ]; do
+    echo "Waiting for database server ($RETRIES remaining)..."
+    RETRIES=$((RETRIES - 1))
+    sleep 3
   done
 
   if [ -n "${ALAMIA_DOMAINS_PATH:-}" ] && [ -d "${ALAMIA_DOMAINS_PATH}" ]; then
@@ -20,7 +46,10 @@ if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
   fi
 fi
 
-php artisan storage:link || true
-php artisan optimize
+php artisan optimize || true
+
+if [ "$1" = "supervisord" ]; then
+  exec /entrypoint supervisord
+fi
 
 exec "$@"
