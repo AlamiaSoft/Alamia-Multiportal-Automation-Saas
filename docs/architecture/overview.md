@@ -91,3 +91,11 @@ Alamia Automation is a **domain-agnostic** browser workflow discovery and multi-
 | Discovery Studio Chrome Extension MVP | **Proposed (`feat/discovery-extension-mvp`)** |
 | Python Execution Engine & GVC/Japan adapters | **Proposed (`P2–P3`)** |
 | Laravel 13 Control Plane | **Deferred (`P4`)** |
+
+---
+
+## 4. Cross-Cutting Platform Governance
+
+See [Platform Governance, Commercial Controls & Pilot Priorities](./platform-governance-and-pilot-priorities.md) for the staged product priorities, minimum pilot invariants, Alamia-managed resources, tenant configuration boundaries, commercial entitlements, controlled confirmation delivery and future Control Plane integration points.
+
+This is an evolving architecture direction. It does not supersede the current milestone roadmap or imply that all governance capabilities are implemented.
