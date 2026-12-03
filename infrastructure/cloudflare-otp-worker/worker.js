@@ -20,6 +20,14 @@
 const DEFAULT_PORTAL_DOMAINS = ["vfshelpline.com", "vfsglobal.com", "gvcworld.eu"];
 
 export default {
+  async fetch() {
+    return Response.json({
+      ok: true,
+      worker: "alamia-otp-forwarder",
+      mode: "email-routing",
+    });
+  },
+
   async email(message, env, ctx) {
     const rawText = await new Response(message.raw).text();
 
@@ -31,10 +39,13 @@ export default {
     const rawBody = bodyStart >= 0 ? rawText.slice(bodyStart).replace(/^\r?\n\r?\n/, "") : rawText;
     const cleanBody = cleanEmailBody(rawBody);
 
-    // 1. Handle Gmail forwarding confirmation emails cleanly (print link in Worker logs, do not POST to Laravel)
+    // 1. Handle Gmail forwarding confirmation emails cleanly (print code & link in Worker logs, do not POST to Laravel)
     if (senderEmail.includes("forwarding-noreply@google.com")) {
-      const confirmUrl = cleanBody.match(/https:\/\/mail-settings\.google\.com\/mail\/[^\s]+/i)?.[0] || "";
-      console.log(`[Alamia OTP Worker] Gmail forwarding confirmation received. Link: ${confirmUrl || "(check raw email)"}`);
+      const confirmCode = cleanBody.match(/confirmation\s*code[:\s]+(\d{6,12})/i)?.[1] || "";
+      const confirmUrl = cleanBody.match(/https:\/\/mail(?:-settings)?\.google\.com\/mail\/[^\s]+/i)?.[0] || "";
+      console.log(
+        `[Alamia OTP Worker] Gmail forwarding confirmation received.\nCode: ${confirmCode || "(check body)"}\nLink: ${confirmUrl || "(none)"}\nBody: ${cleanBody.slice(0, 1200)}`
+      );
       return;
     }
 
