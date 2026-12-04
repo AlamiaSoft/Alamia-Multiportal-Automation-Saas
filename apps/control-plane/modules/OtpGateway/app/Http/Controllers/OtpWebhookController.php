@@ -28,19 +28,63 @@ class OtpWebhookController extends Controller
         $validated = $request->validate([
             'tenant_id' => ['nullable', 'string', 'max:64'],
             'channel' => ['nullable', 'string', 'in:email,sms'],
-            'recipient' => ['required', 'string', 'max:180'],
+            'recipient' => ['nullable', 'string', 'max:180'],
+            'to' => ['nullable', 'string', 'max:180'],
+            'receiver' => ['nullable', 'string', 'max:180'],
+            'phone' => ['nullable', 'string', 'max:180'],
+            'sim' => ['nullable', 'string', 'max:180'],
             'sender' => ['nullable', 'string', 'max:180'],
+            'from' => ['nullable', 'string', 'max:180'],
             'subject' => ['nullable', 'string', 'max:255'],
             'body' => ['nullable', 'string', 'max:8000'],
             'text' => ['nullable', 'string', 'max:8000'],
             'message' => ['nullable', 'string', 'max:8000'],
+            'msg' => ['nullable', 'string', 'max:8000'],
+            'content' => ['nullable', 'string', 'max:8000'],
+            'sms' => ['nullable', 'string', 'max:8000'],
             'otp_code' => ['nullable', 'string', 'max:12'],
             'route_code' => ['nullable', 'string', 'max:64'],
             'received_at' => ['nullable', 'string', 'max:64'],
         ]);
 
+        // Normalize common Android SMS Forwarder app field names cleanly
+        $channel = strtolower(trim((string) ($validated['channel'] ?? '')));
+        if ($channel === '' && (! isset($validated['recipient']) || isset($validated['msg']) || isset($validated['sms']) || isset($validated['from']))) {
+            $channel = 'sms';
+        }
+        $validated['channel'] = $channel !== '' ? $channel : 'email';
+        $validated['recipient'] = $validated['recipient']
+            ?? $validated['to']
+            ?? $validated['receiver']
+            ?? $validated['phone']
+            ?? $validated['sim']
+            ?? ($validated['channel'] === 'sms' ? 'android_sms_gateway' : '');
+        $validated['sender'] = $validated['sender'] ?? $validated['from'] ?? '';
+        $validated['body'] = $validated['body']
+            ?? $validated['text']
+            ?? $validated['message']
+            ?? $validated['msg']
+            ?? $validated['content']
+            ?? $validated['sms']
+            ?? '';
+
+        if (trim((string) $validated['recipient']) === '') {
+            return response()->json([
+                'ok' => false,
+                'error_code' => 'RECIPIENT_REQUIRED',
+                'message' => 'The recipient field is required.',
+            ], 422);
+        }
+
         $res = $this->otpService->ingestInbound($validated);
         if (! ($res['ok'] ?? false)) {
+            \Illuminate\Support\Facades\Log::warning('OTP webhook rejected (422)', [
+                'channel' => $validated['channel'],
+                'recipient' => $validated['recipient'],
+                'keys' => array_keys($request->all()),
+                'reason' => $res['message'] ?? 'unknown',
+            ]);
+
             return response()->json($res, (int) ($res['http_status'] ?? 422));
         }
 
