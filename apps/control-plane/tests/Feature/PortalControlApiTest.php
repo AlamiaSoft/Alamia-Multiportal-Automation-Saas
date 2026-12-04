@@ -279,11 +279,12 @@ class PortalControlApiTest extends TestCase
             ->assertStatus(200)
             ->assertJsonPath('otp_code', '438125');
 
-        // Android SMS Forwarder app payload aliases (from + msg without explicit recipient/channel)
+        // Android SMS Forwarder app payload aliases (from + msg, uppercase channel, or custom keys)
         $this->withHeader('X-Alamia-Webhook-Secret', 'test-webhook-secret')
             ->postJson('/api/v1/webhooks/otp/inbound', [
+                'channel' => 'SMS',
                 'from' => '8558',
-                'msg' => 'Your One-Time-Password (OTP) is 771122 for card transaction. Valid for next 3 minutes.',
+                'sms_text' => 'Your One-Time-Password (OTP) is 771122 for card transaction. Valid for next 3 minutes.',
             ])
             ->assertStatus(201)
             ->assertJsonPath('channel', 'sms')

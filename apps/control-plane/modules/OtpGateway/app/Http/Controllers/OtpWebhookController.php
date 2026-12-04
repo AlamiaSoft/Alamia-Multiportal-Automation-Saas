@@ -25,50 +25,54 @@ class OtpWebhookController extends Controller
             ], 401);
         }
 
-        $validated = $request->validate([
-            'tenant_id' => ['nullable', 'string', 'max:64'],
-            'channel' => ['nullable', 'string', 'in:email,sms'],
-            'recipient' => ['nullable', 'string', 'max:180'],
-            'to' => ['nullable', 'string', 'max:180'],
-            'receiver' => ['nullable', 'string', 'max:180'],
-            'phone' => ['nullable', 'string', 'max:180'],
-            'sim' => ['nullable', 'string', 'max:180'],
-            'sender' => ['nullable', 'string', 'max:180'],
-            'from' => ['nullable', 'string', 'max:180'],
-            'subject' => ['nullable', 'string', 'max:255'],
-            'body' => ['nullable', 'string', 'max:8000'],
-            'text' => ['nullable', 'string', 'max:8000'],
-            'message' => ['nullable', 'string', 'max:8000'],
-            'msg' => ['nullable', 'string', 'max:8000'],
-            'content' => ['nullable', 'string', 'max:8000'],
-            'sms' => ['nullable', 'string', 'max:8000'],
-            'otp_code' => ['nullable', 'string', 'max:12'],
-            'route_code' => ['nullable', 'string', 'max:64'],
-            'received_at' => ['nullable', 'string', 'max:64'],
-        ]);
+        $raw = $request->all();
 
-        // Normalize common Android SMS Forwarder app field names cleanly
-        $channel = strtolower(trim((string) ($validated['channel'] ?? '')));
-        if ($channel === '' && (! isset($validated['recipient']) || isset($validated['msg']) || isset($validated['sms']) || isset($validated['from']))) {
+        $channel = strtolower(trim((string) ($raw['channel'] ?? '')));
+        if ($channel !== 'email') {
+            // Default non-email / Android SMS gateway payloads to 'sms' unless explicitly email
+            if ($channel === '' && (isset($raw['recipient']) && str_contains((string) $raw['recipient'], '@'))) {
+                $channel = 'email';
+            } else {
+                $channel = in_array($channel, ['sms', 'mobile', 'android', ''], true) ? 'sms' : $channel;
+            }
+        }
+        if (! in_array($channel, ['email', 'sms'], true)) {
             $channel = 'sms';
         }
-        $validated['channel'] = $channel !== '' ? $channel : 'email';
-        $validated['recipient'] = $validated['recipient']
-            ?? $validated['to']
-            ?? $validated['receiver']
-            ?? $validated['phone']
-            ?? $validated['sim']
-            ?? ($validated['channel'] === 'sms' ? 'android_sms_gateway' : '');
-        $validated['sender'] = $validated['sender'] ?? $validated['from'] ?? '';
-        $validated['body'] = $validated['body']
-            ?? $validated['text']
-            ?? $validated['message']
-            ?? $validated['msg']
-            ?? $validated['content']
-            ?? $validated['sms']
-            ?? '';
 
-        if (trim((string) $validated['recipient']) === '') {
+        $recipient = trim((string) (
+            $raw['recipient']
+            ?? $raw['to']
+            ?? $raw['receiver']
+            ?? $raw['phone']
+            ?? $raw['sim']
+            ?? ($channel === 'sms' ? 'android_sms_gateway' : '')
+        ));
+
+        $sender = trim((string) ($raw['sender'] ?? $raw['from'] ?? $raw['address'] ?? ''));
+        $subject = trim((string) ($raw['subject'] ?? $raw['title'] ?? ''));
+
+        $body = '';
+        foreach (['body', 'text', 'message', 'msg', 'content', 'sms', 'sms_body', 'sms_text'] as $key) {
+            if (! empty($raw[$key]) && is_string($raw[$key])) {
+                $body = $raw[$key];
+                break;
+            }
+        }
+        if ($body === '') {
+            // Fallback: inspect any string field in the payload (handles custom Android app templates)
+            $parts = [];
+            array_walk_recursive($raw, function ($val) use (&$parts): void {
+                if (is_string($val) && trim($val) !== '') {
+                    $parts[] = trim($val);
+                }
+            });
+            $body = implode("\n", $parts);
+        }
+
+        if ($recipient === '') {
+            \Illuminate\Support\Facades\Log::error('OTP webhook 422: recipient missing', ['keys' => array_keys($raw)]);
+
             return response()->json([
                 'ok' => false,
                 'error_code' => 'RECIPIENT_REQUIRED',
@@ -76,12 +80,23 @@ class OtpWebhookController extends Controller
             ], 422);
         }
 
-        $res = $this->otpService->ingestInbound($validated);
+        $normalized = [
+            'tenant_id' => isset($raw['tenant_id']) ? substr(trim((string) $raw['tenant_id']), 0, 64) : null,
+            'channel' => $channel,
+            'recipient' => substr($recipient, 0, 180),
+            'sender' => substr($sender, 0, 180),
+            'subject' => substr($subject, 0, 255),
+            'body' => substr($body, 0, 8000),
+            'otp_code' => isset($raw['otp_code']) ? substr(trim((string) $raw['otp_code']), 0, 12) : null,
+            'route_code' => isset($raw['route_code']) ? substr(trim((string) $raw['route_code']), 0, 64) : null,
+            'received_at' => isset($raw['received_at']) ? substr(trim((string) $raw['received_at']), 0, 64) : null,
+        ];
+
+        $res = $this->otpService->ingestInbound($normalized);
         if (! ($res['ok'] ?? false)) {
-            \Illuminate\Support\Facades\Log::warning('OTP webhook rejected (422)', [
-                'channel' => $validated['channel'],
-                'recipient' => $validated['recipient'],
-                'keys' => array_keys($request->all()),
+            \Illuminate\Support\Facades\Log::error('OTP webhook 422: extraction failed', [
+                'channel' => $channel,
+                'keys' => array_keys($raw),
                 'reason' => $res['message'] ?? 'unknown',
             ]);
 
