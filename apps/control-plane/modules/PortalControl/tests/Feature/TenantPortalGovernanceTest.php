@@ -13,6 +13,7 @@ use App\PortalControl\Models\RouteQuota;
 use App\PortalControl\Models\WorkerClient;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Modules\OtpGateway\Models\OtpMessage;
 use Modules\PortalControl\Actions\RemoveTenantStaffAction;
 use Modules\PortalControl\Actions\RestoreTenantLicenseAction;
 use Modules\PortalControl\Actions\RevokeAllWorkerSessionsAction;
@@ -396,5 +397,81 @@ class TenantPortalGovernanceTest extends TestCase
         $response->assertRedirect();
         $location = (string) $response->headers->get('Location');
         $this->assertStringStartsWith('https://control.alamia.test/', $location);
+    }
+
+    public function test_super_admin_can_view_masked_email_and_mobile_otps_and_non_admin_is_blocked(): void
+    {
+        $admin = User::factory()->create([
+            'name' => 'Root Super Admin',
+            'email' => 'otp-root@alamia.io',
+        ]);
+        SuperAdmin::create([
+            'name' => 'Root Super Admin',
+            'email' => 'otp-root@alamia.io',
+            'password' => Hash::make('password'),
+            'status' => 'active',
+        ]);
+
+        $ownerMembership = app(UpsertTenantStaffAction::class)->execute(
+            $this->tenant,
+            new TenantStaffInput(
+                tenantId: $this->tenant->id,
+                name: 'Zeeshan Owner',
+                email: 'zeeshan.otp@kamalexpress.test',
+                password: 'password123',
+                role: 'admin',
+                isOwner: true,
+            )
+        );
+        $owner = $ownerMembership->user;
+
+        $emailOtp = OtpMessage::create([
+            'tenant_id' => $this->tenant->id,
+            'channel' => 'email',
+            'recipient' => 'kamalexpress094@gmail.com',
+            'sender' => 'donotreply@vfshelpline.com',
+            'subject' => 'One Time Password',
+            'detected_route_code' => 'vfs-pk-jp',
+            'detected_portal_url' => 'https://visa.vfsglobal.com/pak/en/jpn/',
+            'otp_code_encrypted' => '433056',
+            'received_at' => now(),
+            'expires_at' => now()->addMinutes(3),
+        ]);
+
+        $smsOtp = OtpMessage::create([
+            'tenant_id' => $this->tenant->id,
+            'channel' => 'sms',
+            'recipient' => '+923001234567',
+            'sender' => 'VFS-SMS',
+            'subject' => '',
+            'detected_route_code' => 'vfs-pk-at',
+            'otp_code_encrypted' => '889921',
+            'received_at' => now()->subMinute(),
+            'expires_at' => now()->addMinutes(2),
+            'consumed_at' => now(),
+        ]);
+
+        $this->assertSame('••••56', $emailOtp->maskedOtp());
+        $this->assertSame('433056', $emailOtp->safePlaintextOtp());
+        $this->assertSame('••••21', $smsOtp->maskedOtp());
+        $this->assertSame('AVAILABLE', $emailOtp->maskedStatus());
+        $this->assertSame('CONSUMED', $smsOtp->maskedStatus());
+
+        // Root Admin sees both Email & Mobile OTP rows, masked in table without plaintext exposure
+        $this->actingAs($admin)
+            ->get('/admin/portal-control/otp-messages')
+            ->assertSuccessful()
+            ->assertSee('kamalexpress094@gmail.com')
+            ->assertSee('+923001234567')
+            ->assertSee('Email')
+            ->assertSee('Mobile (SMS)')
+            ->assertSee('••••56')
+            ->assertSee('••••21')
+            ->assertDontSee('433056')
+            ->assertDontSee('889921');
+
+        // Tenant owner / staff are blocked from Root Admin OTP viewer
+        $blockedRes = $this->actingAs($owner)->get('/admin/portal-control/otp-messages');
+        $this->assertContains($blockedRes->status(), [403, 404]);
     }
 }

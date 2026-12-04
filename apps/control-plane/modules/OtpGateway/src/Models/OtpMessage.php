@@ -2,7 +2,10 @@
 
 namespace Modules\OtpGateway\Models;
 
+use Alamia\Core\Tenant\Models\Tenant;
+use App\PortalControl\Models\BookingLease;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class OtpMessage extends Model
 {
@@ -44,5 +47,40 @@ class OtpMessage extends Model
         }
 
         return 'AVAILABLE';
+    }
+
+    public function tenant(): BelongsTo
+    {
+        return $this->belongsTo(Tenant::class, 'tenant_id', 'id');
+    }
+
+    public function consumedLease(): BelongsTo
+    {
+        return $this->belongsTo(BookingLease::class, 'consumed_by_lease_id', 'id');
+    }
+
+    public function safePlaintextOtp(): ?string
+    {
+        try {
+            $code = trim((string) $this->otp_code_encrypted);
+
+            return $code !== '' ? $code : null;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    public function maskedOtp(): string
+    {
+        $code = $this->safePlaintextOtp();
+        if ($code === null) {
+            return 'Unavailable';
+        }
+
+        if (strlen($code) <= 2) {
+            return str_repeat('•', strlen($code));
+        }
+
+        return str_repeat('•', strlen($code) - 2).substr($code, -2);
     }
 }

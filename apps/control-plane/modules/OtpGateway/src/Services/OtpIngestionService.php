@@ -40,7 +40,7 @@ class OtpIngestionService
             return $m[1];
         }
 
-        if (preg_match('/(?:OTP|one[\s\-]time\s+password|verification\s+code|code\s+is)[:\s#\-]*(\d{6})\b/i', $combined, $m)) {
+        if (preg_match('/(?:one[\s\-]time[\s\-]password|OTP|verification\s+code|passcode|code)(?:\s*\([^)]*\))?[:\s#\-]*(?:is\s+)?(\d{4,8})\b/i', $combined, $m)) {
             return $m[1];
         }
 
@@ -124,7 +124,7 @@ class OtpIngestionService
             : CarbonImmutable::now();
 
         $ttlSeconds = max(60, (int) (config('otpgateway.ttl_seconds') ?: config('portal_control.otp_ttl_seconds', 180)));
-        if (preg_match('/expire\s+in\s+(\d+)\s*min/i', $body, $expMatch)) {
+        if (preg_match('/(?:expire\s+in|valid\s+for(?:\s+next)?)\s+(\d+)\s*min/i', $body, $expMatch)) {
             $parsedMins = (int) $expMatch[1];
             if ($parsedMins >= 1 && $parsedMins <= 10) {
                 $ttlSeconds = $parsedMins * 60;

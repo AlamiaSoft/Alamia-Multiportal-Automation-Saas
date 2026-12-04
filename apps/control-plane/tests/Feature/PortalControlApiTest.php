@@ -261,6 +261,24 @@ class PortalControlApiTest extends TestCase
             ->assertStatus(200)
             ->assertJsonPath('otp_code', '654321');
 
+        // Generic 3DS card payment SMS (multiple bank formats: "(OTP) is XXXXXX" & "XXXXXX is your ... passcode")
+        $this->withHeader('X-Alamia-Webhook-Secret', 'test-webhook-secret')
+            ->postJson('/api/v1/webhooks/otp/inbound', [
+                'tenant_id' => $this->tenant->id,
+                'channel' => 'sms',
+                'recipient' => '+92 300 9876543',
+                'sender' => 'BANK-3DS',
+                'body' => 'Your One-Time-Password (OTP) is 438125 for USD 14.59 using Card 4025*****7390 at Merchant. Valid for next 3 minutes.',
+            ])
+            ->assertStatus(201)
+            ->assertJsonPath('channel', 'sms')
+            ->assertJsonPath('recipient', '+923009876543');
+
+        $this->withToken($this->workerToken)
+            ->getJson('/api/v1/otp/latest?recipient=%2B923009876543&channel=sms')
+            ->assertStatus(200)
+            ->assertJsonPath('otp_code', '438125');
+
         // Per-mailbox lock + 2h anti-throttle cooldown test
         $email = 'jp.account1@gmail.com';
         $this->withToken($this->workerToken)
