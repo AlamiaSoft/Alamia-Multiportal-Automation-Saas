@@ -52,6 +52,18 @@ class OtpMessageResource extends Resource
                     ->badge()
                     ->color(fn (string $state): string => $state === 'sms' ? 'warning' : 'info')
                     ->sortable(),
+                TextColumn::make('otp_purpose')
+                    ->label('Purpose')
+                    ->formatStateUsing(fn (?string $state): string => $state === 'payment_3ds' ? 'Card 3DS' : 'Portal Login')
+                    ->badge()
+                    ->color(fn (?string $state): string => $state === 'payment_3ds' ? 'warning' : 'gray')
+                    ->sortable(),
+                TextColumn::make('card_last4')
+                    ->label('Card')
+                    ->formatStateUsing(fn (?string $state): string => $state ? '••••'.$state : '—')
+                    ->fontFamily('mono')
+                    ->placeholder('—')
+                    ->searchable(),
                 TextColumn::make('recipient')
                     ->label('Recipient (Email / Mobile)')
                     ->searchable()
@@ -90,6 +102,12 @@ class OtpMessageResource extends Resource
                     ->options([
                         'email' => 'Email',
                         'sms' => 'Mobile (SMS)',
+                    ]),
+                SelectFilter::make('otp_purpose')
+                    ->label('Purpose')
+                    ->options([
+                        'portal_login' => 'Portal Login',
+                        'payment_3ds' => 'Card 3DS',
                     ]),
                 SelectFilter::make('tenant_id')
                     ->label('Agency')
@@ -138,6 +156,13 @@ class OtpMessageResource extends Resource
                             ->label('Channel')
                             ->state(fn (OtpMessage $record): string => $record->channel === 'sms' ? 'Mobile (SMS)' : 'Email')
                             ->badge(),
+                        TextEntry::make('otp_purpose')
+                            ->label('Purpose')
+                            ->state(fn (OtpMessage $record): string => $record->otp_purpose === 'payment_3ds' ? 'Card 3DS' : 'Portal Login')
+                            ->badge(),
+                        TextEntry::make('card_last4')
+                            ->label('Card Ending')
+                            ->state(fn (OtpMessage $record): string => $record->card_last4 ? '••••'.$record->card_last4 : '—'),
                         TextEntry::make('recipient')
                             ->label('Recipient (Email / Mobile)')
                             ->copyable(),

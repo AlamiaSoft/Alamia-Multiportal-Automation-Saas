@@ -15,7 +15,7 @@ class InitializeTenancyForFilament
                 setPermissionsTeamId($tenant->id);
             }
 
-            if (function_exists('tenancy')) {
+            if (function_exists('tenancy') && (bool) config('tenancy.separate_databases', false)) {
                 $dbDriver = config('database.default');
                 $tenantDbName = config('tenancy.database.prefix', 'tenant')
                     .$tenant->id

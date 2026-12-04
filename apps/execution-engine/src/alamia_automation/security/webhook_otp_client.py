@@ -18,6 +18,8 @@ def build_webhook_otp_fetcher(
     route_code: str | None = None,
     lease_id: str | None = None,
     channel: str | None = None,
+    card_last4: str | None = None,
+    purpose: str | None = None,
     since_iso: str | None = None,
     timeout_seconds: int = 90,
     poll_interval_seconds: float = 3.0,
@@ -52,6 +54,10 @@ def build_webhook_otp_fetcher(
             params["lease_id"] = lease_id
         if channel:
             params["channel"] = channel
+        if card_last4:
+            params["card_last4"] = card_last4
+        if purpose:
+            params["purpose"] = purpose
 
         sep = "&" if "?" in poll_url else "?"
         target_url = f"{poll_url}{sep}{urlencode(params)}"

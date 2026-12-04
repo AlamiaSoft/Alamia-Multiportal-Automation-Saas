@@ -723,3 +723,24 @@ class ControlPlaneClient:
         except Exception:
             pass
         return {"released": False}
+
+    def get_authorized_payment_card(self, route_code: str = "") -> dict[str, Any] | None:
+        """Fetch an active, auto-pay authorized card for this tenant/route from Control Plane."""
+        if not self.is_configured():
+            return None
+        try:
+            params = {"route_code": route_code} if route_code else None
+            resp = self._http_request(
+                "GET",
+                f"{self.base_url}/api/v1/payment-cards/authorized",
+                params=params,
+                headers=self._headers(),
+                timeout=self._timeout,
+            )
+            if int(getattr(resp, "status_code", 0)) == 200:
+                body = resp.json() if hasattr(resp, "json") else {}
+                if isinstance(body, dict) and body.get("ok") and isinstance(body.get("card"), dict):
+                    return body["card"]
+        except Exception:
+            pass
+        return None

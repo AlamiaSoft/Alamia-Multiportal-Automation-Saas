@@ -98,11 +98,15 @@ class VFSUiBooker:
         account: AccountMaterial,
         *,
         otp_resolver: Any | None = None,
+        payment_card_provider: Callable[[], dict[str, Any] | None] | None = None,
+        payment_otp_fetcher: Callable[[dict[str, Any]], str | None] | None = None,
         log_fn: Callable[[str, str], None] | None = None,
     ) -> None:
         self.context = context
         self.account = account
         self.otp_resolver = otp_resolver
+        self.payment_card_provider = payment_card_provider
+        self.payment_otp_fetcher = payment_otp_fetcher
         self._log = log_fn or (lambda _lvl, _msg: None)
 
     @staticmethod
@@ -1224,6 +1228,25 @@ class VFSUiBooker:
                 err["data"]["drift_events"] = drift_events
                 return err
 
+            if self.payment_card_provider is not None:
+                try:
+                    authorized_card = self.payment_card_provider()
+                except Exception as exc:
+                    self._log("warning", f"[UI-Booker] Authorized card lookup failed: {exc}")
+                    authorized_card = None
+
+                if isinstance(authorized_card, dict) and authorized_card.get("card_number"):
+                    auto_pay_res = self._execute_automated_payment(
+                        page,
+                        authorized_card,
+                        ref_no=ref_no,
+                        pay_url=pay_url,
+                        screens_visited=screens_visited,
+                        drift_events=drift_events,
+                    )
+                    if auto_pay_res is not None:
+                        return auto_pay_res
+
             self._log("success", f"[UI-Booker] Parked Chrome on Payment Checkpoint (url={current_url}, ref={ref_no or 'live-page'}).")
             return {
                 "status": "STOPPED_BEFORE_PAYMENT",
@@ -1246,3 +1269,192 @@ class VFSUiBooker:
                 page.remove_listener("response", _on_response)
             except Exception:
                 pass
+
+    @staticmethod
+    def _fill_in_contexts(contexts: list[Any], selectors: list[str], value: str) -> bool:
+        if not value:
+            return False
+        for ctx in contexts:
+            for sel in selectors:
+                try:
+                    loc = ctx.locator(sel).first
+                    if loc.count() > 0 and loc.is_visible():
+                        loc.fill(value)
+                        return True
+                except Exception:
+                    continue
+        return False
+
+    @staticmethod
+    def _click_in_contexts(contexts: list[Any], labels: list[str]) -> bool:
+        for ctx in contexts:
+            for label in labels:
+                for sel in (
+                    f'button:has-text("{label}")',
+                    f'input[type="submit"][value*="{label}" i]',
+                    f'a:has-text("{label}")',
+                ):
+                    try:
+                        loc = ctx.locator(sel).first
+                        if loc.count() > 0 and loc.is_visible() and loc.is_enabled():
+                            loc.click()
+                            return True
+                    except Exception:
+                        continue
+        return False
+
+    def _execute_automated_payment(
+        self,
+        page: Any,
+        card: dict[str, Any],
+        *,
+        ref_no: str,
+        pay_url: str,
+        screens_visited: list[str],
+        drift_events: list[dict[str, Any]],
+    ) -> dict[str, Any] | None:
+        """Attempt automated card checkout + 3DS SMS OTP completion; returns None to fall back to manual."""
+        last4 = str(card.get("card_last4") or str(card.get("card_number") or "")[-4:])
+        self._log("info", f"[UI-Pay] Attempting automated checkout with authorized card ••••{last4}...")
+
+        contexts: list[Any] = [page]
+        try:
+            contexts.extend([f for f in page.frames if f != page.main_frame])
+        except Exception:
+            pass
+
+        pan_filled = self._fill_in_contexts(
+            contexts,
+            [
+                'input[name*="cardNumber" i]',
+                'input[name*="card_number" i]',
+                'input[id*="cardNumber" i]',
+                'input[autocomplete="cc-number"]',
+                'input[placeholder*="card number" i]',
+            ],
+            str(card.get("card_number") or ""),
+        )
+        if not pan_filled:
+            self._log("warning", "[UI-Pay] Card number input not detected on gateway; falling back to manual checkout.")
+            return None
+
+        exp_mm = str(card.get("expiry_month") or "").zfill(2)
+        exp_yyyy = str(card.get("expiry_year") or "")
+        exp_yy = exp_yyyy[-2:] if len(exp_yyyy) >= 2 else exp_yyyy
+
+        mm_yy_filled = self._fill_in_contexts(
+            contexts,
+            [
+                'input[autocomplete="cc-exp"]',
+                'input[name*="expiry" i]',
+                'input[placeholder*="MM/YY" i]',
+                'input[placeholder*="MM / YY" i]',
+            ],
+            f"{exp_mm}/{exp_yy}",
+        )
+        if not mm_yy_filled:
+            self._fill_in_contexts(
+                contexts,
+                ['input[autocomplete="cc-exp-month"]', 'input[name*="expMonth" i]', 'input[name*="month" i]'],
+                exp_mm,
+            )
+            self._fill_in_contexts(
+                contexts,
+                ['input[autocomplete="cc-exp-year"]', 'input[name*="expYear" i]', 'input[name*="year" i]'],
+                exp_yyyy,
+            )
+
+        self._fill_in_contexts(
+            contexts,
+            [
+                'input[autocomplete="cc-csc"]',
+                'input[name*="cvv" i]',
+                'input[name*="cvc" i]',
+                'input[id*="cvv" i]',
+                'input[placeholder*="cvv" i]',
+            ],
+            str(card.get("cvv") or ""),
+        )
+        self._fill_in_contexts(
+            contexts,
+            [
+                'input[autocomplete="cc-name"]',
+                'input[name*="cardHolder" i]',
+                'input[name*="holder" i]',
+                'input[placeholder*="name on card" i]',
+            ],
+            str(card.get("cardholder_name") or "Cardholder"),
+        )
+
+        self._click_in_contexts(contexts, ["Pay Now", "Make Payment", "Pay", "Submit", "Proceed"])
+
+        # Poll for payment confirmation OR 3DS OTP challenge
+        otp_submitted = False
+        for _ in range(30):
+            page.wait_for_timeout(1000)
+            cur_url = str(page.url or "").lower()
+            try:
+                body_txt = (page.evaluate("() => document.body ? document.body.innerText : ''") or "").lower()
+            except Exception:
+                body_txt = ""
+
+            if any(k in cur_url for k in ("/confirmation", "/receipt", "payment-success")) or any(
+                k in body_txt for k in ("payment successful", "appointment confirmed", "booking confirmed", "payment has been received")
+            ):
+                self._log("success", f"[UI-Pay] Payment confirmed automatically using card ••••{last4} (ref={ref_no or 'see portal'}).")
+                return {
+                    "status": "BOOKED",
+                    "provider_code": self.context.provider_code,
+                    "route_code": self.context.route_code,
+                    "operation": "execute",
+                    "message": f"Appointment booked & paid automatically (card ••••{last4}).",
+                    "data": {
+                        "reference_number": ref_no,
+                        "payment_url": pay_url,
+                        "card_last4": last4,
+                        "auto_paid": True,
+                        "screens_visited": screens_visited,
+                        "drift_events": drift_events,
+                    },
+                }
+
+            if not otp_submitted and self.payment_otp_fetcher is not None:
+                live_contexts: list[Any] = [page]
+                try:
+                    live_contexts.extend([f for f in page.frames if f != page.main_frame])
+                except Exception:
+                    pass
+
+                otp_selectors = [
+                    'input[name*="otp" i]',
+                    'input[id*="otp" i]',
+                    'input[placeholder*="otp" i]',
+                    'input[autocomplete="one-time-code"]',
+                    'input[name*="passcode" i]',
+                    'input[name*="challenge" i]',
+                ]
+                has_3ds_input = False
+                for ctx in live_contexts:
+                    for sel in otp_selectors:
+                        try:
+                            loc = ctx.locator(sel).first
+                            if loc.count() > 0 and loc.is_visible():
+                                has_3ds_input = True
+                                break
+                        except Exception:
+                            continue
+                    if has_3ds_input:
+                        break
+
+                if has_3ds_input:
+                    self._log("info", f"[UI-Pay] 3DS OTP challenge detected for card ••••{last4}; polling Control Plane...")
+                    otp_code = self.payment_otp_fetcher(card)
+                    if not otp_code:
+                        self._log("warning", f"[UI-Pay] Timed out waiting for 3DS OTP for card ••••{last4}; handing off to manual.")
+                        return None
+                    self._fill_in_contexts(live_contexts, otp_selectors, otp_code)
+                    self._click_in_contexts(live_contexts, ["Submit", "Confirm", "Verify", "Continue", "Pay"])
+                    otp_submitted = True
+
+        self._log("warning", "[UI-Pay] Automated payment confirmation not reached within timeout; parking for manual review.")
+        return None

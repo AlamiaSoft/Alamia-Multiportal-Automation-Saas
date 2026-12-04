@@ -41,12 +41,13 @@ class OtpWebhookController extends Controller
         }
 
         $recipient = trim((string) (
-            $raw['recipient']
-            ?? $raw['to']
-            ?? $raw['receiver']
-            ?? $raw['phone']
-            ?? $raw['sim']
-            ?? ($channel === 'sms' ? 'android_sms_gateway' : '')
+            $request->query('recipient')
+            ?: ($raw['recipient'] ?? null)
+            ?: ($raw['to'] ?? null)
+            ?: ($raw['receiver'] ?? null)
+            ?: ($raw['phone'] ?? null)
+            ?: ($raw['sim'] ?? null)
+            ?: ($channel === 'sms' ? 'android_sms_gateway' : '')
         ));
 
         $sender = trim((string) ($raw['sender'] ?? $raw['from'] ?? $raw['address'] ?? ''));
@@ -80,8 +81,12 @@ class OtpWebhookController extends Controller
             ], 422);
         }
 
+        $tenantIdInput = $request->query('tenant_id') ?: ($raw['tenant_id'] ?? null);
+        $cardLast4Input = $request->query('card_last4') ?: ($raw['card_last4'] ?? null);
+        $purposeInput = $request->query('otp_purpose') ?: ($raw['otp_purpose'] ?? null);
+
         $normalized = [
-            'tenant_id' => isset($raw['tenant_id']) ? substr(trim((string) $raw['tenant_id']), 0, 64) : null,
+            'tenant_id' => $tenantIdInput !== null ? substr(trim((string) $tenantIdInput), 0, 64) : null,
             'channel' => $channel,
             'recipient' => substr($recipient, 0, 180),
             'sender' => substr($sender, 0, 180),
@@ -89,6 +94,8 @@ class OtpWebhookController extends Controller
             'body' => substr($body, 0, 8000),
             'otp_code' => isset($raw['otp_code']) ? substr(trim((string) $raw['otp_code']), 0, 12) : null,
             'route_code' => isset($raw['route_code']) ? substr(trim((string) $raw['route_code']), 0, 64) : null,
+            'card_last4' => $cardLast4Input !== null ? substr(trim((string) $cardLast4Input), 0, 16) : null,
+            'otp_purpose' => $purposeInput !== null ? substr(trim((string) $purposeInput), 0, 32) : null,
             'received_at' => isset($raw['received_at']) ? substr(trim((string) $raw['received_at']), 0, 64) : null,
         ];
 
@@ -156,11 +163,14 @@ class OtpWebhookController extends Controller
         $worker = $request->attributes->get('worker_client');
 
         $recipient = (string) ($request->query('recipient') ?: $request->query('account_id') ?: '');
-        if (trim($recipient) === '') {
+        $cardLast4 = $request->query('card_last4') ? (string) $request->query('card_last4') : null;
+        $purpose = $request->query('purpose') ? (string) $request->query('purpose') : null;
+
+        if (trim($recipient) === '' && trim((string) $cardLast4) === '') {
             return response()->json([
                 'ok' => false,
                 'error_code' => 'MISSING_RECIPIENT',
-                'message' => 'Query parameter recipient (or account_id) is required.',
+                'message' => 'Query parameter recipient (or account_id / card_last4) is required.',
             ], 422);
         }
 
@@ -171,6 +181,8 @@ class OtpWebhookController extends Controller
             $request->query('since') ? (string) $request->query('since') : null,
             $request->query('channel') ? (string) $request->query('channel') : null,
             $request->query('lease_id') ? (string) $request->query('lease_id') : null,
+            $cardLast4,
+            $purpose,
         );
 
         if ($consumed === null) {

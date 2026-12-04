@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Modules\OtpGateway\Models\OtpChannelLock;
 use Modules\OtpGateway\Models\OtpMessage;
+use Modules\OtpGateway\Models\PaymentCard;
 
 class OtpIngestionService
 {
@@ -49,6 +50,58 @@ class OtpIngestionService
         }
 
         return null;
+    }
+
+    /**
+     * Bank-agnostic extraction of the last 4 digits of a masked payment card.
+     */
+    public function extractCardLast4(?string $explicitCardLast4, string $body, string $subject = ''): ?string
+    {
+        if ($explicitCardLast4 !== null) {
+            $digits = preg_replace('/\D+/', '', $explicitCardLast4) ?? '';
+            if (strlen($digits) >= 4) {
+                return substr($digits, -4);
+            }
+        }
+
+        $combined = $subject."\n".$body;
+
+        // Masked PAN formats: 4025*****7390, XXXX-7390, ****7390, XX7390, •••• 7390
+        if (preg_match('/(?:\*{2,}|[Xx]{2,}|•{2,})[\s\-*Xx•]*(\d{4})\b/', $combined, $m)) {
+            return $m[1];
+        }
+
+        // Explicit card wording: "card ending 7390", "card ending in 7390", "card no 7390", "card #7390"
+        if (preg_match('/(?:card|a\/c|acct|account)\s*(?:no\.?|number|#)?\s*(?:ending(?:\s+in|\s+with)?|last\s*4(?:\s*digits)?|[:\s\-*Xx•]+)\s*(\d{4})\b/i', $combined, $m)) {
+            return $m[1];
+        }
+
+        return null;
+    }
+
+    public function detectOtpPurpose(
+        string $channel,
+        string $body,
+        string $subject = '',
+        ?string $cardLast4 = null,
+        ?string $detectedRoute = null,
+        ?string $explicitPurpose = null,
+    ): string {
+        if ($explicitPurpose !== null && in_array($explicitPurpose, ['portal_login', 'payment_3ds'], true)) {
+            return $explicitPurpose;
+        }
+
+        if ($channel === 'sms') {
+            if ($cardLast4 !== null) {
+                return 'payment_3ds';
+            }
+
+            if ($detectedRoute === null && preg_match('/\b(USD|PKR|EUR|GBP|AED|SAR|JPY|CAD|AUD|card|3DS|transaction|merchant|payment|purchase|pos|ecom)\b/i', $subject."\n".$body)) {
+                return 'payment_3ds';
+            }
+        }
+
+        return 'portal_login';
     }
 
     /**
@@ -110,13 +163,37 @@ class OtpIngestionService
             isset($payload['route_code']) ? (string) $payload['route_code'] : null
         );
 
+        $cardLast4 = $this->extractCardLast4(
+            isset($payload['card_last4']) ? (string) $payload['card_last4'] : null,
+            $body,
+            $subject
+        );
+
+        $otpPurpose = $this->detectOtpPurpose(
+            $channel,
+            $body,
+            $subject,
+            $cardLast4,
+            $routeInfo['detected_route_code'],
+            isset($payload['otp_purpose']) ? (string) $payload['otp_purpose'] : null
+        );
+
         $tenantId = trim((string) ($payload['tenant_id'] ?? ''));
         if ($tenantId === '') {
             $activeLock = OtpChannelLock::query()
                 ->where('recipient', $recipient)
                 ->orderByDesc('updated_at')
                 ->first();
-            $tenantId = $activeLock?->tenant_id ?? 'kamal-express';
+            $tenantId = $activeLock?->tenant_id ?? '';
+        }
+        if ($tenantId === '' && $channel === 'sms' && $recipient !== 'android_sms_gateway') {
+            $tenantId = (string) (PaymentCard::query()
+                ->where('registered_phone', $recipient)
+                ->where('is_active', true)
+                ->value('tenant_id') ?? '');
+        }
+        if ($tenantId === '') {
+            $tenantId = 'kamal-express';
         }
 
         $receivedAt = ! empty($payload['received_at'])
@@ -139,6 +216,8 @@ class OtpIngestionService
             'subject' => substr(trim($subject), 0, 255),
             'detected_route_code' => $routeInfo['detected_route_code'],
             'detected_portal_url' => $routeInfo['detected_portal_url'],
+            'otp_purpose' => $otpPurpose,
+            'card_last4' => $cardLast4,
             'otp_code_encrypted' => $otpCode,
             'received_at' => $receivedAt,
             'expires_at' => $receivedAt->addSeconds($ttlSeconds),
@@ -153,6 +232,8 @@ class OtpIngestionService
             'recipient' => $record->recipient,
             'detected_route_code' => $record->detected_route_code,
             'detected_portal_url' => $record->detected_portal_url,
+            'otp_purpose' => $record->otp_purpose,
+            'card_last4' => $record->card_last4,
             'expires_at' => $record->expires_at->toIso8601String(),
         ];
     }
@@ -269,21 +350,58 @@ class OtpIngestionService
         ?string $since = null,
         ?string $channel = null,
         ?string $leaseId = null,
+        ?string $cardLast4 = null,
+        ?string $purpose = null,
     ): ?array {
         $norm = self::normalizeRecipient($recipient);
-        if ($norm === '') {
+        $cleanCardLast4 = null;
+        if ($cardLast4 !== null && $cardLast4 !== '') {
+            $digits = preg_replace('/\D+/', '', $cardLast4) ?? '';
+            if (strlen($digits) >= 4) {
+                $cleanCardLast4 = substr($digits, -4);
+            }
+        }
+
+        // If recipient was omitted for a 3DS card lookup, resolve registered_phone from PaymentCard registry
+        if ($norm === '' && $cleanCardLast4 !== null) {
+            $registeredCard = PaymentCard::query()
+                ->where('tenant_id', $worker->tenant_id)
+                ->where('card_last4', $cleanCardLast4)
+                ->where('is_active', true)
+                ->first();
+            if ($registeredCard) {
+                $norm = $registeredCard->registered_phone;
+            }
+        }
+
+        if ($norm === '' && $cleanCardLast4 === null) {
             return null;
         }
 
-        return DB::transaction(function () use ($worker, $norm, $routeCode, $since, $channel, $leaseId): ?array {
+        return DB::transaction(function () use ($worker, $norm, $routeCode, $since, $channel, $leaseId, $cleanCardLast4, $purpose): ?array {
             $query = OtpMessage::query()
                 ->where('tenant_id', $worker->tenant_id)
-                ->where('recipient', $norm)
                 ->whereNull('consumed_at')
                 ->where('expires_at', '>', now());
 
+            if ($norm !== '') {
+                $query->where('recipient', $norm);
+            }
+
             if ($channel !== null && $channel !== '') {
                 $query->where('channel', strtolower($channel));
+            }
+
+            if ($purpose !== null && $purpose !== '') {
+                $query->where('otp_purpose', $purpose);
+            }
+
+            if ($cleanCardLast4 !== null) {
+                $query->where(function ($q) use ($cleanCardLast4): void {
+                    $q->where('card_last4', $cleanCardLast4)
+                        ->orWhereNull('card_last4');
+                });
+                $query->orderByRaw('CASE WHEN card_last4 = ? THEN 0 ELSE 1 END', [$cleanCardLast4]);
             }
 
             if ($since !== null && $since !== '') {
@@ -307,9 +425,10 @@ class OtpIngestionService
             $msg->consumed_by_lease_id = $leaseId ?: null;
             $msg->save();
 
+            $lockRecipient = $norm !== '' ? $norm : $msg->recipient;
             $lock = OtpChannelLock::query()
                 ->where('tenant_id', $worker->tenant_id)
-                ->where('recipient', $norm)
+                ->where('recipient', $lockRecipient)
                 ->lockForUpdate()
                 ->first();
 
@@ -328,6 +447,8 @@ class OtpIngestionService
                 'recipient' => $msg->recipient,
                 'detected_route_code' => $msg->detected_route_code,
                 'detected_portal_url' => $msg->detected_portal_url,
+                'otp_purpose' => $msg->otp_purpose,
+                'card_last4' => $msg->card_last4,
                 'received_at' => $msg->received_at->toIso8601String(),
                 'expires_at' => $msg->expires_at->toIso8601String(),
             ];

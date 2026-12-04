@@ -685,6 +685,64 @@ def test_operator_console_interactive_staff_login_gate_and_logout() -> None:
             os.environ["ALAMIA_OPERATOR_PASSWORD"] = orig_env_pass
 
 
+def test_authorized_payment_card_and_3ds_otp_fetcher() -> None:
+    captured_urls: list[str] = []
+
+    def fake_http(method: str, url: str, **kwargs: Any) -> _FakeResp:
+        if "/api/v1/payment-cards/authorized" in url:
+            assert kwargs.get("params") == {"route_code": "vfs-pk-jp"}
+            return _FakeResp(
+                200,
+                {
+                    "ok": True,
+                    "card": {
+                        "card_last4": "7390",
+                        "registered_phone": "+923001111111",
+                        "cardholder_name": "Kamal Express",
+                        "card_number": "4025123412347390",
+                        "expiry_month": "11",
+                        "expiry_year": "2028",
+                        "cvv": "987",
+                    },
+                },
+            )
+        return _FakeResp(404, {"ok": False})
+
+    cp = ControlPlaneClient(
+        base_url="http://127.0.0.1:8000",
+        worker_token="alm_wk_test",
+        http_request=fake_http,
+    )
+    card = cp.get_authorized_payment_card("vfs-pk-jp")
+    assert card is not None
+    assert card["card_last4"] == "7390"
+    assert card["registered_phone"] == "+923001111111"
+
+    def fake_get(url: str, **kwargs: Any) -> _FakeResp:
+        captured_urls.append(url)
+        return _FakeResp(200, {"ok": True, "otp_code": "438125"})
+
+    fetcher = build_webhook_otp_fetcher(
+        "http://127.0.0.1:8000/api/v1/otp/latest",
+        api_token="alm_wk_test",
+        recipient=card["registered_phone"],
+        route_code="vfs-pk-jp",
+        lease_id="lease-3ds-1",
+        channel="sms",
+        card_last4=card["card_last4"],
+        purpose="payment_3ds",
+        timeout_seconds=5,
+        http_get=fake_get,
+    )
+    otp = fetcher(card["registered_phone"])
+    assert otp == "438125"
+    assert len(captured_urls) == 1
+    assert "card_last4=7390" in captured_urls[0]
+    assert "purpose=payment_3ds" in captured_urls[0]
+    assert "lease_id=lease-3ds-1" in captured_urls[0]
+    assert "channel=sms" in captured_urls[0]
+
+
 if __name__ == "__main__":
     test_control_plane_client_fail_closed_and_lease_lifecycle()
     test_operator_console_intake_quota_and_booked_settlement()
@@ -694,4 +752,5 @@ if __name__ == "__main__":
     test_env_credential_token_exchange_cache_and_revocation_guard()
     test_webhook_abort_and_manual_otp_mode_toggle()
     test_operator_console_interactive_staff_login_gate_and_logout()
+    test_authorized_payment_card_and_3ds_otp_fetcher()
     print("\nALL CONTROL PLANE & MULTI-ACCOUNT TESTS PASSED (100%).")

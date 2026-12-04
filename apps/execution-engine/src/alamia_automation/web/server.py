@@ -581,7 +581,9 @@ def _execute_portal_operation(
         err = str(res_payload.get("error_code") or "").upper()
         ref_no = str(((res_payload.get("data") or {}).get("reference_number")) or "")
         msg = str(res_payload.get("message") or "")
-        if st == "STOPPED_BEFORE_PAYMENT":
+        if st == "BOOKED":
+            state.control_plane.report_booking(lease_id, "BOOKED", portal_ref_no=ref_no, message=msg)
+        elif st == "STOPPED_BEFORE_PAYMENT":
             state.control_plane.report_booking(lease_id, "AWAITING_PAYMENT", portal_ref_no=ref_no, message=msg)
         elif st == "NO_SLOTS" or err == "NO_SLOTS_AVAILABLE":
             state.control_plane.report_booking(lease_id, "NO_SLOTS", message=msg)
@@ -620,10 +622,55 @@ def _execute_portal_operation(
 
                 # Hybrid VFS Execution: use visible Playwright UI Booker for `execute`
                 if mode == "execute" and context.adapter_key == "vfs" and session.page is not None and applicant_list:
+                    def _fetch_payment_3ds_otp(card: dict[str, Any]) -> str | None:
+                        last4 = str(card.get("card_last4") or "****")
+                        phone = str(card.get("registered_phone") or "")
+                        with state.lock:
+                            pay_manual_only = bool(state.manual_otp_only)
+
+                        if webhook_url and not pay_manual_only:
+                            with state.lock:
+                                state.hitl_otp_needed = True
+                                state.hitl_otp_value = None
+                                state.otp_status_hint = (
+                                    f"Waiting for 3DS SMS OTP for card ••••{last4} ({phone}) — "
+                                    "or type OTP below anytime to submit immediately."
+                                )
+                                state.hitl_otp_event.clear()
+
+                            fetcher = build_webhook_otp_fetcher(
+                                webhook_url,
+                                api_token=webhook_token,
+                                recipient=phone,
+                                route_code=context.route_code,
+                                lease_id=lease_id or None,
+                                channel="sms",
+                                card_last4=last4,
+                                purpose="payment_3ds",
+                                since_iso=datetime.now(timezone.utc).isoformat(),
+                                timeout_seconds=60,
+                                abort_event=state.hitl_otp_event,
+                            )
+                            code = fetcher(phone)
+                            if code:
+                                with state.lock:
+                                    state.hitl_otp_needed = False
+                                    state.otp_status_hint = ""
+                                    state.hitl_otp_value = None
+                                return code
+
+                        return _wait_for_hitl_otp(f"Card ••••{last4} ({phone})")
+
                     ui_booker = VFSUiBooker(
                         context,
                         account,
                         otp_resolver=resolver,
+                        payment_card_provider=(
+                            (lambda: state.control_plane.get_authorized_payment_card(context.route_code))
+                            if state.control_plane.is_configured()
+                            else None
+                        ),
+                        payment_otp_fetcher=_fetch_payment_3ds_otp,
                         log_fn=state.log,
                     )
                     res_dict = ui_booker.execute_booking(session.page, applicant_list[0])

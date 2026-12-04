@@ -19,6 +19,8 @@ class OtpMessage extends Model
         'subject',
         'detected_route_code',
         'detected_portal_url',
+        'otp_purpose',
+        'card_last4',
         'otp_code_encrypted',
         'received_at',
         'expires_at',

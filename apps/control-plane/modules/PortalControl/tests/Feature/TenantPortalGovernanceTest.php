@@ -474,4 +474,34 @@ class TenantPortalGovernanceTest extends TestCase
         $blockedRes = $this->actingAs($owner)->get('/admin/portal-control/otp-messages');
         $this->assertContains($blockedRes->status(), [403, 404]);
     }
+
+    public function test_tenant_payment_cards_registry_and_authorization(): void
+    {
+        $tenant = Tenant::create(['id' => 'cards-agency', 'name' => 'Cards Agency']);
+        $owner = User::factory()->create(['email' => 'cards-owner@agency.test']);
+        $owner->attachToTenant($tenant, 'admin', true);
+
+        $operator = User::factory()->create(['email' => 'cards-op@agency.test']);
+        $operator->attachToTenant($tenant, 'operator', false);
+
+        \Modules\OtpGateway\Models\PaymentCard::create([
+            'tenant_id' => $tenant->id,
+            'label' => 'Primary Visa',
+            'card_last4' => '7390',
+            'registered_phone' => '+92 300 1111111',
+            'bank_name' => 'Global Card Issuer',
+        ]);
+
+        // Tenant admin sees Payment Cards & Phones page and phone-specific webhook URL
+        $this->actingAs($owner)
+            ->get("/app/{$tenant->id}/payment-cards")
+            ->assertSuccessful()
+            ->assertSee('Primary Visa')
+            ->assertSee('••••7390')
+            ->assertSee('+923001111111');
+
+        // Operator cannot manage payment cards
+        $opRes = $this->actingAs($operator)->get("/app/{$tenant->id}/payment-cards");
+        $this->assertContains($opRes->status(), [403, 404]);
+    }
 }

@@ -434,4 +434,153 @@ class PortalControlApiTest extends TestCase
             ->assertStatus(200)
             ->assertJsonPath('tenant_id', 'kamal-express');
     }
+
+    public function test_multi_phone_and_multi_card_3ds_otp_correlation(): void
+    {
+        // Register two cards on different phones and a third card sharing phone 1
+        \Modules\OtpGateway\Models\PaymentCard::create([
+            'tenant_id' => $this->tenant->id,
+            'label' => 'Corporate Card A',
+            'card_last4' => '7390',
+            'registered_phone' => '+92 300 1111111',
+            'bank_name' => 'Issuer Alpha',
+        ]);
+        \Modules\OtpGateway\Models\PaymentCard::create([
+            'tenant_id' => $this->tenant->id,
+            'label' => 'Corporate Card B',
+            'card_last4' => '4418',
+            'registered_phone' => '+923001111111',
+            'bank_name' => 'Issuer Beta',
+        ]);
+        \Modules\OtpGateway\Models\PaymentCard::create([
+            'tenant_id' => $this->tenant->id,
+            'label' => 'Corporate Card C',
+            'card_last4' => '9021',
+            'registered_phone' => '+923002222222',
+            'bank_name' => 'Issuer Gamma',
+        ]);
+
+        // 1. Two cards sharing the same phone (+923001111111) posting via query-param URL
+        $this->withHeader('X-Alamia-Webhook-Secret', 'test-webhook-secret')
+            ->postJson('/api/v1/webhooks/otp/inbound?tenant_id='.$this->tenant->id.'&recipient=%2B923001111111', [
+                'from' => 'BANK-A',
+                'sms_text' => 'Your One-Time-Password (OTP) is 112233 for USD 14.59 using Card 4025*****7390 at Merchant. Valid for next 3 minutes.',
+            ])
+            ->assertStatus(201)
+            ->assertJsonPath('otp_purpose', 'payment_3ds')
+            ->assertJsonPath('card_last4', '7390')
+            ->assertJsonPath('recipient', '+923001111111');
+
+        $this->withHeader('X-Alamia-Webhook-Secret', 'test-webhook-secret')
+            ->postJson('/api/v1/webhooks/otp/inbound?tenant_id='.$this->tenant->id.'&recipient=%2B923001111111', [
+                'from' => 'BANK-B',
+                'sms_text' => 'OTP 998877 for PKR 45000 transaction on card ending 4418.',
+            ])
+            ->assertStatus(201)
+            ->assertJsonPath('otp_purpose', 'payment_3ds')
+            ->assertJsonPath('card_last4', '4418')
+            ->assertJsonPath('recipient', '+923001111111');
+
+        // 2. Second phone (+923002222222) omitting tenant_id in URL -> auto-resolved via PaymentCard registry!
+        $this->withHeader('X-Alamia-Webhook-Secret', 'test-webhook-secret')
+            ->postJson('/api/v1/webhooks/otp/inbound?recipient=%2B923002222222', [
+                'from' => 'BANK-C',
+                'sms_text' => '554433 is your 3DS verification code for EUR 80.00 purchase.',
+            ])
+            ->assertStatus(201)
+            ->assertJsonPath('tenant_id', $this->tenant->id)
+            ->assertJsonPath('otp_purpose', 'payment_3ds')
+            ->assertJsonPath('card_last4', null)
+            ->assertJsonPath('recipient', '+923002222222');
+
+        // 3. Lease A requests card_last4=7390 WITHOUT passing recipient -> resolves +923001111111 & consumes ONLY 7390
+        $this->withToken($this->workerToken)
+            ->getJson('/api/v1/otp/latest?card_last4=7390&purpose=payment_3ds')
+            ->assertStatus(200)
+            ->assertJsonPath('otp_code', '112233')
+            ->assertJsonPath('card_last4', '7390')
+            ->assertJsonPath('otp_purpose', 'payment_3ds');
+
+        // 4. Re-requesting 7390 must NOT return 4418! Returns 404 OTP_NOT_READY
+        $this->withToken($this->workerToken)
+            ->getJson('/api/v1/otp/latest?recipient=%2B923001111111&card_last4=7390')
+            ->assertStatus(404)
+            ->assertJsonPath('error_code', 'OTP_NOT_READY');
+
+        // 5. Lease B requests 4418 -> receives its untouched OTP 998877
+        $this->withToken($this->workerToken)
+            ->getJson('/api/v1/otp/latest?card_last4=4418')
+            ->assertStatus(200)
+            ->assertJsonPath('otp_code', '998877')
+            ->assertJsonPath('card_last4', '4418');
+
+        // 6. Bank SMS without card_last4 in body still resolves via PaymentCard registered_phone (+923002222222)
+        $this->withToken($this->workerToken)
+            ->getJson('/api/v1/otp/latest?card_last4=9021')
+            ->assertStatus(200)
+            ->assertJsonPath('otp_code', '554433')
+            ->assertJsonPath('recipient', '+923002222222');
+    }
+
+    public function test_authorized_payment_card_endpoint_enforces_route_and_authorization(): void
+    {
+        // Un-authorized card must NOT be returned
+        $manualCard = \Modules\OtpGateway\Models\PaymentCard::create([
+            'tenant_id' => $this->tenant->id,
+            'label' => 'Manual Only Card',
+            'card_last4' => '1111',
+            'registered_phone' => '+923001111111',
+            'cardholder_name' => 'Agency Owner',
+            'card_number_encrypted' => '4000000000001111',
+            'expiry_month_encrypted' => '08',
+            'expiry_year_encrypted' => '2029',
+            'cvv_encrypted' => '123',
+            'auto_pay_enabled' => false,
+        ]);
+
+        // Encrypted secrets are hidden from model serialization
+        $serialized = $manualCard->toArray();
+        $this->assertArrayNotHasKey('card_number_encrypted', $serialized);
+        $this->assertArrayNotHasKey('cvv_encrypted', $serialized);
+
+        $this->withToken($this->workerToken)
+            ->getJson('/api/v1/payment-cards/authorized?route_code=vfs-pk-jp')
+            ->assertStatus(404)
+            ->assertJsonPath('error_code', 'NO_AUTHORIZED_CARD');
+
+        // Authorized card scoped to vfs-pk-jp
+        \Modules\OtpGateway\Models\PaymentCard::create([
+            'tenant_id' => $this->tenant->id,
+            'label' => 'Japan Auto-Pay Card',
+            'card_last4' => '7390',
+            'registered_phone' => '+923009998877',
+            'bank_name' => 'Issuer Alpha',
+            'cardholder_name' => 'Kamal Express',
+            'card_number_encrypted' => '4025123412347390',
+            'expiry_month_encrypted' => '11',
+            'expiry_year_encrypted' => '2028',
+            'cvv_encrypted' => '987',
+            'is_active' => true,
+            'auto_pay_enabled' => true,
+            'authorized_routes' => ['vfs-pk-jp'],
+        ]);
+
+        // Blocked on unauthorized route
+        $this->withToken($this->workerToken)
+            ->getJson('/api/v1/payment-cards/authorized?route_code=vfs-pk-at')
+            ->assertStatus(404)
+            ->assertJsonPath('error_code', 'NO_AUTHORIZED_CARD');
+
+        // Returned with decrypted credentials on authorized route
+        $this->withToken($this->workerToken)
+            ->getJson('/api/v1/payment-cards/authorized?route_code=vfs-pk-jp')
+            ->assertStatus(200)
+            ->assertJsonPath('ok', true)
+            ->assertJsonPath('card.card_last4', '7390')
+            ->assertJsonPath('card.registered_phone', '+923009998877')
+            ->assertJsonPath('card.card_number', '4025123412347390')
+            ->assertJsonPath('card.expiry_month', '11')
+            ->assertJsonPath('card.expiry_year', '2028')
+            ->assertJsonPath('card.cvv', '987');
+    }
 }
